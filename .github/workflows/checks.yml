@@ -1,0 +1,45 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Also run the tour, link and screen checks (about 45 minutes)"
+        type: boolean
+        default: false
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator
+          path: dist/
+  full:
+    if: github.event_name == 'workflow_dispatch' && inputs.full
+    needs: quick
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:tour
+      - run: npm run test:links
+      - run: npm run test:screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-output
+          path: test-output/

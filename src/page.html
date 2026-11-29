@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>FinOps for AI Planning Simulator</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
+  --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+  --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
+  --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
+  --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
+  --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
+  --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
+  --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0f; --fg: #f5f5f5; --card: #1a1a1a; --muted: #262626; --muted-fg: #a8a8a8; --border: #363636;
+    --primary: #4BA3E8; --primary-fg: #0b1620; --tint: #142636;
+    --sim-spend: #9DB4E0; --sim-value: #79C99A; --sim-good: #6EE7B7; --sim-bad: #FCA5A5; --sim-watch: #FCD34D;
+    --good-bg: #0F2A1F; --bad-bg: #331616; --watch-bg: #332507;
+    --est-bg: #78350F; --est-fg: #FFFBEB; --est-border: #D97706;
+    --data-bg: #CBD5E1; --data-fg: #0f172a; --slate: #94A3B8; --amber: #F59E0B; --tick: #b0b0b0;
+    --own-business: #6CB4F0; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F0A060; --own-finops: #CBD5E1;
+    --own-users-ink: #F0A060;
+  }
+}
+/* Background chosen with the top-bar toggle. It wins over the system setting and the preview's hint. */
+:root[data-theme="light"] {
+  --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
+  --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+  --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
+  --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
+  --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
+  --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
+  --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
+  --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+  color-scheme: light !important;
+}
+:root[data-theme="dark"] {
+  --bg: #0f0f0f; --fg: #f5f5f5; --card: #1a1a1a; --muted: #262626; --muted-fg: #a8a8a8; --border: #363636;
+  --primary: #4BA3E8; --primary-fg: #0b1620; --tint: #142636;
+  --sim-spend: #9DB4E0; --sim-value: #79C99A; --sim-good: #6EE7B7; --sim-bad: #FCA5A5; --sim-watch: #FCD34D;
+  --good-bg: #0F2A1F; --bad-bg: #331616; --watch-bg: #332507;
+  --est-bg: #78350F; --est-fg: #FFFBEB; --est-border: #D97706;
+  --data-bg: #CBD5E1; --data-fg: #0f172a; --slate: #94A3B8; --amber: #F59E0B; --tick: #b0b0b0;
+  --own-business: #6CB4F0; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F0A060; --own-finops: #CBD5E1;
+  --own-users-ink: #F0A060;
+  color-scheme: dark !important;
+}
+/* Paper is white: print with the light colors whatever the screen shows. */
+@media print {
+  html:root, html:root[data-theme] {
+    --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
+    --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+    --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
+    --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
+    --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
+    --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
+    --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
+    --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+    color-scheme: light !important;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted-fg); }
+.small { font-size: 12px; }
+.strong { font-weight: 600; }
+.block { display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; inset-inline-start: 8px; inset-block-start: -40px; background: var(--card); color: var(--fg); padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; z-index: 10; }
+.skip:focus { inset-block-start: 8px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+button:disabled { opacity: .55; cursor: default; }
+
+.top { display: flex; align-items: center; gap: 10px; padding-block: 10px; padding-inline: 24px; border-block-end: 1px solid var(--border); }
+.top svg { width: 22px; height: 22px; flex: none; }
+.top .brand { font-size: 15px; font-weight: 600; }
+.top .sample { margin-inline-start: auto; font-size: 12px; color: var(--muted-fg); }
+/* the page list: a menu button at the start of the top bar opens every page in one pane */
+.top .menubtn { display: inline-flex; align-items: center; justify-content: center; inline-size: 34px; block-size: 34px; padding: 0; flex: none; background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.top .menubtn svg { width: 20px; height: 20px; }
+.top .menubtn:hover, .top .menubtn[aria-expanded="true"] { background: var(--muted); }
+dialog.navpane { margin: 0; margin-inline-end: auto; inset-block: 0; inset-inline-start: 0; inline-size: min(420px, 92vw); max-inline-size: 92vw; block-size: 100%; max-block-size: 100%; padding: 0; border: 0; border-inline-end: 1px solid var(--border); background: var(--card); color: var(--fg); box-shadow: 0 0 28px rgba(0, 0, 0, .3); }
+dialog.navpane::backdrop { background: rgba(15, 23, 42, .45); }
+.navin { display: flex; flex-direction: column; block-size: 100%; }
+.navtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-block: 14px 10px; padding-inline: 18px; border-block-end: 1px solid var(--border); }
+.navtop h2 { font-size: 18px; font-weight: 600; }
+.navbody { flex: 1; overflow-y: auto; padding-block: 4px 20px; padding-inline: 14px; }
+.navgrp { margin-block-start: 14px; }
+.navgrp > h3 { padding-inline: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-fg); }
+.navgrp > p { padding-inline: 8px; font-size: 12px; color: var(--muted-fg); }
+.navlist, .navchips { list-style: none; margin: 0; padding: 0; }
+.navlist { margin-block-start: 6px; display: grid; gap: 2px; }
+.navitem { display: block; inline-size: 100%; padding-block: 6px; padding-inline: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.navitem b { display: block; font-size: 14.5px; font-weight: 600; }
+.navitem span { display: block; font-size: 12px; color: var(--muted-fg); }
+.navchips { display: flex; flex-wrap: wrap; gap: 6px; padding-inline: 8px; margin-block: 4px 8px; }
+.navchip { display: inline-flex; align-items: center; gap: 6px; padding-block: 3px; padding-inline: 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
+.navchip i { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--tc); flex: none; }
+.navsub { padding-inline: 8px; margin-block-start: 2px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.navitem:hover, .navchip:hover { background: var(--muted); }
+.navitem[aria-current="page"], .navchip[aria-current="page"] { background: var(--tint); box-shadow: 0 0 0 2px var(--primary); }
+/* wide screens: both scenarios side by side, so every page shows at once */
+@media (min-width: 1100px) { dialog.navpane { inline-size: min(860px, 92vw); } .navbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: start; } }
+.top .themebox { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.top .themelbl { font-size: 12px; color: var(--muted-fg); }
+.top .themeseg button { padding-block: 3px; padding-inline: 10px; font-size: 12px; }
+@media (max-width: 640px) { .top .themelbl { display: none; } .top { flex-wrap: wrap; row-gap: 6px; gap: 8px; padding-inline: 14px; } }
+.wrap { max-width: 1520px; margin-inline: auto; padding-block: 16px 28px; padding-inline: 24px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.head h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.head .sub { margin-block-start: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { padding-block: 6px; padding-inline: 12px; background: transparent; border: 0; border-inline-start: 1px solid var(--border); cursor: pointer; }
+.seg button:first-child { border-inline-start: 0; }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); }
+.fseg { display: flex; margin-block: 6px 2px; }
+.fseg button { flex: 1 1 0; padding-inline: 8px; }
+.fseg button:focus-visible { outline-offset: -3px; }
+.viewbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions { margin-block-start: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; padding-block: 6px; padding-inline: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.switch .track { position: relative; width: 30px; height: 17px; border-radius: 999px; background: var(--border); transition: background .15s; flex: none; }
+.switch .knob { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; width: 13px; height: 13px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: inset-inline-start .15s; }
+.switch[aria-checked="true"] .track { background: var(--primary); }
+.switch[aria-checked="true"] .knob { inset-inline-start: 15px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding-block: 6px; padding-inline: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.btn.small { padding-block: 3px; padding-inline: 8px; font-size: 12px; }
+.spacer { flex: 1; }
+
+.layout { margin-block-start: 14px; display: grid; gap: 16px; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+.card h2 { font-size: 15px; font-weight: 600; }
+.card > p { margin-block-start: 2px; }
+aside.card { position: sticky; inset-block-start: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding-block: 10px; }
+.group { border-block-start: 1px solid var(--border); }
+.group:first-of-type { border-block-start: 0; }
+.group > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding-block: 10px; cursor: pointer; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: "+"; margin-inline-start: auto; color: var(--muted-fg); font-weight: 600; }
+.group[open] > summary::after { content: "\2212"; }
+.group > summary h3 { font-size: 14px; font-weight: 600; }
+.owner-mark { width: 6px; height: 16px; border-radius: 2px; flex: none; }
+.group .role { margin-block: -6px 4px; }
+.field { padding-block: 8px; }
+.frow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.frow > :first-child { min-width: 0; }
+.fval { font-weight: 600; white-space: nowrap; }
+.field input[type="range"] { width: 100%; margin-block: 6px 2px; accent-color: var(--primary); }
+.field input[type="number"] { width: 92px; padding-block: 3px; padding-inline: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; text-align: end; font-variant-numeric: tabular-nums; }
+.tag { display: inline-flex; flex: none; align-items: center; padding-inline: 6px; border: 1px solid var(--slate); border-radius: 4px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.tag-your-data { background: var(--data-bg); color: var(--data-fg); border-color: var(--data-bg); }
+.tag-your-plan { background: var(--card); color: var(--fg); }
+.tag-estimate { background: var(--est-bg); color: var(--est-fg); border-color: var(--est-border); }
+.tag-default { background: var(--card); color: var(--fg); border-style: dashed; }
+.tag-result { background: var(--card); color: var(--fg); border-style: dotted; }
+.legendtags { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 2px 6px; }
+
+#results { min-width: 0; outline: none; transition: opacity .15s; }
+#results.busy { opacity: .6; }
+.loading { padding: 40px; text-align: center; }
+.decision { border-color: var(--primary); }
+.dhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cells { margin-block-start: 10px; display: grid; gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cell { padding-inline: 14px; border-inline-start: 1px solid var(--border); }
+.cell:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.cell .big { margin-block-start: 2px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.cell .dl { margin-block-start: 4px; min-height: 16px; }
+.delta { font-size: 12px; font-weight: 500; }
+.delta.good { color: var(--sim-good); }
+.delta.bad { color: var(--sim-bad); }
+.truths { margin-block-start: 12px; padding-block-start: 10px; border-block-start: 1px solid var(--border); display: grid; gap: 4px 16px; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+.truths h3 { font-size: 13px; font-weight: 600; grid-row: span 4; }
+.todayline { margin-block-start: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.todayitem { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.truths ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.truths li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+@media (max-width: 760px) { .truths { grid-template-columns: minmax(0, 1fr); } }
+.who { font-size: 12px; font-weight: 600; }
+.who-business { color: var(--own-business); }
+.who-dev { color: var(--own-dev); }
+.who-it { color: var(--own-it); }
+.who-users { color: var(--own-users-ink); }
+.term[style*="--own-users"] .tsym, .term.mini[style*="--own-users"] { color: var(--own-users-ink); }
+.who-finops { color: var(--own-finops); }
+.pilotact { margin-block-start: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pilotres { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+
+.row2 { margin-block-start: 14px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.legend { margin-block-start: 6px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 18px; height: 2px; }
+.legend .ls { background: var(--sim-spend); }
+.legend .lv { background: var(--sim-value); }
+.legend .lb { border-block-start: 2px dashed var(--amber); height: 0; }
+.legend .ln { background: var(--primary); }
+.chead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+#chart { position: relative; margin-block-start: 6px; min-height: 280px; }
+#chart svg { display: block; }
+#chart .fund { fill: var(--muted); }
+#chart .grid { stroke: var(--border); stroke-width: 1; }
+#chart .zero { stroke: var(--muted-fg); stroke-width: 1; }
+#chart .tick { fill: var(--tick); font-size: 12px; }
+#chart .flabel { fill: var(--muted-fg); font-size: 11.5px; }
+#chart .gate { stroke: var(--fg); stroke-dasharray: 4 3; opacity: .7; }
+#chart .gateband { fill: var(--primary); fill-opacity: .07; }
+#chart .budget { stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+#chart .band-value { fill: var(--sim-value); fill-opacity: .18; }
+#chart .band-spend { fill: var(--sim-spend); fill-opacity: .22; }
+#chart .band-net { fill: var(--primary); fill-opacity: .16; }
+#chart .med-value { fill: none; stroke: var(--sim-value); stroke-width: 2.2; }
+#chart .med-spend { fill: none; stroke: var(--sim-spend); stroke-width: 2.2; }
+#chart .med-net { fill: none; stroke: var(--primary); stroke-width: 2.2; }
+#chart .guide { stroke: var(--muted-fg); stroke-width: 1; }
+#chart .hit { fill: transparent; cursor: crosshair; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding-block: 6px; padding-inline: 10px; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.12); white-space: nowrap; }
+details.figs { margin-block-start: 6px; }
+details.figs summary { cursor: pointer; font-weight: 500; padding-block: 4px; }
+.tablewrap { margin-block-start: 6px; max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tight td:first-child, .tight th:first-child { white-space: nowrap; }
+th, td { padding-block: 5px; padding-inline: 8px; border-block-end: 1px solid var(--border); text-align: start; vertical-align: top; }
+thead th { position: sticky; inset-block-start: 0; background: var(--card); font-weight: 600; color: var(--muted-fg); font-size: 12px; }
+td.num, th.num { text-align: end; white-space: nowrap; }
+.rtbl th.num { white-space: normal; vertical-align: bottom; }
+.rtbl td:last-child { white-space: nowrap; }
+tr.sum td { font-weight: 600; border-block-start: 2px solid var(--border); }
+.buys { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-block-start: 8px; }
+.buy { border: 1px solid var(--border); border-radius: 8px; padding-block: 10px; padding-inline: 12px; background: var(--card); }
+.buy h4 { margin-block: 0 4px; font-size: 14px; }
+.wrap1 th:first-child, .wrap1 td:first-child { white-space: normal; min-width: 150px; }
+
+#policies, #seatPolicies { margin-block-start: 10px; display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.row2.stack { grid-template-columns: minmax(0, 1fr); }
+#policies .pol, #seatPolicies .pol { display: flex; flex-direction: column; justify-content: flex-start; }
+#policies .prow, #seatPolicies .prow { flex-direction: column; align-items: flex-start; gap: 0; }
+.polhelp .mshlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 18px; padding-inline-start: 0; list-style: none; }
+@media (max-width: 1100px) { #policies, #seatPolicies { grid-template-columns: repeat(2, minmax(0, 1fr)); } .polhelp .mshlist { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { #policies, #seatPolicies { grid-template-columns: minmax(0, 1fr); } }
+.pol { display: block; width: 100%; text-align: start; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.pol:hover:not(:disabled) { background: var(--muted); }
+.pol.on { background: var(--tint); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.prow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pbar { position: relative; display: block; height: 12px; margin-block: 10px 4px; }
+.pzero { position: absolute; inset-block: -3px; width: 1px; background: var(--fg); opacity: .6; }
+.prange { position: absolute; inset-block-start: 2px; height: 8px; border-radius: 2px; background: var(--slate); }
+.pol.on .prange { background: var(--primary); }
+.pmed { position: absolute; inset-block-start: 0; width: 12px; height: 12px; margin-inline-start: -6px; border-radius: 50%; border: 2px solid var(--fg); background: var(--card); }
+
+.row3 { margin-block-start: 14px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; border-block-end: 1px solid var(--border); margin-block: -4px 12px; }
+.tabs button { padding-block: 8px; padding-inline: 8px; font-size: 13.5px; background: transparent; border: 0; border-block-end: 2px solid transparent; cursor: pointer; color: var(--muted-fg); font-weight: 500; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-block-end-color: var(--primary); }
+.panel h3 { font-size: 14px; font-weight: 600; margin-block: 14px 6px; }
+.panel h3:first-child { margin-block-start: 0; }
+.panel .lead { margin-block-end: 8px; }
+.gates { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.measurebox > h3:first-child { margin-block-start: 16px; }
+.gatecard { border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+.gatecard .big { font-size: 20px; font-weight: 600; margin-block: 2px; }
+.checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.chip { display: inline-block; text-align: center; padding-inline: 6px; border-radius: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.chip.pass { background: var(--good-bg); color: var(--sim-good); }
+.chip.watch { background: var(--watch-bg); color: var(--sim-watch); }
+.chip.stop { background: var(--bad-bg); color: var(--sim-bad); }
+.chip.none { background: var(--muted); color: var(--muted-fg); }
+.measure { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.measure li { display: grid; grid-template-columns: minmax(0, 1.2fr) 90px minmax(0, 1.6fr); gap: 10px; align-items: center; }
+.dtrack { height: 8px; border-radius: 2px; background: var(--muted); }
+.dbar { height: 8px; border-radius: 2px; background: var(--slate); }
+.dbar.est { background: var(--amber); }
+.two { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.kv { margin: 0; }
+.kv > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 6px; border-block-end: 1px solid var(--border); }
+.kv > div:last-child { border-block-end: 0; }
+.kv dt { font-weight: 400; }
+.kv dd { margin: 0; font-weight: 600; white-space: nowrap; text-align: end; }
+.kv .sub { display: block; font-weight: 400; font-size: 12px; color: var(--muted-fg); }
+.formula { font-variant-numeric: tabular-nums; padding: 10px 12px; background: var(--muted); border-radius: 6px; line-height: 1.7; }
+.formula b { font-weight: 600; }
+.bridge { display: grid; gap: 4px; }
+.brow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 64px; gap: 8px; align-items: center; font-size: 13px; }
+.bbar { position: relative; height: 12px; }
+.bbar span { position: absolute; inset-block: 0; border-radius: 2px; background: var(--slate); }
+.bbar span.up { background: var(--sim-bad); }
+.bbar span.down { background: var(--sim-good); }
+.bbar span.total { background: var(--sim-spend); }
+.mt { margin-block-start: 8px; }
+.yes { color: var(--sim-bad); font-weight: 600; }
+.verdict { font-weight: 600; }
+.verdict.good { color: var(--sim-good); }
+.verdict.bad { color: var(--sim-bad); }
+.log { list-style: none; margin: 0; margin-block-start: 10px; padding: 0; display: grid; gap: 10px; }
+.log li { padding-inline-start: 10px; border-inline-start: 2px solid var(--border); }
+.log li.latest { border-inline-start-color: var(--primary); }
+.log p + p { margin-block-start: 2px; }
+#log > p { margin-block-start: 10px; }
+footer { margin-block-start: 18px; padding-block-start: 10px; border-block-start: 1px solid var(--border); font-size: 12px; color: var(--muted-fg); }
+footer details { margin-block-start: 4px; }
+footer summary { cursor: pointer; }
+footer p + p { margin-block-start: 4px; }
+.printonly { display: none; }
+
+/* ---------- the equation ---------- */
+[hidden] { display: none !important; }
+h1[tabindex]:focus { outline: none; }
+.tk { display: inline-flex; align-items: center; height: 18px; padding-inline: 4px 6px; border-inline-start: 3px solid var(--tc, var(--slate)); border-radius: 3px; background: var(--muted); color: var(--fg); font-size: 11.5px; font-weight: 700; font-style: italic; line-height: 1; white-space: nowrap; vertical-align: 1px; }
+.tk.rel { font-style: normal; font-weight: 500; }
+.ftags { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-inline-start: auto; }
+.fbot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.fbot > .muted { flex: 1 1 150px; min-width: 0; }
+.gterms { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-inline-start: 2px; }
+.sechead { margin-block: 14px 0; padding-block-start: 10px; border-block-start: 1px solid var(--border); font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-fg); }
+.sechead:first-child { margin-block-start: 8px; padding-block-start: 0; border-block-start: 0; }
+.sechead + .group { border-block-start: 0; }
+.needs { display: grid; gap: 8px; margin-block: 10px 12px; }
+.needbox { padding-block: 8px; padding-inline: 10px; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: 8px; background: var(--card); }
+.needbox.on { border-inline-start-color: var(--primary); }
+.needtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.needtop h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.needwhat { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted-fg); }
+.needjobs { margin-block: 4px 0; font-size: 12px; color: var(--muted-fg); }
+.needadd { margin-block: 4px 0; font-size: 12.5px; }
+.needlev { margin-block: 4px 0; font-size: 12.5px; }
+.needlev .linkbtn { font-size: 12.5px; }
+.mshelp { margin-block-start: 4px; font-size: 12.5px; }
+.mshelp > summary { cursor: pointer; color: var(--primary); }
+.mshelp dl { margin-block: 4px 0; margin-inline: 0; }
+.mshelp dt { margin-block-start: 4px; font-weight: 600; }
+.mshelp dd { margin: 0; }
+.needsrc { margin: 4px 0 0; font-size: 11.5px; color: var(--muted-fg); }
+.switch.nsw { padding-block: 3px; padding-inline: 8px; font-size: 12.5px; flex: none; }
+.needsw { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: 4px; vertical-align: middle; }
+.polsum { margin-block: 2px 8px; }
+.polhelp { margin-block-start: 10px; padding-block-start: 8px; border-block-start: 1px solid var(--border); }
+.polhelp p { margin: 0; }
+.mshlist { margin-block: 4px 0; padding-inline-start: 16px; display: grid; gap: 3px; }
+.sin .needs { margin-block: 8px 4px; }
+.sin .needtop h3 { margin: 0; font-size: 14px; }
+.field { border-radius: 6px; }
+.field.flash { animation: flash 2.6s ease-out; }
+@keyframes flash { 0%, 35% { background: var(--tint); box-shadow: 0 0 0 2px var(--primary); } 100% { background: transparent; box-shadow: 0 0 0 0 transparent; } }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; }
+.eqcard { margin-block-start: 14px; }
+.eqhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.eqplain { margin-block-start: 6px; font-size: 14px; line-height: 1.5; }
+.eqplain .block { margin-block-start: 2px; }
+#eqbody { margin-block-start: 8px; }
+.eqlines { margin-block-start: 10px; display: grid; gap: 8px; }
+.eqline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.eqg { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 5px; }
+.op { font-size: 19px; color: var(--muted-fg); white-space: nowrap; }
+.term { display: inline-grid; justify-items: start; padding-block: 4px 5px; padding-inline: 8px; border: 1px solid var(--border); border-block-start: 3px solid var(--tc); border-radius: 6px; background: var(--card); text-align: start; line-height: 1.15; cursor: pointer; }
+.term:hover { background: var(--muted); }
+.term[aria-pressed="true"] { background: var(--muted); box-shadow: 0 0 0 2px var(--tc); }
+.term .trow { display: inline-flex; align-items: baseline; gap: 6px; }
+.term .tsym { font-size: 18px; font-weight: 700; font-style: italic; color: var(--tc); }
+.term .tval { font-size: 16px; font-weight: 600; white-space: nowrap; }
+.term .tname { font-size: 11.5px; color: var(--muted-fg); white-space: nowrap; }
+.term.total .tname { font-size: 12px; font-weight: 600; color: var(--fg); }
+.term.total .tval { font-size: 18px; }
+.term.mini { display: inline-flex; align-items: center; padding-block: 3px; font-size: 18px; font-weight: 700; font-style: italic; color: var(--tc); }
+.eqdetail { margin-block-start: 10px; padding-block: 8px; padding-inline: 12px; border-radius: 6px; border-inline-start: 3px solid var(--tc, var(--border)); background: var(--muted); display: grid; gap: 4px; }
+.eqmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.eqacts { margin-block-start: 4px; }
+.eqtable td:first-child { width: 58px; }
+.wrapcell { min-width: 110px; font-variant-numeric: tabular-nums; }
+.eqtable .eqcol { white-space: nowrap; font-style: italic; color: var(--muted-fg); }
+.eqtable tr.sub td { border-block-start: 1px solid var(--muted-fg); }
+
+/* ---------- setup page ---------- */
+.setup { padding-block: 20px 36px; padding-inline: 24px; }
+.setwrap { max-width: 1180px; margin-inline: auto; display: grid; gap: 14px; }
+.sethead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.sethead h1 { margin-block-start: 4px; max-width: 860px; font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.lede { margin-block-start: 6px; font-size: 15px; color: var(--muted-fg); }
+.sstep { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding-block: 14px 16px; padding-inline: 18px; }
+.sshead { display: flex; align-items: flex-start; gap: 12px; }
+.snum { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; font-weight: 700; }
+.sshead h2 { font-size: 17px; font-weight: 600; }
+.bigeq { margin-block: 14px 4px; display: grid; gap: 12px; }
+.bline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 10px; }
+.bt { display: inline-grid; justify-items: center; }
+.bt .bsym { font-size: 26px; font-weight: 700; font-style: italic; line-height: 1.1; color: var(--tc); }
+.bt.opl .bsym { font-size: 22px; font-weight: 400; font-style: normal; color: var(--muted-fg); padding-block-end: 3px; }
+.bt.opl .bname { border-block-start-color: transparent; font-style: italic; }
+.bt.word .bsym, .bt.total .bsym { font-size: 22px; font-style: normal; padding-block-end: 4px; }
+.bt.total .bsym { color: var(--fg); }
+.bt .bname { padding-block-start: 3px; border-block-start: 3px solid var(--tc, transparent); font-size: 13px; color: var(--fg); white-space: nowrap; }
+.bop { padding-block-end: 22px; font-size: 22px; color: var(--muted-fg); white-space: nowrap; }
+.eqstep { margin-block-start: 4px; font-size: 14px; }
+.bigeq .bline { gap: 4px 5px; }
+.bigeq .bt .bname { font-size: 12px; }
+.eqstep b { font-weight: 600; }
+.ownlegend { margin-block-start: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; }
+.ownlegend i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; border-radius: 2px; background: var(--tc); vertical-align: -1px; }
+.adds { margin-block-start: 14px; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.add { border: 1px solid var(--border); border-radius: 6px; padding-block: 10px; padding-inline: 12px; }
+.add h3 { font-size: 14px; font-weight: 600; }
+.add p { margin-block-start: 2px; font-size: 13px; color: var(--muted-fg); }
+
+/* The three needs on setup: the look of the need boxes beside the results, with Plan on and the others off */
+.needcards { margin-block-start: 12px; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.needcard { min-width: 0; padding-block: 10px; padding-inline: 12px; border: 1px solid var(--border); border-inline-start-width: 4px; border-radius: 8px; background: var(--card); }
+.needcard.on { border-inline-start-color: var(--primary); }
+.needcard .needtop h3 { font-size: 14.5px; }
+.needcard .ncdo { margin-block-start: 6px; font-size: 13px; }
+.needcard .ncms { margin-block-start: 6px; font-size: 12.5px; color: var(--muted-fg); }
+.needcard .ncms b { color: var(--fg); font-weight: 600; }
+.roles { margin-block-start: 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.rolecard { display: flex; flex-direction: column; gap: 8px; padding-block: 12px; padding-inline: 14px; border: 1px solid var(--border); border-block-start: 4px solid var(--tc); border-radius: 8px; cursor: pointer; }
+.rolecard.on { box-shadow: 0 0 0 2px var(--tc); }
+.rolecard h3 { font-size: 16px; font-weight: 600; }
+.rolecard .q { font-size: 13.5px; font-style: italic; color: var(--muted-fg); }
+.rolecard .rterms { display: flex; gap: 4px; }
+.rolecard .lbl { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.rolecard ul { margin: 2px 0 0; padding-inline-start: 18px; display: grid; gap: 2px; font-size: 13px; }
+.rolecard .pick { margin-block-start: auto; align-self: flex-start; }
+.rolewhy { margin-block-start: 10px; max-inline-size: 90ch; font-size: 14px; }
+.btn.pick[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.btn.pick[aria-pressed="true"]::before { content: "\2713"; }
+.reqtext { margin-block-start: 8px; padding: 10px 12px; max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--muted); font-size: 12px; white-space: pre-wrap; }
+.starts { margin-block-start: 12px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+.opts2 { margin-block-start: 6px; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opt { display: grid; gap: 2px; width: 100%; margin-block-start: 6px; padding-block: 9px; padding-inline: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); text-align: start; cursor: pointer; }
+.opts2 .opt { margin-block-start: 0; }
+.opt span { font-size: 12.5px; color: var(--muted-fg); }
+.opt[aria-pressed="true"] { background: var(--tint); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.myplan { margin-block-start: 10px; display: grid; gap: 8px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.myplan label { display: grid; gap: 3px; font-size: 13px; }
+.myplan input { padding-block: 5px; padding-inline: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; }
+.myplan .wide { grid-column: 1 / -1; }
+.vset { grid-column: 1 / -1; min-width: 0; margin: 0; padding-block: 6px 10px; padding-inline: 12px; border: 1px solid var(--border); border-inline-start: 3px solid var(--own-business); border-radius: 6px; display: grid; gap: 8px 10px; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); align-items: end; }
+.vset legend { padding-inline: 4px; font-size: 13px; font-weight: 600; }
+.vset .vfull { grid-column: 1 / -1; }
+.vset input { min-width: 0; width: 100%; }
+.mset { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+.capmsg { font-weight: 600; }
+.capmsg:empty { display: none; }
+.fin { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.fu { font-size: 12px; color: var(--muted-fg); }
+.capnote { color: var(--fg); font-weight: 600; }
+.privacy { margin-block-start: 8px; max-width: 860px; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted-fg); }
+.privacy svg { flex: none; width: 14px; height: 14px; margin-block-start: 2px; }
+.notice { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; width: fit-content; max-width: min(480px, calc(100vw - 32px)); z-index: 45; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 8px; padding-inline: 16px 10px; border-radius: 10px; border: 1px solid var(--primary); background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: 14px; }
+.notice[hidden] { display: none; }
+.notice p { margin: 0; }
+.notice .noticebtns { display: flex; gap: 6px; }
+.nojs { max-width: 760px; margin-block: 40px; margin-inline: auto; padding-block: 20px; padding-inline: 24px; border: 1px solid var(--border); border-inline-start: 4px solid var(--primary); border-radius: 8px; background: var(--card); }
+.nojs h1 { font-size: 22px; margin-block-end: 8px; }
+.nojs p + p { margin-block-start: 8px; }
+.stnfix { margin-block-start: 8px; }
+.vparts { margin-block: 2px 8px; padding-block: 8px; padding-inline: 10px; border-inline-start: 3px solid var(--own-business); border-radius: 6px; background: var(--muted); }
+.vparts .field { padding-block: 6px; }
+.vparts .field input[type="number"] { width: 72px; }
+.vhead { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+.vcalc { font-size: 13px; font-weight: 600; }
+.vparts .vcalc { margin-block-start: 4px; padding-block-start: 8px; border-block-start: 1px solid var(--border); }
+.vrule { margin-block-start: 6px; color: var(--muted-fg); }
+.vlist { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.vlist li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.pilotopts { margin-block-start: 8px; display: grid; gap: 6px; justify-items: start; }
+.ready { margin-block-start: 14px; padding-block: 10px; padding-inline: 12px; border-radius: 6px; background: var(--muted); display: grid; gap: 6px; }
+.rrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.rgrp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+#setup .sethead > div:first-child, #how .sethead > div:first-child { flex: 1 1 520px; min-width: 0; }
+.rolegets { margin-block-start: 12px; padding-block: 12px; padding-inline: 16px; border-radius: 8px; border-inline-start: 4px solid var(--tc, var(--primary)); background: var(--tint); }
+.rolegets:empty { display: none; }
+.rglead { font-size: 14px; }
+.rglist { margin-block: 8px 0; margin-inline: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rglist li { display: grid; grid-template-columns: 22px 96px minmax(0, 1fr); align-items: baseline; gap: 4px 10px; font-size: 14px; }
+.rglist .gsnum { align-self: center; }
+.rglist .rgname { font-weight: 600; }
+@media (max-width: 760px) { .rglist li { grid-template-columns: 22px minmax(0, 1fr); } .rglist .rgq { grid-column: 2; } }
+.setgroup { margin-block-start: 8px; }
+.setsec { font-size: 20px; font-weight: 600; }
+.sshead h3, .howhead h3 { font-size: 17px; font-weight: 600; }
+.howrow { display: grid; gap: 8px; }
+.howmore > summary { cursor: pointer; width: fit-content; color: var(--primary); font-weight: 600; font-size: 14px; }
+.howmore[open] > summary { margin-block-end: 10px; }
+.gstrip { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; }
+.gstrip li { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+.gsnum { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tc); color: var(--primary-fg); font-size: 12px; font-weight: 700; }
+.nchips { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.nchips li { display: grid; gap: 2px; align-content: start; padding-block: 8px; padding-inline: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; }
+.nchips li.on { border-inline-start: 4px solid var(--primary); }
+.rdet > summary { cursor: pointer; width: fit-content; color: var(--primary); font-weight: 600; font-size: 13.5px; }
+.rdet[open] > summary { margin-block-end: 6px; }
+.rdet > div + div { margin-block-start: 8px; }
+@media (max-width: 760px) { .nchips { grid-template-columns: minmax(0, 1fr); } }
+/* How it works, its own page: Plan, Control and Optimize with the Microsoft tools and offers for each */
+.howpage .howrow { margin-block-start: 14px; }
+.howhead h2 { font-size: 19px; font-weight: 600; }
+.howhint { margin-block-start: 6px; }
+.pcosec { border-block-start: 4px solid var(--primary); }
+.pcogrid { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pco { min-width: 0; display: grid; gap: 10px; align-content: start; padding-block: 14px; padding-inline: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.pco.on { border-block-start: 4px solid var(--primary); }
+.pcohead { display: grid; gap: 6px; justify-items: start; }
+.pco .lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.pco .pcoms { margin-block-start: 2px; font-size: 12px; color: var(--primary); }
+.pcohead h3 { display: grid; gap: 2px; }
+.pconame { font-size: 22px; font-weight: 700; }
+.pconeed { font-size: 14px; font-weight: 600; color: var(--muted-fg); }
+.pcosw { font-size: 12px; font-weight: 600; padding-block: 2px; padding-inline: 8px; border-radius: 999px; background: var(--tint); white-space: nowrap; }
+.pcosim { font-size: 14px; padding-block: 8px; padding-inline: 10px; border-radius: 6px; background: var(--muted); }
+.pcosim .lbl { display: block; }
+.pcojobs { margin: 0; display: grid; gap: 10px; }
+.pcojobs dt { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.pcojobs dd { margin: 0; }
+.pcojobs ul { margin-block: 4px 0; margin-inline: 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 14px; }
+.pcotag { display: inline-block; padding-inline: 6px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--muted-fg); vertical-align: 1px; white-space: nowrap; }
+/* where Agent 365 Business Analytics sits in the equation, and where each number comes from (How it works) */
+.eqlink { margin-block: 10px 8px; padding-block: 8px; padding-inline: 12px; border-inline-start: 3px solid var(--own-business); border-radius: 6px; background: var(--tint); font-size: 14px; }
+.eqxw { margin-block-start: 12px; }
+.eqsrch { display: block; margin-block: 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.eqsrc { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.eqsrc li { display: grid; gap: 2px; }
+.eqsrc li > span:first-child { font-weight: 600; }
+.howgo { margin-block-start: 16px; }
+/* Observability band above the cards: Agent 365 and its four pillars. A tile's top color shows the role that leads it. */
+.obsband { display: grid; gap: 10px; margin-block-end: 12px; padding-block: 12px 10px; padding-inline: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--muted); }
+.obslead { font-size: 15px; }
+.obstiles { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.obstile { display: grid; gap: 3px; align-content: start; min-width: 0; padding-block: 8px 10px; padding-inline: 10px; border: 1px solid var(--border); border-block-start: 4px solid var(--tc, var(--border)); border-radius: 8px; background: var(--card); font-size: 14px; }
+.obstile b { font-size: 15px; }
+.obstile.value { border-color: var(--tc); background: var(--tint); }
+.obsrun { font-weight: 700; color: var(--own-business); }
+.obsbridge { margin-block-end: 12px; padding-inline-start: 10px; border-inline-start: 3px solid var(--own-business); font-size: 14px; }
+/* each card's Agent 365 lead line, where Agent 365 does that job today */
+.pcolead { font-size: 14px; padding-block: 8px; padding-inline: 10px; border-inline-start: 3px solid var(--primary); border-radius: 6px; background: var(--tint); }
+@media (max-width: 1000px) { .obstiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .obstiles { grid-template-columns: minmax(0, 1fr); } .obstile { display: block; } .obsrun { display: block; margin-block-start: 2px; } }
+@media (max-width: 1000px) { .pcogrid { grid-template-columns: minmax(0, 1fr); } }
+.setgo { margin-block-start: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.btn.primary { padding-block: 8px; padding-inline: 16px; background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
+
+/* ---------- the six gates ---------- */
+.gatebar { margin-block-start: 12px; }
+.gbhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.gbhead h2 { font-size: 14px; font-weight: 600; }
+.gbhead .btn { margin-inline-start: auto; }
+.gsteps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.gsteps li { display: flex; min-width: 0; }
+.gstep { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding-block: 6px 7px; padding-inline: 10px; background: var(--card); border: 1px solid var(--border); border-block-start: 3px solid var(--tc); border-radius: 6px; text-align: start; cursor: pointer; }
+.gstep:hover { background: var(--muted); }
+.gstep.now { background: var(--tint); border-color: var(--primary); border-block-start-color: var(--tc); }
+.gstep[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--tc); }
+.gnum { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--muted-fg); color: var(--fg); background: var(--card); }
+.gstep.past .gnum { background: var(--muted); color: var(--muted-fg); }
+.gstep.now .gnum { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.gtext { display: grid; min-width: 0; line-height: 1.25; }
+.gname { font-size: 13px; font-weight: 600; }
+.gstat { font-size: 12px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gstep.now .gstat { color: var(--fg); font-weight: 600; }
+.gatepanel { margin-block-start: 8px; }
+.gcard { background: var(--card); border: 1px solid var(--border); border-inline-start: 4px solid var(--tc); border-radius: 8px; padding-block: 12px; padding-inline: 16px; }
+.ghead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 16px; }
+.gkick { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted-fg); }
+.ghead h3 { font-size: 17px; font-weight: 600; }
+.ghead h3:focus { outline: none; }
+.gq { font-style: italic; color: var(--muted-fg); }
+.glead { font-size: 12.5px; }
+.glead b { color: var(--tc); }
+.gcols { margin-block-start: 10px; display: grid; gap: 12px 22px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.5fr); }
+.gcols .lbl, .gtile .lbl { display: block; margin-block-end: 3px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.gcols p, .gcols li { font-size: 13px; }
+.gcols ul { margin: 2px 0 0; padding-inline-start: 18px; display: grid; gap: 3px; }
+.gprov .tk { margin-inline-end: 3px; }
+.gnote { margin-block-start: 10px; }
+.gnav { margin-block-start: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gtiles { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gtile { display: grid; gap: 6px; align-content: start; padding-block: 10px 12px; padding-inline: 12px; border: 1px solid var(--border); border-block-start: 4px solid var(--tc); border-radius: 8px; }
+.gtname { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.gtile .gnum { border-color: var(--tc); }
+.gtile p { font-size: 13px; }
+.gtile .gq { font-size: 13px; }
+.gtile .glead { font-size: 12.5px; }
+@media (max-width: 1180px) { .gsteps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gcols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .gtiles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .gsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (max-width: 1280px) {
+  .row2, .row3 { grid-template-columns: minmax(0, 1fr); }
+  .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .cell:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  aside.card { position: static; max-height: none; }
+  .gates, .two { grid-template-columns: minmax(0, 1fr); }
+  .adds, .needcards, .roles, .starts, .opts2, .myplan { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- when each gate comes: one axis, one row per clock ---------- */
+.tlcard { margin-block-start: 12px; padding-block: 10px 8px; }
+.tlhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.tlhead h2 { font-size: 15px; font-weight: 600; }
+.tlrows { list-style: none; margin: 6px 0 0; padding: 0; }
+.tlrow, .tlaxis { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 30%); gap: 12px; align-items: center; }
+.tlrow { padding-block: 3px; padding-inline: 4px; border-block-start: 1px solid var(--border); }
+.tlaxis { padding-inline: 4px; }
+.tlrow.now { background: var(--tint); }
+.tllab { display: flex; align-items: center; gap: 6px; font-size: 12.5px; min-width: 0; }
+.tlnums { display: inline-flex; gap: 2px; flex: none; }
+.tlnum { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--tc); background: var(--card); color: var(--fg); font-size: 11px; font-weight: 600; flex: none; }
+.tlclock { display: inline-block; margin-inline-start: 2px; padding-inline: 5px; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; font-weight: 400; color: var(--muted-fg); white-space: nowrap; }
+.tltrack { position: relative; height: 32px; }
+.tltxt { font-size: 12px; }
+.tllive { position: absolute; inset-block: 0; width: 0; border-inline-start: 1px dashed var(--muted-fg); }
+.tlbar, .tlband { position: absolute; inset-block-start: 14px; height: 12px; border-radius: 6px; overflow: hidden; }
+.tlbar { background: color-mix(in srgb, var(--tc) 18%, var(--card)); border: 1px solid var(--tc); }
+.tlbar > span { display: block; padding-inline: 12px 4px; font-size: 10px; line-height: 10px; white-space: nowrap; color: var(--fg); }
+.tlband { background: color-mix(in srgb, var(--tc) 30%, transparent); }
+.tlband.open, .tlbar.open { -webkit-mask-image: linear-gradient(to right, #000 65%, transparent); mask-image: linear-gradient(to right, #000 65%, transparent); }
+.tldot, .tlstop { position: absolute; inset-block-start: 11px; width: 18px; height: 18px; margin-inline-start: -9px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.tldot { background: var(--tc); color: var(--card); font-size: 11px; }
+.tldot.now { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--tc); }
+.tlstop { background: var(--sim-bad); color: var(--card); font-size: 14px; }
+.tldate { position: absolute; inset-block: 2px 4px; width: 2px; margin-inline-start: -1px; background: var(--fg); }
+.tldate::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: -4px; width: 10px; height: 10px; background: var(--fg); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tlaxis { margin-block-start: 0; }
+.tlaxis .tltrack { height: 18px; border-block-start: 1px solid var(--border); }
+.tltick { position: absolute; inset-block-start: 2px; width: 56px; margin-inline-start: -28px; text-align: center; font-size: 11px; color: var(--muted-fg); white-space: nowrap; }
+.tlkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 2px; }
+.tlkey span { display: inline-flex; align-items: center; gap: 5px; }
+.tlkey i { display: inline-block; flex: none; }
+.kdot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.kband { width: 22px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--primary) 30%, transparent); }
+.kdate { width: 10px; height: 12px; background: var(--fg); clip-path: polygon(0 0, 100% 0, 60% 45%, 60% 100%, 40% 100%, 40% 45%); }
+.kstop { font-style: normal; font-weight: 700; color: var(--sim-bad); }
+@media screen and (max-width: 1100px) { .tlrow, .tlaxis { grid-template-columns: 160px minmax(0, 1fr); } .tltxt { grid-column: 1 / -1; padding-block-end: 2px; } .tlaxis > span:last-child { display: none; } }
+@media (forced-colors: active) {
+  .tldot, .tlstop, .tldate, .tldate::before, .kdot, .kdate { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  .tlbar, .tlband, .kband { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; color: CanvasText; }
+}
+#tl2, #seatTl2 { padding-block: 8px; }
+#tl2 > details > summary, #seatTl2 > details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; cursor: pointer; list-style: none; }
+#tl2 > details > summary::-webkit-details-marker, #seatTl2 > details > summary::-webkit-details-marker { display: none; }
+#tl2 > details > summary::after, #seatTl2 > details > summary::after { content: "+"; margin-inline-start: auto; color: var(--muted-fg); font-weight: 600; }
+#tl2 > details[open] > summary::after, #seatTl2 > details[open] > summary::after { content: "\2212"; }
+#tl2 > details > summary h2, #seatTl2 > details > summary h2 { font-size: 15px; font-weight: 600; }
+
+/* ---------- the story: one screen per gate, then the full simulator ---------- */
+#app.lvl-story > .gatebar, #app.lvl-story > .gatepanel, #app.lvl-story > #tl2, #app.lvl-story > .actions, #app.lvl-story > #fileMsg, #app.lvl-story > .layout { display: none !important; }
+#seatapp.lvl-story > .gatebar, #seatapp.lvl-story > .gatepanel, #seatapp.lvl-story > #seatTl2, #seatapp.lvl-story > .actions, #seatapp.lvl-story > .slayout { display: none !important; }
+.story { margin-block-start: 12px; display: grid; gap: 12px; }
+.story .tlcard { margin-block-start: 0; }
+/* the story's Control and Optimize: two cards beside the story */
+.stmain { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: start; }
+.stneeds { display: grid; gap: 12px; }
+.stneed { padding-block: 12px; padding-inline: 14px; border-block-start: 4px solid var(--border); }
+.stneed.on { border-block-start-color: var(--primary); }
+.stnhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.stnhead h3 { font-size: 17px; font-weight: 600; }
+.stnadd { margin-block-start: 6px; font-size: 14px; }
+.stngate { margin-block-start: 8px; padding-block-start: 8px; border-block-start: 1px solid var(--border); font-size: 13px; }
+.stneed .lbl { display: block; margin-block: 8px 3px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted-fg); }
+.stngate .lbl { margin-block-start: 0; }
+.stnprod { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 13px; }
+.stncost { margin-block-start: 8px; }
+@media (max-width: 1180px) { .stmain { grid-template-columns: minmax(0, 1fr); } .stneeds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .stneeds { grid-template-columns: minmax(0, 1fr); } }
+.stcard { border-color: var(--primary); padding-block: 16px 14px; padding-inline: 22px; }
+.stkick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted-fg); }
+.stcard h2.stq { margin-block-start: 6px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.stanswer { margin-block-start: 12px; padding-block: 12px; padding-inline: 16px; border-radius: 8px; border-inline-start: 5px solid var(--primary); background: var(--tint); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; }
+.stanswer.go { border-inline-start-color: var(--sim-good); background: var(--good-bg); }
+.stanswer.watch { border-inline-start-color: var(--sim-watch); background: var(--watch-bg); }
+.stanswer.stop { border-inline-start-color: var(--sim-bad); background: var(--bad-bg); }
+.stverdict { grid-column: 1; font-size: 24px; font-weight: 700; }
+.stline { grid-column: 1; font-size: 17px; }
+.stanswer .stwhy { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.stlist { margin: 10px 0 0; }
+.stlist > div { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding-block: 10px; border-block-start: 1px solid var(--border); }
+.stlist dt { font-size: 14px; font-weight: 600; color: var(--muted-fg); }
+.stlist dd { margin: 0; font-size: 16px; }
+.stmust { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.stmust .who { margin-inline-start: 10px; font-size: 13px; font-weight: 600; }
+.stactions { margin-block-start: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stfoot { margin-block-start: 10px; }
+.stcard .amark { margin-block-start: 10px; }
+/* the Developer and FinOps for AI lead stories: the same card in the role's color */
+.stcard.role-dev { border-color: var(--own-dev); }
+.stcard.role-finops { border-color: var(--own-finops); }
+.stcard.role-it { border-color: var(--own-it); }
+.stview { font-weight: 700; }
+.rmpart { margin-block-start: 3px; padding-inline: 8px; border-radius: 10px; border: 1px solid var(--pc, var(--border)); color: var(--pc, var(--muted-fg)); font-size: 11.5px; font-weight: 600; }
+.whyflash { animation: flash 2.6s ease-out; }
+/* See why: the reason opens in place under its answer */
+.stlist > div > .whybox { grid-column: 2 / -1; }
+.whybox { margin-block: 4px 2px; padding-block: 10px; padding-inline: 14px; border-radius: 8px; border-inline-start: 3px solid var(--primary); background: var(--muted); font-size: 14.5px; display: grid; gap: 6px; }
+.whybox[hidden] { display: none; }
+.whybox p { margin: 0; }
+.whybox b, .whybox .num { white-space: nowrap; }
+.whyans { margin-block-start: 8px; }
+.whylead { font-weight: 600; }
+.whynote { font-size: 12.5px; color: var(--muted-fg); }
+.whyeq { font-size: 14px; overflow-wrap: anywhere; }
+.whylist { margin: 0; padding-inline-start: 20px; display: grid; gap: 2px; }
+.whyrng { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; }
+.whyrng li { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(210px, 30%); gap: 10px; align-items: center; font-size: 12.5px; }
+.whyrng li.now { font-weight: 600; }
+.whyrng li.now .rngbar { background: var(--primary); }
+.whystack { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+.whystack > span { min-width: 3px; }
+.whyleg { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+.whyleg i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-inline-end: 7px; vertical-align: -1px; }
+.whystack .ok, .whyleg .ok { background: var(--sim-good); }
+.whystack .ok2, .whyleg .ok2 { background: color-mix(in srgb, var(--sim-good) 40%, var(--card)); }
+.whystack .miss, .whyleg .miss { background: var(--sim-bad); }
+.whystack .miss2, .whyleg .miss2 { background: color-mix(in srgb, var(--sim-bad) 40%, var(--card)); }
+table.whytbl { width: auto; min-width: min(100%, 520px); font-size: 13px; }
+.whytbl tr.now { background: var(--tint); font-weight: 600; }
+.whytarget { outline: 3px solid var(--primary); outline-offset: 4px; border-radius: 8px; scroll-margin-block-start: 16px; }
+.whybar { position: fixed; inset-block-end: 16px; inset-inline: 0; margin-inline: auto; width: fit-content; max-width: calc(100vw - 32px); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 8px; padding-inline: 16px 10px; border-radius: 10px; border: 1px solid var(--primary); background: var(--card); box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: 14px; }
+.whybar[hidden] { display: none; }
+.whybar p { margin: 0; }
+@media (max-width: 760px) { .stlist > div > .whybox { grid-column: 1; } .whyrng li { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { .whystack > span, .whyleg i { forced-color-adjust: none; } }
+/* how the range narrowed as results came in */
+.rngcard h2 { font-size: 15px; font-weight: 600; }
+.rngrows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.rngrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) minmax(260px, 32%); gap: 12px; align-items: center; font-size: 12.5px; padding-block: 2px; padding-inline: 4px; border-radius: 4px; }
+.rngrow.now { background: var(--tint); font-weight: 600; }
+.rngtrack { position: relative; height: 18px; }
+.rngzero { position: absolute; inset-block: 0; width: 0; border-inline-start: 1px dashed var(--muted-fg); }
+.rngbar { position: absolute; inset-block-start: 5px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--primary) 35%, transparent); }
+.rngrow.now .rngbar { background: var(--primary); }
+.rngmed { position: absolute; inset-block-start: 2px; width: 3px; height: 14px; margin-inline-start: -1.5px; border-radius: 1px; background: var(--fg); }
+@media screen and (max-width: 1100px) { .rngrow { grid-template-columns: 140px minmax(0, 1fr); } .rngrow > span:last-child { grid-column: 1 / -1; } }
+/* the story's timeline: six gates in order, grouped by what sets their timing */
+.rmhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.rmhead h2 { font-size: 15px; font-weight: 600; }
+.rmtoday { margin-inline-start: auto; padding-block: 1px; padding-inline: 10px; border-radius: 10px; background: var(--tint); color: var(--primary); font-size: 12.5px; font-weight: 600; }
+.rm { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rmgrp { min-width: 0; display: flex; flex-direction: column; }
+.rmgh { position: relative; margin-inline: 10px; padding-block-end: 6px; border-block-end: 2px solid var(--border); font-size: 12.5px; color: var(--muted-fg); text-align: center; }
+.rmgh b { color: var(--fg); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; margin-inline-end: 4px; }
+.rmgh::before, .rmgh::after { content: ""; position: absolute; inset-block-end: -8px; height: 8px; border-inline-start: 2px solid var(--border); }
+.rmgh::before { inset-inline-start: 0; }
+.rmgh::after { inset-inline-end: 0; }
+.rmgates { flex: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rmgate { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding-inline: 8px; padding-block-end: 4px; }
+.rmhere { height: 24px; margin-block-start: 8px; display: flex; align-items: flex-end; }
+.rmhere > span { padding-block: 1px; padding-inline: 9px; border-radius: 10px; background: var(--primary); color: var(--primary-fg); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.rmgate.hold .rmhere > span { background: var(--sim-watch); }
+.rmwhen { margin-block-start: 4px; font-size: 18px; font-weight: 700; line-height: 1.2; }
+.rmgate.next .rmwhen { color: var(--muted-fg); }
+.rmdot { position: relative; align-self: stretch; height: 36px; margin-block-start: 4px; margin-inline: -8px; display: flex; align-items: center; justify-content: center; }
+.rmdot::before, .rmdot::after { content: ""; position: absolute; inset-block-start: 50%; width: 50%; border-block-start: 2px dashed color-mix(in srgb, var(--muted-fg) 45%, var(--card)); }
+.rmdot::before { inset-inline-start: 0; }
+.rmdot::after { inset-inline-end: 0; }
+.rmgate.done .rmdot::before, .rmgate.done .rmdot::after, .rmgate.now .rmdot::before { border-block-start-style: solid; border-block-start-color: var(--muted-fg); }
+.rmgrp:first-child .rmgate:first-child .rmdot::before, .rmgrp:last-child .rmgate:last-child .rmdot::after { display: none; }
+.rmdot > span { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--tc); background: var(--card); color: var(--tc); font-size: 13px; font-weight: 700; }
+.rmgate.done .rmdot > span, .rmgate.now .rmdot > span { background: var(--tc); color: var(--card); }
+.rmgate.now .rmdot > span { width: 32px; height: 32px; font-size: 14px; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--tc); }
+.rmname { margin-block-start: 4px; font-size: 14px; font-weight: 600; }
+.rmnote { margin-block-start: 2px; font-size: 12.5px; color: var(--muted-fg); }
+.rmnote, .rmmeter > span:last-child, .rmgh { text-wrap: balance; }
+.rmmeter { margin-block-start: 6px; display: grid; justify-items: center; gap: 3px; font-size: 12.5px; }
+.rmbar { display: block; width: 120px; height: 8px; border-radius: 4px; background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.rmbar > span { display: block; height: 100%; background: var(--tc); }
+.rmlead { margin-block-start: auto; padding-block-start: 6px; font-size: 12px; color: var(--tc); }
+.rmfoot { margin-block-start: 6px; text-align: end; }
+.rmsep { margin-inline: 8px; color: var(--muted-fg); }
+.rmgate.out .rmdot > span { border-style: dashed; }
+.rmgate.out .rmname, .rmgate.out .rmwhen { color: var(--muted-fg); }
+.rmrange { margin-block-start: 3px; font-size: 12px; color: var(--muted-fg); text-wrap: balance; }
+.rmsub { margin-block-start: 4px; }
+/* the three group headers share one row, so every dot lines up when a header wraps */
+@supports (grid-template-rows: subgrid) {
+  .rm { grid-template-rows: auto 1fr; }
+  .rmgrp { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .rmgh { align-self: end; }
+}
+@media screen and (max-width: 760px) {
+  .rm { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 14px; }
+  .rmgrp { display: flex; grid-row: auto; }
+  .rmgh { align-self: stretch; }
+  .rmgate:first-child .rmdot::before, .rmgate:last-child .rmdot::after { display: none; }
+  .rmhere { height: auto; min-height: 24px; }
+  .rmhere > span { white-space: normal; text-align: center; }
+}
+@media (forced-colors: active) {
+  .rmdot > span, .rmbar > span, .rmhere > span { forced-color-adjust: none; background: CanvasText; color: Canvas; border-color: CanvasText; }
+  .rmgate.next .rmdot > span { background: Canvas; color: CanvasText; }
+}
+.tlnow { position: absolute; inset-block: 0; width: 2px; margin-inline-start: -1px; background: var(--primary); opacity: .8; }
+.tlbar.light { background: transparent; border-style: dashed; }
+.know { width: 3px; height: 12px; background: var(--primary); }
+#chart .todayln { stroke: var(--primary); stroke-width: 2; }
+@media (max-width: 760px) { .stlist > div { grid-template-columns: minmax(0, 1fr); } .stanswer { grid-template-columns: minmax(0, 1fr); } .stanswer .stwhy { grid-column: 1; grid-row: auto; } }
+@media (forced-colors: active) {
+  .owner-mark, .dbar, .prange, .switch .knob, .bbar span { forced-color-adjust: none; background: CanvasText; }
+  .pol.on { border: 3px solid Highlight; }
+  .gstep.now { border: 3px solid Highlight; }
+  .seg button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+}
+@media print {
+  .rmpart { font-size: 7.5px; padding-inline: 4px; margin-block-start: 1px; }
+  .whybox, .whybar { display: none !important; }
+  .whytarget { outline: none; }
+  @page { size: letter landscape; margin: 8mm; }
+  body { font-size: 9.5px; line-height: 1.3; }
+  .top { padding-block: 4px; padding-inline: 0; }
+  .wrap { max-width: none; padding: 0; }
+  .head h1 { font-size: 15px; }
+  .actions, .skip, aside, .tabs, details.figs, .tip, #logcard, .noprint, footer details, .viewbox, #fileMsg, .seg { display: none !important; }
+  .layout { display: block; margin-block-start: 4px; }
+  .card { padding: 6px 8px; break-inside: avoid; }
+  .card h2 { font-size: 11px; }
+  .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 4px; }
+  .cell { padding-inline: 8px; border-inline-start: 1px solid var(--border); }
+  .cell:nth-child(3) { padding-inline-start: 8px; border-inline-start: 1px solid var(--border); }
+  .cell:first-child { padding-inline-start: 0; border-inline-start: 0; }
+  .cell .big { font-size: 15px; }
+  .cell .dl, .delta { display: none; }
+  .truths { margin-block-start: 4px; padding-block-start: 4px; }
+  .todayline { margin-block-start: 4px; }
+  .row2 { margin-block-start: 6px; grid-template-columns: minmax(0, 1fr) 230px; gap: 6px; }
+  .row3 { margin-block-start: 6px; display: block; }
+  #chart { min-height: 0; }
+  #chart svg { width: 100%; height: auto; max-height: 190px; }
+  .pol { padding: 4px 6px; }
+  .pbar { margin-block: 4px 2px; }
+  #policies, #seatPolicies { gap: 4px; margin-block-start: 4px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .row2.stack { grid-template-columns: minmax(0, 1fr); }
+  .polsum { margin-block: 2px 4px; }
+  .polhelp { margin-block-start: 4px; padding-block-start: 4px; }
+  .polhelp .mshlist { gap: 1px 10px; }
+  .panel { display: none !important; }
+  #tab-gates { display: block !important; }
+  #tab-gates .measurebox { display: none; }
+  .gates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .gatecard { padding: 6px; }
+  .gatecard .big { font-size: 13px; }
+  .panel h3 { margin-block: 6px 2px; font-size: 11px; }
+  .checks { gap: 2px; margin-block-start: 2px; }
+  footer { margin-block-start: 4px; padding-block-start: 4px; font-size: 8.5px; }
+  .small, .legend, .todayitem, .dhead p, #chartSummary { font-size: 8.5px !important; }
+  .pol .block.muted, .todayline, .flabel, #chart .guide, #chart .hit { display: none !important; }
+  .truths { gap: 1px 10px; }
+  .truths ul { gap: 1px; }
+  #chart svg { max-height: 150px; }
+  .gatecard .small.mt { margin-block-start: 2px; }
+  .panel .lead { margin-block-end: 2px; font-size: 8.5px; }
+  .printonly { display: block; }
+  span.printonly { display: inline; }
+  .stmain { display: block; }
+  #setup, #eqbar, #openSetup, #openAssume { display: none !important; }
+  .amark { margin-block-start: 3px; }
+  .amark .chip { border: 1px solid currentColor; font-size: 8.5px; }
+  .numbers .btn, .numbers .astatus button, .numbar, .numtabs { display: none !important; }
+  .numbers .numpanel[hidden] { display: grid !important; }
+  .truths h3 { font-size: 10px; }
+  .truths .tag, .truths .who { font-size: 8px !important; }
+  footer p + p { display: none; }
+  .gatepanel, .gbhead p { display: none !important; }
+  .gatebar { margin-block-start: 4px; }
+  .gbhead h2 { font-size: 10px; }
+  .gsteps { gap: 3px; margin-block-start: 2px; }
+  .gstep { padding: 2px 5px; gap: 4px; }
+  .gnum { width: 14px; height: 14px; font-size: 8px; }
+  .gname, .gstat { font-size: 8.5px; }
+  .gstep[aria-expanded="true"] { box-shadow: none; }
+  #levelBtn, #tl2, #seatLevelBtn, #seatTl2 { display: none !important; }
+  .tlcard { margin-block-start: 4px; padding: 4px 8px; }
+  .tlhead h2 { font-size: 10px; }
+  .tlhead p, .tlkey { display: none; }
+  .tlrows { margin-block-start: 2px; }
+  .tlrow, .tlaxis { grid-template-columns: 120px minmax(0, 1fr) 250px; gap: 6px; }
+  .tlrow { padding-block: 1px; }
+  .tllab, .tltxt, .tltick, .tlclock { font-size: 8px; }
+  .tltrack { height: 20px; }
+  .tlaxis .tltrack { height: 12px; }
+  .tlnum { width: 12px; height: 12px; font-size: 7.5px; border-width: 1px; }
+  .tldot, .tlstop { inset-block-start: 7px; width: 12px; height: 12px; margin-inline-start: -6px; font-size: 7.5px; }
+  .tlbar, .tlband { inset-block-start: 8px; height: 10px; }
+  .tlbar > span { font-size: 7px; line-height: 8px; padding-inline-start: 8px; }
+  .tldate::before { width: 8px; height: 7px; inset-inline-start: -3px; }
+  .tlrow.now, .tldot, .tlstop, .tldate, .tldate::before, .tlbar, .tlband, .stanswer, .tlnow, .rngbar, .rngmed, .rngrow.now { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rngcard { padding: 4px 8px; }
+  .rngcard h2 { font-size: 10px; }
+  .rngcard > p { display: none; }
+  .rngrows { gap: 1px; margin-block-start: 2px; }
+  .rngrow { grid-template-columns: 120px minmax(0, 1fr) 250px; gap: 6px; font-size: 8.5px; padding-block: 0; }
+  .rngtrack { height: 12px; }
+  .rngbar { inset-block-start: 3px; height: 6px; }
+  .rngmed { height: 10px; }
+  .rmhead h2 { font-size: 10px; }
+  .rmhead p.small { font-size: 8px; }
+  .rmtoday { font-size: 8px; padding-block: 0; padding-inline: 6px; }
+  .rm { margin-block-start: 4px; }
+  .rmgh, .rmgh b { font-size: 8px; }
+  .rmgh { padding-block-end: 2px; margin-inline: 6px; }
+  .rmgh::before, .rmgh::after { inset-block-end: -5px; height: 5px; }
+  .rmhere { height: 12px; margin-block-start: 4px; }
+  .rmhere > span { font-size: 7.5px; padding-inline: 5px; }
+  .rmwhen { font-size: 10.5px; margin-block-start: 1px; }
+  .rmdot { height: 20px; margin-block-start: 1px; }
+  .rmgate { padding-inline: 4px; }
+  .rmdot { margin-inline: -4px; }
+  .rmdot > span { width: 15px; height: 15px; font-size: 8px; border-width: 1.5px; }
+  .rmgate.now .rmdot > span { width: 17px; height: 17px; font-size: 8.5px; box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--tc); }
+  .rmname { font-size: 9px; margin-block-start: 1px; }
+  .rmnote, .rmmeter, .rmlead { font-size: 8px; }
+  .rmmeter { margin-block-start: 2px; gap: 1px; }
+  .rmbar { width: 70px; height: 5px; }
+  .rmlead { padding-block-start: 2px; }
+  .rmdot > span, .rmbar, .rmbar > span, .rmhere > span, .rmtoday { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .story { gap: 6px; margin-block-start: 4px; }
+  .stcard { padding: 8px 12px; }
+  .stkick { font-size: 9px; }
+  .stcard h2.stq { font-size: 14px; margin-block-start: 2px; }
+  .stanswer { margin-block-start: 6px; padding: 6px 10px; }
+  .stverdict { font-size: 15px; }
+  .stline { font-size: 11.5px; }
+  .stlist { margin-block-start: 4px; }
+  .stlist > div { grid-template-columns: 130px minmax(0, 1fr); padding-block: 4px; }
+  .stlist dt { font-size: 10px; }
+  .stlist dd { font-size: 11px; }
+  .stmust .who { font-size: 9.5px; }
+  .stfoot { margin-block-start: 4px; font-size: 8.5px; }
+}
+
+/* ---------- assumptions page ---------- */
+.abody { display: grid; gap: 14px; }
+/* Your levers: each need holds its own levers, each folded to one line that shows its values */
+.needlevers { margin-block: 6px 2px; border-block-start: 1px solid var(--border); }
+.needlevers > .group, .needlevers > .levlink { border-block-start: 1px solid var(--border); }
+.needlevers > :first-child { border-block-start: 0; }
+.needbox .group.lever > summary { padding-block: 7px; align-items: flex-start; }
+.needbox .group.lever > summary .owner-mark { margin-block-start: 2px; }
+.gname { display: grid; gap: 1px; min-width: 0; }
+.gname h3, .gname b { margin: 0; font-size: 13.5px; font-weight: 600; }
+.needbox .gname h3, .needbox .gname b { margin: 0; font-size: 13.5px; font-weight: 600; }
+.gsum { font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--muted-fg); }
+.levlink { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding-block: 7px; padding-inline: 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
+.levlink .owner-mark { margin-block-start: 2px; }
+.levlink .gname { flex: 1 1 auto; }
+.levtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.levlink .levgo { color: var(--primary); font-size: 12px; font-weight: 400; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.levlink:hover .gname b { text-decoration: underline; text-underline-offset: 2px; }
+.numcard { margin-block: 2px 10px; padding-block: 10px; padding-inline: 10px; border: 1px solid var(--border); border-inline-start: 4px solid var(--slate); border-radius: 8px; background: var(--card); }
+.numtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.numtop h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.numcard p { margin-block-start: 4px; font-size: 12.5px; }
+.numroles { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.numroles button { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-family: inherit; }
+/* Your numbers: one tab per role, then ranges and how people respond */
+.numbar { position: sticky; inset-block-start: 6px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-block: 10px; padding-inline: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.numbar .chip { font-size: 12.5px; padding-block: 1px; }
+.numbar .numbtns { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
+.numtabs { display: flex; flex-wrap: wrap; gap: 2px 4px; border-block-end: 1px solid var(--border); }
+.numtabs button { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; padding-inline: 10px; background: transparent; border: 0; border-block-end: 3px solid transparent; cursor: pointer; color: var(--muted-fg); font: inherit; font-size: 14px; font-weight: 600; }
+.numtabs button[aria-selected="true"] { color: var(--fg); border-block-end-color: var(--primary); }
+.numtabs .ncount { font-size: 12px; font-weight: 400; color: var(--muted-fg); }
+.numtabs .ncount.wait { color: var(--sim-watch); font-weight: 600; }
+.numpanel { display: grid; gap: 14px; }
+/* grid children may shrink, so a wide table scrolls inside its own box on a phone */
+.numpanel > *, .abody > *, .termgrid > *, .sstep { min-width: 0; }
+.numpanel[hidden] { display: none; }
+.numhead { display: flex; align-items: flex-start; gap: 10px; }
+.numhead .owner-mark { height: 22px; margin-block-start: 3px; }
+.numhead h2 { font-size: 18px; font-weight: 600; }
+.numhead p { max-width: 900px; }
+.termgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); grid-auto-flow: row dense; align-items: start; }
+.termcard.tall { grid-row: span 2; }
+.termcard { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding-block: 12px 10px; padding-inline: 14px; }
+.tchead { display: flex; align-items: flex-start; gap: 8px; margin-block-end: 4px; }
+.tchead .tk { margin-block-start: 2px; }
+.tchead h3 { font-size: 15px; font-weight: 600; }
+.tctoday { margin-block-start: 8px; padding-block-start: 8px; border-block-start: 1px solid var(--border); color: var(--muted-fg); }
+.numfields { display: grid; gap: 0 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.field.wait { box-shadow: inset 3px 0 0 var(--amber); padding-inline-start: 9px; }
+/* When each gate comes: the gate dates change where they show */
+.tldates { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 1px solid var(--border); }
+.tldhead h3 { font-size: 14px; font-weight: 600; }
+.tldhead p { max-width: 980px; }
+.tlgrid { display: grid; gap: 0 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.tlgrid.sin { gap: 4px 22px; align-items: start; }
+.tlunit .seg { flex-wrap: wrap; }
+.tlunit > p.small { margin-block: 2px 4px; }
+.tlnote { grid-column: 1 / -1; }
+#seatNumbers .numhead + .termgrid, #seatNumbers .termgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+.sinbody .stbl { max-height: none; }
+.sinbody .stbl th, .sinbody .stbl td { padding-block: 3px; padding-inline: 5px; font-size: 12.5px; }
+.sinbody .stbl th[scope="row"] { font-weight: 400; }
+.sinbody .stbl td { width: 96px; }
+.sinbody .stbl thead th { vertical-align: bottom; }
+.sinbody input.wait, .sin input.wait { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+#seatNumNote:empty { display: none; }
+.numfile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-block: 8px 6px; }
+#numFileMsg { color: var(--sim-bad); }
+#numFileMsg:empty { display: none; }
+
+.numbers.busy .abody { opacity: .6; transition: opacity .15s; }
+.alead { margin-block-start: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.alead .who { font-size: 13px; }
+.astatus { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-block: 10px; padding-inline: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+.astatus .chip { font-size: 12.5px; padding-block: 1px; }
+.aread { margin-block-start: 12px; font-size: 14px; }
+.tor { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.torrow, .toraxis { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 290px; gap: 14px; align-items: center; }
+.torname { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }
+.torrow.rk1 .tn { font-weight: 600; }
+.tortrack { position: relative; height: 18px; border-radius: 3px; background: var(--muted); }
+.torseg { position: absolute; inset-block: 3px; border-radius: 2px; }
+.torseg.lo { background: var(--slate); opacity: .5; }
+.torseg.hi { background: var(--primary); }
+.tormean { position: absolute; inset-block: -3px; width: 2px; margin-inline-start: -1px; background: var(--fg); }
+.torzero { position: absolute; inset-block: -3px; width: 0; border-inline-start: 1px dashed var(--muted-fg); }
+.torval { display: flex; justify-content: space-between; gap: 8px; color: var(--muted-fg); }
+.torval span { white-space: nowrap; }
+.torval b { color: var(--fg); font-weight: 600; }
+.torticks { position: relative; height: 16px; }
+.torticks .tick { position: absolute; inset-block-start: 0; transform: translateX(-50%); font-size: 11.5px; color: var(--muted-fg); white-space: nowrap; }
+.torticks .tick.strong { color: var(--fg); }
+.torleg { margin-block-start: 10px; display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted-fg); }
+.torleg i { display: inline-block; width: 14px; height: 10px; margin-inline-end: 6px; border-radius: 2px; vertical-align: -1px; }
+.torleg i.lo { background: var(--slate); opacity: .5; }
+.torleg i.hi { background: var(--primary); }
+.torleg i.mean { width: 2px; height: 12px; background: var(--fg); }
+.torleg i.zero { width: 0; height: 12px; border-inline-start: 1px dashed var(--muted-fg); }
+.atbl th, .atbl td { font-size: 12.5px; vertical-align: middle; }
+.atbl td:first-child { min-width: 210px; }
+.atbl td:nth-child(2) { min-width: 250px; }
+.atbl td:nth-child(3) { min-width: 140px; }
+.atbl tr.chg td { background: var(--watch-bg); }
+.aname { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px; font-weight: 500; }
+.numbers .sethead > div { max-width: 900px; }
+.afrom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.aed { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.aed input { width: 76px; padding-block: 3px; padding-inline: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--fg); font: inherit; text-align: end; font-variant-numeric: tabular-nums; }
+.aed input.chg { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.alocked { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.afixed { margin: 10px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 13px; }
+.amark { margin-block-start: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.btn.achg { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+@media (max-width: 1100px) { .torrow, .toraxis { grid-template-columns: minmax(0, 1fr); gap: 4px; } .toraxis > span { display: none; } }
+
+/* seat rollout (SC1) */
+.slayout { margin-block-start: 14px; display: grid; gap: 16px; grid-template-columns: 450px minmax(0, 1fr); align-items: start; }
+.sin h3 { font-size: 13px; margin-block: 14px 6px; }
+.sin .grow { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; padding-block: 3px; font-size: 12.5px; }
+.sin input[type="number"], .sin input[type="text"] { width: 100%; min-width: 0; padding-block: 2px; padding-inline: 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--fg); font: inherit; text-align: end; font-variant-numeric: tabular-nums; }
+.sin input[type="text"] { text-align: start; }
+.sin .stbl { max-height: none; }
+.sin .stbl th, .sin .stbl td { padding-block: 3px; padding-inline: 5px; font-size: 12px; }
+.sin .stbl th[scope="row"] { font-weight: 400; }
+.sin .stbl td { width: 82px; }
+.stres th, .stres td { font-size: 12px; }
+.stres th { white-space: normal; vertical-align: bottom; }
+.stres td.num { white-space: nowrap; }
+.stres th[scope="row"] { min-width: 120px; }
+.sin .seg { margin-block-end: 6px; }
+.seqitems { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; margin-block-start: 10px; font-size: 13.5px; }
+.seqitems .tot { padding-block-start: 5px; border-block-start: 1px solid var(--border); font-weight: 600; }
+.mt14 { margin-block-start: 14px; }
+.sgates { grid-template-columns: minmax(0, 1fr); }
+#seatresults.busy #seatBody { opacity: 0.55; }
+#seatChart svg text { fill: var(--tick); font-size: 11px; }
+#seatapp .head .actions { margin: 0; }
+.seatsrc ul { margin-block: 8px 0; padding-inline-start: 18px; display: grid; gap: 6px; }
+.lockline { margin-block-end: 8px; padding-block: 6px; padding-inline: 10px; border-radius: 6px; border-inline-start: 4px solid var(--sim-watch); background: var(--watch-bg); }
+.sin input:disabled, .sin .seg button:disabled { opacity: 0.6; cursor: not-allowed; }
+@media (max-width: 1100px) { .slayout { grid-template-columns: minmax(0, 1fr); } }
+/* The guided tour: an invitation on the setup page, a menu, a ring around one part of the screen and a card that talks about it */
+.tourcall { margin-block-start: 12px; padding-block: 12px; padding-inline: 14px; max-width: 860px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border: 1px solid var(--primary); border-radius: 10px; background: var(--tint); }
+.tourcall p { margin: 0; flex: 1 1 320px; }
+.tourcallbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tourring { position: fixed; z-index: 1000; border: 3px solid var(--primary); border-radius: 10px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45); pointer-events: none; transition: top .15s, left .15s, width .15s, height .15s; }
+.tourcard { position: fixed; z-index: 1001; inset-block-end: 16px; inset-inline-end: 16px; inline-size: min(420px, calc(100vw - 32px)); max-block-size: calc(100vh - 32px); overflow-y: auto; padding-block: 14px; padding-inline: 16px; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); }
+.tourcard.left { inset-inline-end: auto; inset-inline-start: 16px; }
+.tourcard:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.tourring[hidden], .tourcard[hidden] { display: none; }
+.tourkick { margin: 0; font-size: 12px; color: var(--muted-fg); }
+.tourcard h2 { margin-block: 4px 6px; font-size: 17px; font-weight: 600; }
+#tourP { margin: 0; line-height: 1.5; }
+.tourcard[aria-busy="true"] #tourP { color: var(--muted-fg); }
+.tourtry { margin-block: 8px 0; font-weight: 600; color: var(--primary); }
+.tourbar { block-size: 4px; margin-block: 12px 10px; overflow: hidden; border-radius: 2px; background: var(--muted); }
+.tourbar span { display: block; block-size: 100%; inline-size: 0; background: var(--primary); }
+.tourbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tourgap { flex: 1; }
+.tourmenu { inline-size: min(640px, calc(100vw - 32px)); max-block-size: calc(100vh - 48px); padding: 0; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 12px; }
+.tourmenu::backdrop { background: rgba(15, 23, 42, 0.45); }
+.tourmin { padding-block: 16px; padding-inline: 18px; }
+.tourtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.tourtop h2 { font-size: 18px; font-weight: 600; }
+.tourdirty { margin-block: 10px 0; padding-block: 8px; padding-inline: 10px; border-radius: 8px; background: var(--watch-bg); }
+.tourshort, .tourch { display: flex; gap: 10px; inline-size: 100%; padding-block: 10px; padding-inline: 12px; text-align: start; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.tourshort { flex-direction: column; gap: 2px; margin-block-start: 12px; border-color: var(--primary); background: var(--tint); }
+.tourch > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.tourshort:hover, .tourch:hover, .tourshort:focus-visible, .tourch:focus-visible { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: 1px; }
+.tourchh { margin-block: 16px 2px; font-size: 14px; font-weight: 600; }
+.tourchs { display: grid; gap: 6px; margin-block: 8px 0; padding: 0; list-style: none; }
+.tourchn { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 24px; block-size: 24px; border-radius: 50%; font-size: 12px; font-weight: 600; background: var(--muted); }
+body.touring { padding-block-end: 300px; }
+@media (prefers-reduced-motion: reduce) { .tourring { transition: none; } }
+@media print { .tourring, .tourcard, .tourcall, #tourBtn { display: none !important; } }
+/* Terms of use: the first page in a browser, over everything until the reader acknowledges it */
+.terms { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--bg); color: var(--fg); }
+.terms[hidden], html[data-terms="ok"] .terms { display: none; }
+body.termson { overflow: hidden; }
+.termsbar { display: flex; align-items: center; gap: 10px; padding-block: 10px; padding-inline: 24px; border-block-end: 1px solid var(--border); }
+.termsbar svg { width: 22px; height: 22px; flex: none; }
+.termsbar p { font-size: 15px; font-weight: 600; }
+.termswrap { max-width: 780px; margin-inline: auto; padding-block: 24px 40px; padding-inline: 24px; }
+.termswrap h1 { margin-block-start: 4px; font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.termswrap h1:focus { outline: none; }
+.termsgrp { margin-block-start: 16px; padding-block: 14px; padding-inline: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.termsgrp h2 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.termsn { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 24px; block-size: 24px; border-radius: 50%; font-size: 12px; font-weight: 600; background: var(--muted); }
+.termsgrp ul { margin-block: 8px 0; margin-inline: 0; padding-inline-start: 54px; display: grid; gap: 6px; list-style: disc; }
+.termsack { margin-block-start: 20px; padding-block: 16px; padding-inline: 16px; border: 1px solid var(--primary); border-radius: 10px; background: var(--tint); }
+.termsack .btn.primary { margin-block: 14px 10px; padding-block: 10px; padding-inline: 22px; font-size: 15px; }
+.termsack p + p { margin-block-start: 4px; }
+.navfoot { padding-block: 10px; padding-inline: 22px; border-block-start: 1px solid var(--border); }
+@media (max-width: 600px) { .termsbar { padding-inline: 16px; } .termswrap { padding-inline: 16px; } .termswrap h1 { font-size: 22px; } .termsgrp ul { padding-inline-start: 22px; } .termsack .btn.primary { inline-size: 100%; justify-content: center; } }
+@media print { .terms { display: none !important; } }
+</style>
+<script>
+(function () {
+  var t = null;
+  var a = null;
+  try { t = window.localStorage.getItem("finopsai-sim-theme"); a = window.localStorage.getItem("finopsai-sim-terms"); } catch (e) { /* storage blocked */ }
+  if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  // the terms of use, already acknowledged in this browser: keep in step with data-version on #terms
+  if (a === "2026-11-28") document.documentElement.setAttribute("data-terms", "ok");
+})();
+</script>
+<noscript><style>#terms, #app, #seatapp, #setup, #numbers, #seatNumbers, .skip, #menuBtn, .themebox { display: none !important; }</style></noscript>
+</head>
+<body>
+<section id="terms" class="terms" aria-labelledby="termsTitle" data-version="2026-11-28">
+  <div class="termsbar">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="1" y="14" width="4.5" height="9" rx="1" fill="#0067B8"/>
+      <rect x="6.8" y="10" width="4.5" height="13" rx="1" fill="#6B2FAE"/>
+      <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
+      <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
+    </svg>
+    <p>FinOps for AI Planning Simulator</p>
+  </div>
+  <div class="termswrap">
+    <p class="kicker" id="termsKick">Before you begin</p>
+    <h1 id="termsTitle" tabindex="-1">Terms of use for this demonstration</h1>
+    <p class="lede">Please read these terms before you open the simulator. They explain what the tool is, what its numbers mean and how it handles your data.</p>
+    <section class="termsgrp" aria-labelledby="termsH1">
+      <h2 id="termsH1"><span class="termsn" aria-hidden="true">1</span>A demonstration in development</h2>
+      <ul>
+        <li>The FinOps for AI Planning Simulator is a concept tool. It is built to demonstrate and discuss how to plan AI projects.</li>
+        <li>It is still in development. Features, numbers and wording can change at any time without notice.</li>
+        <li>It is provided as is, with no warranty or support. It is not a released Microsoft product or service.</li>
+        <li>Microsoft products and features are named from public information as of November 2026. Some are in preview. Names, features, availability and prices can change.</li>
+      </ul>
+    </section>
+    <section class="termsgrp" aria-labelledby="termsH2">
+      <h2 id="termsH2"><span class="termsn" aria-hidden="true">2</span>The numbers are illustrative</h2>
+      <ul>
+        <li>Results are estimates from a simplified model, sample data and default ranges. Inputs tagged Default are placeholders.</li>
+        <li>Results are not a price quote, a bill estimate, an offer or a commitment from Microsoft.</li>
+        <li>Prices, commitment discounts and license terms in the simulator are examples. Your own prices and terms come from your Microsoft agreement.</li>
+        <li>Results are not financial, legal or purchasing advice. Check any number you plan to rely on with your own data and your Microsoft account team.</li>
+      </ul>
+    </section>
+    <section class="termsgrp" aria-labelledby="termsH3">
+      <h2 id="termsH3"><span class="termsn" aria-hidden="true">3</span>Your data and this link</h2>
+      <ul>
+        <li>The simulator runs in your browser with no connection. Nothing you enter is sent to Microsoft or anyone else.</li>
+        <li>Your saved scenarios and this acknowledgment stay in this browser until you clear its site data.</li>
+        <li>Please ask the person who shared this link before you pass it on. Send your questions and feedback to them as well.</li>
+      </ul>
+    </section>
+    <div class="termsack">
+      <p><b>By selecting the button below, you confirm that you have read and understood these terms.</b> You agree to use the simulator for demonstration and discussion only.</p>
+      <button type="button" class="btn primary" id="termsOk">I understand and acknowledge</button>
+      <p class="small muted">Your answer is saved in this browser only. You will see this page again when the terms change. You can read the terms at any time from All pages.</p>
+      <p class="small muted">The FinOps for AI Planning Simulator was developed by Adam Bogobowicz.</p>
+      <p class="small muted">Terms last updated November 28, 2026.</p>
+    </div>
+  </div>
+</section>
+<a class="skip" href="#results">Skip to results</a>
+<header class="top">
+  <button type="button" class="menubtn noprint" id="menuBtn" aria-haspopup="dialog" aria-controls="navPane" aria-expanded="false" aria-label="All pages" title="All pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="1" y="14" width="4.5" height="9" rx="1" fill="#0067B8"/>
+    <rect x="6.8" y="10" width="4.5" height="13" rx="1" fill="#6B2FAE"/>
+    <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
+    <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
+  </svg>
+  <p class="brand">FinOps for AI Planning Simulator</p>
+  <p class="sample">Sample workload with illustrative numbers</p>
+  <button type="button" class="btn small noprint" id="tourBtn" aria-haspopup="dialog" aria-controls="tourMenu">Guided tour</button>
+  <button type="button" class="btn small" id="openNumbers" hidden>Your numbers</button>
+  <button type="button" class="btn small" id="seatOpenNumbers" hidden>Your numbers</button>
+  <button type="button" class="btn small" id="openSetup" hidden>Setup</button>
+  <div class="themebox noprint">
+    <span class="themelbl" id="themeLbl">Background</span>
+    <div class="seg themeseg" role="group" aria-labelledby="themeLbl">
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+<noscript>
+  <section class="nojs" aria-labelledby="nojsH">
+    <h1 id="nojsH">This simulator needs scripts to run</h1>
+    <p>Scripts are blocked here. Mail previews and some protected viewers block them.</p>
+    <p>Save the file to your computer, then open it in Microsoft Edge or another browser. It runs in the browser with no connection, so nothing you enter is sent anywhere.</p>
+  </section>
+</noscript>
+<dialog class="navpane noprint" id="navPane" aria-labelledby="navH">
+  <div class="navin">
+    <div class="navtop"><div><h2 id="navH">All pages</h2><p class="small muted">Pick a page to go there. Your plan, view and switches stay as they are.</p></div><button type="button" class="btn small" id="navClose">Close</button></div>
+    <nav class="navbody" id="navList" aria-label="Simulator pages"></nav>
+    <p class="navfoot"><button type="button" class="linkbtn small" id="navTerms">Terms of use</button></p>
+  </div>
+</dialog>
+<dialog class="tourmenu noprint" id="tourMenu" aria-labelledby="tourMenuH">
+  <div class="tourmin">
+    <div class="tourtop"><div><h2 id="tourMenuH">Guided tour</h2><p class="small muted">The tour walks you through the example plan. Every number is a sample. You can leave the tour at any time.</p></div><button type="button" class="btn small" id="tourMenuClose">Close</button></div>
+    <p class="tourdirty small" id="tourDirty" hidden>The tour starts over on the example plan, so changes you made in this visit will be replaced.</p>
+    <button type="button" class="tourshort" id="tourShort"><b>The short tour</b><span class="small muted">The question, the equation, the answer at gate 1 and how the range narrows by gate 6. <span id="tourShortMeta"></span></span></button>
+    <h3 class="tourchh">Or go deep on one topic</h3>
+    <p class="small muted">Each chapter opens the screens behind the story: the equation, the tables and the switches. Start anywhere. Next carries on to the following chapter.</p>
+    <ol class="tourchs" id="tourChList"></ol>
+  </div>
+</dialog>
+<div class="tourring noprint" id="tourRing" aria-hidden="true" hidden></div>
+<div class="tourcard noprint" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourH" aria-describedby="tourP" tabindex="-1" hidden>
+  <p class="tourkick" id="tourKick"></p>
+  <h2 id="tourH"></h2>
+  <p id="tourP" aria-live="polite"></p>
+  <p class="tourtry small" id="tourTry" hidden>Try it: the switches inside the ring work at this stop.</p>
+  <div class="tourbar" aria-hidden="true"><span id="tourProg"></span></div>
+  <div class="tourbtns"><button type="button" class="btn" id="tourBack">Back</button><button type="button" class="btn primary" id="tourNext">Next</button><span class="tourgap"></span><button type="button" class="linkbtn small" id="tourChapters">Chapters</button><button type="button" class="linkbtn small" id="tourExit">Exit tour</button></div>
+</div>
+<script>
+(function () {
+  var KEY = "finopsai-sim-theme", root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var btns = document.querySelectorAll("[data-theme-set]");
+  var current = function () {
+    var t = root.getAttribute("data-theme");
+    return t === "light" || t === "dark" ? t : (mq && mq.matches ? "dark" : "light");
+  };
+  var paint = function () {
+    var c = current();
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", String(btns[i].getAttribute("data-theme-set") === c));
+  };
+  for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+    var t = this.getAttribute("data-theme-set");
+    root.setAttribute("data-theme", t);
+    try { window.localStorage.setItem(KEY, t); } catch (e) { /* storage blocked: keep for this visit */ }
+    paint();
+  });
+  if (mq && mq.addEventListener) mq.addEventListener("change", paint); else if (mq && mq.addListener) mq.addListener(paint);
+  paint();
+})();
+</script>
+<section id="setup" class="setup" aria-labelledby="setupTitle" hidden>
+  <div class="setwrap">
+    <div class="sethead">
+      <div>
+        <p class="kicker" id="setupKick">Start here</p>
+        <h1 id="setupTitle" tabindex="-1">What will this AI project cost and return over 36 months?</h1>
+        <p class="lede">Make three choices, and the simulator answers it one gate at a time: what to fund now, what the plan is likely worth over 36 months and the chance of losing money. It works this out from one equation, your numbers and 2,000 possible futures.</p>
+        <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/></svg><span>Your numbers stay with you. The simulator runs in your browser with no connection, so nothing you enter is sent anywhere. Saved scenarios stay in this browser.</span></p>
+        <div class="tourcall noprint" id="tourCall"><p><b>New here?</b> Take the short tour of the example plan, or go deep on one topic. <span id="tourCallMeta"></span></p><div class="tourcallbtns"><button type="button" class="btn primary" data-tour="short">Take the short tour</button><button type="button" class="btn" data-tour="menu">Go deep on a topic</button></div></div>
+      </div>
+      <button type="button" class="btn small" id="skipSetup" hidden>Skip to the simulator</button>
+    </div>
+
+    <div class="setgroup"><h2 class="setsec" id="getH">Get started</h2><p class="muted small">A few choices, each with a default picked for you.</p></div>
+    <section class="sstep scen" aria-labelledby="s0h">
+      <div class="sshead"><span class="snum" aria-hidden="true">1</span><div><h3 id="s0h">What are you planning?</h3><p class="muted small">Pick the scenario. Each one runs on the same equation and the same engine.</p></div></div>
+      <div class="opts2" role="group" aria-label="Scenario">
+        <button type="button" class="opt" data-scenario="agent" aria-pressed="true"><b>A custom agent for one use case</b><span>Built by your developers and billed by the token. Example: an AI agent for routine requests in 6 business units.</span></button>
+        <button type="button" class="opt" data-scenario="seats" aria-pressed="false"><b>A company-wide Copilot rollout</b><span>Run by your IT team. Seats for whole groups of people, plus Cowork billed in credits. Example: Microsoft 365 E7 for 7,000 people in three groups.</span></button>
+      </div>
+      <p class="small muted mt">Seven more scenarios are planned, from one role to a portfolio under one budget.</p>
+    </section>
+
+    <div id="seatSetup" hidden>
+      <section class="sstep seatstep" aria-labelledby="ss2h">
+        <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="ss2h">Who are you?</h3><p class="muted small">Pick your role. The simulator opens on your view, your levers and your tab of Your numbers.</p></div></div>
+        <p class="rolewhy">Three roles decide this plan. The business funds it. <b class="who-it">IT</b> deploys the seats and sets the credit limits. The FinOps for AI lead keeps the forecast, the price and the commitment. A Copilot rollout has nothing to build, so it has no developer role.</p>
+        <div class="roles" id="seatRoles"></div>
+        <div class="rolegets" id="seatRoleGets" aria-live="polite"></div>
+        <p class="small mt"><b class="who-users">End users</b> bring numbers too: whether each output is right, and the minutes spent checking it and fixing a wrong one. <button type="button" class="linkbtn" id="seatCopyReq">Copy the data request</button> <span id="seatCopyMsg" role="status" class="muted"></span></p>
+        <pre class="reqtext" id="seatReqText" hidden></pre>
+        <div class="setgo">
+          <button type="button" class="btn primary" id="openSeats">Open the rollout simulator</button>
+        </div>
+        <p class="small muted howhint" data-howhint>Next: a short page on how it works, then the simulator.</p>
+      </section>
+    </div>
+
+    <section class="sstep" aria-labelledby="s2h">
+      <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="s2h">Who are you?</h3><p class="muted small">Pick your role. The simulator opens on your view, your levers and your tab of Your numbers.</p></div></div>
+      <p class="rolewhy">Four roles decide this plan. The business funds it. <b class="who-dev">Developers</b> build it. <b class="who-it">IT</b> runs it and sets its guardrails. The FinOps for AI lead keeps the forecast, the price and the commitment.</p>
+      <div class="roles" id="roles"></div>
+      <div class="rolegets" id="roleGets" aria-live="polite"></div>
+      <p class="small mt"><b class="who-users">End users</b> bring numbers too: the minutes spent reviewing each outcome, and the share of wrong ones review catches. <button type="button" class="linkbtn" id="copyReq">Copy the data request</button> <span id="copyMsg" role="status" class="muted"></span></p>
+      <pre class="reqtext" id="reqText" hidden></pre>
+    </section>
+
+    <section class="sstep" aria-labelledby="s3h">
+      <div class="sshead"><span class="snum" aria-hidden="true">3</span><div><h3 id="s3h">Pick a start</h3><p class="muted small">Start from the example or your own plan. Without pilot data the simulator opens at gate 1 and runs the pilot. With it, at gate 2.</p></div></div>
+      <div class="starts">
+        <div>
+          <p class="small strong">Start from</p>
+          <div class="opts2" role="group" aria-label="Start from">
+            <button type="button" class="opt" data-start="example" aria-pressed="true"><b>Example plan</b><span>An AI agent for routine requests in 6 business units, with illustrative numbers.</span></button>
+            <button type="button" class="opt" data-start="mine" aria-pressed="false"><b>My plan</b><span>Answer a few questions. Everything else starts from the example.</span></button>
+          </div>
+          <div class="myplan" id="myplan" hidden>
+            <label class="wide"><span>What are you planning?</span><input type="text" id="sp-name" maxlength="80" autocomplete="off"></label>
+            <fieldset class="vset">
+              <legend><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">V</span> Value of a correct outcome = labor value + new value</legend>
+              <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">W</span> Hourly labor cost, $</span><input type="number" id="sp-W" min="0" max="500" step="1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">T</span> Minutes per outcome today</span><input type="number" id="sp-T" min="0" max="480" step="1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-dev)" aria-hidden="true">S</span> AI share of the task, %</span><input type="number" id="sp-S" min="0" max="100" step="0.1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">r</span> Realized share, %</span><input type="number" id="sp-r" min="0" max="100" step="1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">G</span> New value, $</span><input type="number" id="sp-G" min="0" max="10000" step="0.25"></label>
+              <p class="vfull vcalc num" id="sp-vcalc" aria-live="polite"></p>
+              <p class="vfull small muted">Labor value is W &times; T &times; S &times; r: wage, time today, the part the AI completes and the share of freed time that turns into savings or other useful work. New value (G) is extra margin, other costs avoided or loss avoided, measured against how the work runs today. <span class="who who-dev">S is led by Developers.</span></p>
+            </fieldset>
+            <fieldset class="vset mset">
+              <legend><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">M</span> Wrong outcomes and review</legend>
+              <label><span><span class="tk" style="--tc:var(--own-dev)" aria-hidden="true">a</span> Success rate, %</span><input type="number" id="sp-a" min="70" max="99.9" step="0.1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-users)" aria-hidden="true">H</span> Review minutes per outcome</span><input type="number" id="sp-H" min="0" max="480" step="0.05"></label>
+              <label><span><span class="tk" style="--tc:var(--own-users)" aria-hidden="true">M</span> Wrong outcomes review catches, %</span><input type="number" id="sp-c" min="0" max="100" step="1"></label>
+              <label><span><span class="tk" style="--tc:var(--own-users)" aria-hidden="true">M</span> Rework for a caught one, % of today's time</span><input type="number" id="sp-rw" min="0" max="300" step="5"></label>
+              <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">M</span> Cost of a wrong outcome that gets past review, $</span><input type="number" id="sp-M" min="0" max="100000" step="1"></label>
+              <p class="vfull vcalc num" id="sp-mcalc" aria-live="polite"></p>
+              <p class="vfull small muted" id="sp-hcalc"></p>
+            </fieldset>
+            <label><span><span class="tk" style="--tc:var(--own-business)" aria-hidden="true">N</span> Requests per business unit a week</span><input type="number" id="sp-N" min="100" max="200000" step="100"></label>
+            <label><span>Year-one AI budget, $ <span class="muted" id="bmoney"></span></span><input type="number" id="sp-B" min="100000" max="50000000" step="100000"></label>
+            <p class="small capmsg wide" id="sp-capmsg" role="status"></p>
+            <p class="small muted wide">The rollout stays six business units, released at go-live and at gates 3 and 4.</p>
+          </div>
+        </div>
+        <div>
+          <p class="small strong">Add measured data</p>
+          <button type="button" class="opt" id="sp-pilot" aria-pressed="false"><b>Pilot data</b><span>Agent steps, tokens, price and evaluations from your pilot, plus value, wrong-outcome cost and review minutes against the baseline. Measured numbers narrow the range, and the simulator opens at gate 2.</span></button>
+          <div class="pilotopts" id="pilotopts" hidden>
+            <div class="seg" role="group" aria-label="Pilot data source">
+              <button type="button" data-pilotkind="sample" aria-pressed="true">Sample pilot, weeks 5 to 8</button>
+              <button type="button" data-pilotkind="file" aria-pressed="false">My weekly actuals file</button>
+            </div>
+            <p class="small muted" id="sp-fileinfo"></p>
+            <p class="small" role="alert" id="sp-filemsg" style="color:var(--sim-bad)"></p>
+            <button type="button" class="linkbtn small" id="sp-format">Get the file format</button>
+            <input type="file" id="sp-file" accept=".csv,text/csv" hidden>
+          </div>
+        </div>
+      </div>
+      <div class="ready" id="ready" aria-live="polite"></div>
+      <div class="setgo">
+        <button type="button" class="btn primary" id="openSim">Open the simulator</button>
+        <button type="button" class="btn" id="backSim" hidden>Back to the simulator</button>
+        <label class="small"><input type="checkbox" id="skipNext"> Skip setup next time</label>
+      </div>
+      <p class="small muted howhint" data-howhint>Next: a short page on how it works, then the simulator.</p>
+    </section>
+
+    <p class="small muted">Concept with illustrative numbers. The "where it lives today" notes come from Microsoft Learn, GitHub Docs and Microsoft Tech Community, November 2026.</p>
+  </div>
+</section>
+<section id="how" class="setup howpage" aria-labelledby="howTitle" hidden>
+  <div class="setwrap">
+    <div class="sethead">
+      <div>
+        <p class="kicker" id="howKick">Before the simulator</p>
+        <h1 id="howTitle" tabindex="-1">How it works</h1>
+        <p class="lede">Every answer comes from one equation, played out over six gates. Plan, Control and Optimize change the result. The simulator gives you the answer before launch, and Microsoft Agent 365 shows the real numbers after it.</p>
+      </div>
+      <button type="button" class="btn small" id="howSkipTop">Skip to the simulator</button>
+    </div>
+    <div id="howAgent">
+    <section class="sstep howrow" aria-labelledby="s1h">
+      <div class="howhead"><h2 id="s1h">One equation</h2><p class="muted small">What the simulator works out, in plain words. Colors show who leads each term.</p></div>
+      <div class="bigeq" id="bigeq"></div>
+      <div class="eqlink"><p><b>Where Agent 365 Business Analytics fits.</b> For Copilot, it reports AI value as sessions &times; success rate &times; hours a person would take &times; AI&rsquo;s share &times; hourly labor cost. In this equation, that is &Sigma;V.</p></div>
+      <details class="howmore"><summary>See the complete equation and its sources</summary><div class="bigeq" id="bigeqFull"></div><div class="adds">
+        <div class="add"><h3>36 months, week by week</h3><p>Units go live, adoption ramps up and prices fall as the weeks go by.</p></div>
+        <div class="add"><h3>A range from 2,000 futures</h3><p>Every term is a range, so the answer is a range finance can plan around.</p></div>
+        <div class="add"><h3>The reactions that move the terms</h3><p>Funding rules, guardrails and how people respond change the terms over time.</p></div>
+      </div><p class="eqstep eqxw">Business Analytics counts labor value. Here V can also hold new value, from before-and-after or A/B results. The simulator adds the cost of wrong outcomes, review cost and the AI bill, and gives the answer as a range before launch.</p><p class="lbl eqsrch">Where each number comes from</p><ul class="eqsrc"><li><span><span class="tk" style="--tc:var(--own-business)">&Sigma;V</span> Value of correct outcomes</span><span><span class="muted">Before launch:</span> your time studies and public wage statistics, then the pilot.</span><span><span class="muted">After launch:</span> Foundry runs and evaluators count correct outcomes. You set what each one is worth.</span></li><li><span><span class="tk" style="--tc:var(--own-business)">&Sigma;M</span> Cost of wrong outcomes</span><span><span class="muted">Before launch:</span> your estimate, then the pilot&rsquo;s evaluation cases.</span><span><span class="muted">After launch:</span> products count failed runs and escalations. No product prices a wrong outcome yet.</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;H</span> Review cost</span><span><span class="muted">Before launch:</span> your estimate, then pilot time logs.</span><span><span class="muted">After launch:</span> review time logs. No product prices review time yet.</span></li><li><span><span class="tk" style="--tc:var(--own-finops)">AI spend</span> The whole AI bill</span><span><span class="muted">Before launch:</span> Foundry price sheets and the pilot&rsquo;s token use.</span><span><span class="muted">After launch:</span> the billing export (FOCUS), Microsoft Cost Management and Foundry Control Plane.</span></li></ul></details>
+    </section>
+
+    <section class="sstep howrow" aria-labelledby="sgh">
+      <div class="howhead"><h2 id="sgh">Six gates</h2><p class="muted small">An AI project earns its funding in steps. Each gate asks one question, led by one role.</p></div>
+      <ol class="gstrip" aria-label="The six gates, in order"><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">1</span>Pilot</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">2</span>Production</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">3</span>Expand</li><li><span class="gsnum" style="--tc:var(--own-it)" aria-hidden="true">4</span>Scale</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">5</span>Commit</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">6</span>Renew</li></ol>
+      <details class="howmore"><summary>See what each gate asks</summary><div id="gatesSetup"></div><p class="small muted mt">The simulator plays gate 1 and gates 3 and 4 in every future: the pilot, then your rule week by week. So how often gate 2 goes ahead, and the month gates 3 and 4 open, are results. For gates 2, 5 and 6 it works out the numbers each decision needs. The example plan starts at gate 1, before any pilot data.</p></details>
+    </section>
+
+    </div>
+    <div id="seatHow" hidden>
+      <section class="sstep seatstep howrow" aria-labelledby="ss1h">
+      <div class="howhead"><h2 id="ss1h">One equation</h2><p class="muted small">The same equation as a custom agent, with groups of users as outcome types.</p></div>
+      <div class="bigeq" id="seatSetupIdea"></div>
+      <div class="eqlink"><p><b>Where Agent 365 Business Analytics fits.</b> It reports AI value as sessions &times; success rate &times; hours a person would take &times; AI&rsquo;s share &times; hourly labor cost. In this equation, that is &Sigma;V.</p></div>
+      <details class="howmore"><summary>See the complete equation and its sources</summary><div class="bigeq" id="seatSetupEq"></div><div class="adds">
+          <div class="add"><h3>Seats are committed</h3><p>Seats are held to the anniversary, so an unused seat costs the same as a used one. There they are right-sized to recent use.</p></div>
+          <div class="add"><h3>Value comes from people</h3><p>Weekly active use, tasks per user and the share of freed time put to use decide the case.</p></div>
+          <div class="add"><h3>Proof before more seats</h3><p>A release rule buys the next group only after active use and time saved hold for weeks in a row.</p></div>
+        </div><p class="eqstep eqxw">With every saved hour put to use (r = 100%) and no new value (G = 0), &Sigma;V equals the AI value in Agent 365 Business Analytics. The simulator adds the cost of wrong outputs, check time and the seats and credits, and gives the answer as a range before launch.</p><p class="lbl eqsrch">Where each number comes from</p><ul class="eqsrc"><li><span><span class="tk" style="--tc:var(--own-business)">&Sigma;V</span> Value of correct tasks</span><span><span class="muted">Before launch:</span> public wage statistics and your time studies, then the pilot.</span><span><span class="muted">After launch:</span> the Microsoft Copilot usage report for use, and Agent 365 Business Analytics for value (Frontier).</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;M</span> Fixing wrong outputs</span><span><span class="muted">Before launch:</span> checks on a sample of pilot outputs.</span><span><span class="muted">After launch:</span> the same spot checks. No product prices a wrong output yet.</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;H</span> Checking each task</span><span><span class="muted">Before launch:</span> pilot time logs.</span><span><span class="muted">After launch:</span> spot checks with time logs.</span></li><li><span><span class="tk" style="--tc:var(--own-finops)">AI spend</span> Seats and credits</span><span><span class="muted">Before launch:</span> your agreement, the price list and the Copilot Credit Estimator.</span><span><span class="muted">After launch:</span> cost management in Agent 365.</span></li></ul></details>
+    </section>
+      <section class="sstep seatstep howrow" aria-labelledby="sgh2">
+      <div class="howhead"><h2 id="sgh2">Six gates</h2><p class="muted small">A rollout earns its funding in steps. Each gate asks one question, led by one role.</p></div>
+      <ol class="gstrip" aria-label="The six gates, in order"><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">1</span>Pilot</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">2</span>Production</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">3</span>Expand</li><li><span class="gsnum" style="--tc:var(--own-it)" aria-hidden="true">4</span>Scale</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">5</span>Commit</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">6</span>Renew</li></ol>
+      <details class="howmore"><summary>See what each gate asks</summary><div id="seatGatesSetup"></div><p class="small muted mt">The simulator plays gate 1 in every future: a pilot group of seats from group 1. Gates 3 and 4 open at a monthly review once your release rule holds, from each group's decision date. So how often gate 2 goes ahead, and the month gates 3 and 4 open, are results. Gates 5 and 6 are the seat anniversaries, where seats are right-sized to recent use. The sample rollout starts at gate 1, before any pilot data.</p></details>
+    </section>
+    </div>
+
+    <section class="sstep howrow pcosec" aria-labelledby="pcoH">
+      <div class="howhead"><h2 id="pcoH">Observability: how Microsoft helps you plan, control and optimize</h2><p class="muted small">You can't fund, control or improve AI you can't see. Microsoft brings observability to every layer of the stack, for every role.</p></div>
+      <div class="obsband">
+        <p class="obslead"><b>Microsoft Agent 365 is the observability platform for AI.</b> IT, security and business leaders work from one view of every agent, Microsoft and non-Microsoft.</p>
+        <ul class="obstiles" aria-label="The four pillars of Agent 365">
+          <li class="obstile" style="--tc:var(--own-it)"><b>Management</b> <span>What is running, and how is it used?</span></li>
+          <li class="obstile" style="--tc:var(--own-it)"><b>Governance</b> <span>Who owns each agent, and what can it use?</span></li>
+          <li class="obstile"><b>Security</b> <span>What risk does each agent carry?</span></li>
+          <li class="obstile value" style="--tc:var(--own-business)"><b>Business value</b> <span>What does it cost, and is it worth it?</span> <span class="obsrun">FinOps for AI runs here.</span></li>
+        </ul>
+        <p class="small muted">For builders, Microsoft Foundry and Azure Monitor trace each agent's runs and tokens.</p>
+      </div>
+      <p class="obsbridge" id="obsBridgeAgent">The simulator answers the last question before launch, from your estimates. After launch, Agent 365 tracks the agent's owner, use and risk, and Foundry reports its tokens and cost. Each gate reruns the same math with them.</p>
+      <p class="obsbridge" id="obsBridgeSeats" hidden>The simulator answers the last question before launch, from your estimates. After launch, Agent 365 reports the real spend, use and value signals. Each gate reruns the same math with them.</p>
+      <div id="howNeedsAgent"></div>
+      <div id="howNeedsSeats" hidden></div>
+      <p class="small muted">The simulator first opens with Plan on, and Control and Optimize off. Switch any of the three beside the results to see what each adds to your plan.</p>
+    </section>
+    <div class="setgo howgo">
+      <button type="button" class="btn primary" id="howGo">Open the simulator</button>
+      <button type="button" class="btn" id="howBack">Back to setup</button>
+      <label class="small"><input type="checkbox" id="howSkip"> Skip this page next time</label>
+    </div>
+    <p class="small muted">Concept with illustrative numbers. Product names, features and status come from Microsoft Ignite 2026, Microsoft Learn, Microsoft Tech Community and Microsoft licensing guides, November 2026. Preview and Frontier features can change.</p>
+  </div>
+</section>
+<section id="numbers" class="setup numbers" aria-labelledby="numTitle" hidden>
+  <div class="setwrap">
+    <div class="sethead">
+      <div>
+        <p class="kicker">Your numbers &middot; custom agent</p>
+        <h1 id="numTitle" tabindex="-1">The numbers behind your equation</h1>
+        <p class="lede">Each role brings the numbers it knows best. Each number sets a term in the equation, and its tag says where it comes from. Change as many as you like. The simulator reruns once, when you go back.</p>
+        <p class="numfile"><span class="small muted">Measured numbers replace estimates:</span><button type="button" class="btn small" data-numfile="load">Load actuals file</button><button type="button" class="btn small" data-numfile="sample">Sample file</button><span class="small" id="numFileMsg" role="alert"></span></p>
+        <div class="legendtags" aria-hidden="true"><span class="tag tag-your-data">Your data</span><span class="tag tag-your-plan">Your plan</span><span class="tag tag-estimate">Estimate</span><span class="tag tag-default">Default</span><span class="tag tag-result">Result</span></div>
+      </div>
+      <button type="button" class="btn primary" id="numBack">Back to the simulator</button>
+    </div>
+    <div class="numbar" id="numBar" aria-live="polite"></div>
+    <div class="numtabs" role="tablist" aria-label="Who brings each number"><button type="button" role="tab" id="numt-business" aria-controls="nump-business" aria-selected="true"><span class="owner-mark" style="background:var(--own-business)" aria-hidden="true"></span>Business<span class="ncount" id="numc-business"></span></button><button type="button" role="tab" id="numt-developers" aria-controls="nump-developers" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-dev)" aria-hidden="true"></span>Developers<span class="ncount" id="numc-developers"></span></button><button type="button" role="tab" id="numt-it" aria-controls="nump-it" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-it)" aria-hidden="true"></span>IT<span class="ncount" id="numc-it"></span></button><button type="button" role="tab" id="numt-users" aria-controls="nump-users" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-users)" aria-hidden="true"></span>End users<span class="ncount" id="numc-users"></span></button><button type="button" role="tab" id="numt-finops" aria-controls="nump-finops" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-finops)" aria-hidden="true"></span>FinOps for AI lead<span class="ncount" id="numc-finops"></span></button><button type="button" role="tab" id="numt-ranges" aria-controls="nump-ranges" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--slate)" aria-hidden="true"></span>Ranges and how people respond<span class="ncount" id="numc-ranges"></span></button></div>
+    <div class="numpanel" role="tabpanel" id="nump-business" aria-labelledby="numt-business" tabindex="-1"></div>
+    <div class="numpanel" role="tabpanel" id="nump-developers" aria-labelledby="numt-developers" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="nump-it" aria-labelledby="numt-it" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="nump-users" aria-labelledby="numt-users" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="nump-finops" aria-labelledby="numt-finops" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="nump-ranges" aria-labelledby="numt-ranges" tabindex="-1" hidden>
+      <section class="termcard numrx" aria-labelledby="numrxH">
+        <div class="tchead"><div><h3 id="numrxH">How people respond</h3><p class="small muted">Workshop estimates of how people react when outcomes get cheaper and when work is blocked. The Reactions tab in the simulator tests whether each one changes a decision.</p></div></div>
+        <div class="numfields" id="numRx"></div>
+      </section>
+      <div class="numhead"><span class="owner-mark" style="background:var(--own-finops)" aria-hidden="true"></span><div>
+        <h2 id="assumeTitle" tabindex="-1">The assumptions behind the 2,000 futures</h2>
+        <p class="small muted">Every future draws each uncertain input from a range, and the model runs on a few built-in settings. Here they all are, ranked by how much each one moves the decision. Change one only with a reason you can state: every change shows on the decision and the printed page, and Reset clears it.</p>
+        <p class="alead"><span class="who who-finops">Led by the FinOps for AI lead</span><span class="small muted">with the people who bring each number</span></p>
+      </div></div>
+      <div class="astatus" id="assumeStatus" aria-live="polite"></div>
+      <div id="assumeBody" class="abody"></div>
+      <p class="small muted">Ranges and settings tagged Default are placeholders until each is backed by several independent public or Microsoft-published sources, cited and shown as a range. None are cited yet, so treat them as starting points for your own data.</p>
+    </div>
+  </div>
+</section>
+<section id="seatNumbers" class="setup numbers" aria-labelledby="seatNumTitle" hidden>
+  <div class="setwrap">
+    <div class="sethead">
+      <div>
+        <p class="kicker">Your numbers &middot; company-wide rollout</p>
+        <h1 id="seatNumTitle" tabindex="-1">The numbers behind your equation</h1>
+        <p class="lede">Each role brings the numbers it knows best, group by group. Each number sets a term in the equation, and its color shows who leads it. Change as many as you like. The simulator reruns once, when you go back.</p>
+      </div>
+      <button type="button" class="btn primary" id="seatNumBack">Back to the simulator</button>
+    </div>
+    <div class="numbar" id="seatNumBar" aria-live="polite"></div>
+    <p class="small" id="seatNumNote"></p>
+    <div class="numtabs" role="tablist" aria-label="Who brings each number"><button type="button" role="tab" id="snumt-business" aria-controls="snump-business" aria-selected="true"><span class="owner-mark" style="background:var(--own-business)" aria-hidden="true"></span>Business<span class="ncount" id="snumc-business"></span></button><button type="button" role="tab" id="snumt-it" aria-controls="snump-it" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-it)" aria-hidden="true"></span>IT<span class="ncount" id="snumc-it"></span></button><button type="button" role="tab" id="snumt-users" aria-controls="snump-users" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-users)" aria-hidden="true"></span>End users<span class="ncount" id="snumc-users"></span></button><button type="button" role="tab" id="snumt-finops" aria-controls="snump-finops" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--own-finops)" aria-hidden="true"></span>FinOps for AI lead<span class="ncount" id="snumc-finops"></span></button><button type="button" role="tab" id="snumt-ranges" aria-controls="snump-ranges" aria-selected="false" tabindex="-1"><span class="owner-mark" style="background:var(--slate)" aria-hidden="true"></span>Ranges<span class="ncount" id="snumc-ranges"></span></button></div>
+    <div class="numpanel" role="tabpanel" id="snump-business" aria-labelledby="snumt-business" tabindex="-1"></div>
+    <div class="numpanel" role="tabpanel" id="snump-it" aria-labelledby="snumt-it" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="snump-users" aria-labelledby="snumt-users" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="snump-finops" aria-labelledby="snumt-finops" tabindex="-1" hidden></div>
+    <div class="numpanel" role="tabpanel" id="snump-ranges" aria-labelledby="snumt-ranges" tabindex="-1" hidden></div>
+  </div>
+</section>
+<main class="wrap" id="app">
+  <div class="head">
+    <div>
+      <h1 id="planName" tabindex="-1">AI agent for routine requests</h1>
+      <p class="sub muted" id="planSub">Gate 1 of 6, Pilot: fund an 8-week pilot &middot; then 6 rollout units over 36 months in production</p>
+    </div>
+    <div class="viewbox">
+      <span class="muted small" id="viewLabel">View for</span>
+      <div class="seg" id="views" role="group" aria-labelledby="viewLabel">
+        <button type="button" data-view="business" aria-pressed="true">Business owner</button>
+        <button type="button" data-view="developer" aria-pressed="false">Developer</button>
+        <button type="button" data-view="it" aria-pressed="false">IT</button>
+        <button type="button" data-view="finops" aria-pressed="false">FinOps for AI lead</button>
+      </div>
+      <button type="button" class="btn" id="levelBtn" data-level="full" aria-controls="story">See the full simulator</button>
+    </div>
+  </div>
+  <section class="story" id="story" aria-label="The story for this gate">
+    <div class="stmain">
+      <div class="card stcard" id="storyCard"><p class="muted">Running the simulation&hellip;</p></div>
+      <aside class="stneeds" id="storyNeeds" aria-label="Plan, Control and Optimize"></aside>
+    </div>
+    <section class="card rngcard" id="storyRange" aria-labelledby="rngH" hidden></section>
+    <div class="card tlcard" id="storyTl"></div>
+  </section>
+  <section class="gatebar" id="gatebar" aria-label="The six gates"></section>
+  <div class="gatepanel" id="gatePanel" hidden></div>
+  <section class="card tlcard" id="tl2" tabindex="-1" aria-label="When each gate comes"></section>
+  <div class="actions">
+    <button type="button" class="switch" id="pilot" role="switch" aria-checked="false"><span class="track" aria-hidden="true"><span class="knob"></span></span>Sample pilot results, weeks 5 to 8</button>
+    <button type="button" class="btn" id="loadFile">Load actuals file</button>
+    <button type="button" class="btn" id="sample">Sample file</button>
+    <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+    <button type="button" class="switch" id="trust" role="switch" aria-checked="false"><span class="track" aria-hidden="true"><span class="knob"></span></span>Stress test: users' trust drops in month 14</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="save">Save scenario</button>
+    <button type="button" class="btn" id="print">Print one page</button>
+    <button type="button" class="btn" data-export>Export to Excel</button>
+    <button type="button" class="btn" id="reset" disabled><span aria-hidden="true">&#8634;</span> Reset</button>
+  </div>
+  <p class="small" role="alert" id="fileMsg" style="color:var(--sim-bad);margin-block-start:6px"></p>
+  <p class="sr-only" aria-live="polite" id="announce"></p>
+  <div class="whybar noprint" id="whyBar" role="region" aria-label="Back to the story" hidden><p id="whyBarT"></p><button type="button" class="btn small primary" id="whyBack">Back to the story</button><button type="button" class="btn small" id="whyClose">Stay here</button></div>
+
+  <div class="layout">
+    <aside class="card levers" aria-labelledby="leversH">
+      <h2 id="leversH">Your levers</h2>
+      <p class="muted small">FinOps for AI meets three needs, each with its own levers. Plan is on by default. Switch any of the three on or off to see what each adds.</p>
+      <div id="needs" class="needs"></div>
+      <div id="numCard" class="numcard"></div>
+      <div class="legendtags" aria-hidden="true"><span class="tag tag-your-data">Your data</span><span class="tag tag-your-plan">Your plan</span><span class="tag tag-estimate">Estimate</span><span class="tag tag-default">Default</span><span class="tag tag-result">Result</span></div>
+    </aside>
+
+    <section id="results" tabindex="-1" aria-label="Results" aria-busy="true">
+      <div id="loading" class="card loading"><p>Running the simulation&hellip;</p></div>
+      <div id="resultsBody" hidden>
+        <div class="card decision" id="decision" tabindex="-1"></div>
+
+        <div class="card eqcard" id="eqbar">
+          <div class="eqhead"><h2 id="eqTitle">Your equation</h2><button type="button" class="btn small noprint" id="eqtoggle" aria-controls="eqbody" aria-expanded="false">Show the equation</button></div>
+          <p class="eqplain" id="eqplain"></p>
+          <div id="eqbody" hidden>
+            <p class="small muted" id="eqsub"></p>
+            <div class="eqlines" id="eqlines"></div>
+            <div class="eqdetail" id="eqdetail" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="row2 stack">
+          <div class="card" id="chartCard" tabindex="-1">
+            <div class="chead">
+              <h2 id="chartTitle">Monthly AI spend and value</h2>
+              <div class="seg noprint" id="chartMode" role="group" aria-label="Chart view">
+                <button type="button" data-mode="monthly" aria-pressed="true">Monthly</button>
+                <button type="button" data-mode="cum" aria-pressed="false">Cumulative net value</button>
+              </div>
+            </div>
+            <p id="chartSummary" class="small"></p>
+            <div class="legend" id="legend" aria-hidden="true"></div>
+            <div id="chart"></div>
+            <details class="figs">
+              <summary>Monthly figures</summary>
+              <div class="tablewrap">
+                <table>
+                  <thead><tr><th scope="col">Month</th><th scope="col" class="num">AI spend, likely</th><th scope="col" class="num">AI spend, range</th><th scope="col" class="num">Value, likely</th><th scope="col" class="num">Value, range</th><th scope="col" class="num">Cumulative net, likely</th></tr></thead>
+                  <tbody id="monthRows"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <div class="card" id="polcard" tabindex="-1">
+            <h2>What Control and Optimize add</h2>
+            <p class="small muted">Net value over 36 months with the same inputs, with Plan as it is now. Pick a card to switch Control and Optimize on or off. The thin line marks $0.</p>
+            <p class="small polsum" id="polsum"></p>
+            <div id="policies"></div>
+            <div class="polhelp" id="polhelp"></div>
+          </div>
+        </div>
+
+        <div class="row3">
+          <div class="card">
+            <div class="tabs" role="tablist" aria-label="Detail">
+              <button type="button" role="tab" id="t-gates" aria-controls="tab-gates" aria-selected="true">Gate rule</button>
+              <button type="button" role="tab" id="t-reactions" aria-controls="tab-reactions" aria-selected="false" tabindex="-1">Reactions</button>
+              <button type="button" role="tab" id="t-model" aria-controls="tab-model" aria-selected="false" tabindex="-1">Model choice</button>
+              <button type="button" role="tab" id="t-commit" aria-controls="tab-commit" aria-selected="false" tabindex="-1">Commit and guardrails</button>
+              <button type="button" role="tab" id="t-math" aria-controls="tab-math" aria-selected="false" tabindex="-1">Your equation</button>
+              <button type="button" role="tab" id="t-scen" aria-controls="tab-scen" aria-selected="false" tabindex="-1">Scenarios</button>
+            </div>
+            <div class="panel" role="tabpanel" id="tab-gates" aria-labelledby="t-gates"></div>
+            <div class="panel" role="tabpanel" id="tab-reactions" aria-labelledby="t-reactions" hidden></div>
+            <div class="panel" role="tabpanel" id="tab-model" aria-labelledby="t-model" hidden></div>
+            <div class="panel" role="tabpanel" id="tab-commit" aria-labelledby="t-commit" hidden></div>
+            <div class="panel" role="tabpanel" id="tab-math" aria-labelledby="t-math" hidden></div>
+            <div class="panel" role="tabpanel" id="tab-scen" aria-labelledby="t-scen" hidden></div>
+          </div>
+          <div class="card" id="logcard">
+            <h2>Changes</h2>
+            <p class="small muted">Each move, compared with the step before.</p>
+            <div id="log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Sample workload with illustrative numbers, built to show how the simulator works. Inputs tagged Default are placeholders until they are sourced from several independent public sources. Nothing here assumes a particular AI provider.</p>
+    <p>The "where it lives today" notes on each term come from Microsoft Learn, GitHub Docs and Microsoft Tech Community, November 2026. Some features are in preview.</p>
+    <p>The simulator runs in your browser with no connection, so nothing you enter is sent anywhere.</p>
+    <details>
+      <summary>About the model</summary>
+      <p id="about"></p>
+    </details>
+  </footer>
+</main>
+<main class="wrap" id="seatapp" hidden>
+  <div class="head">
+    <div>
+      <h1 id="seatTitle" tabindex="-1">Company-wide Copilot rollout</h1>
+      <p class="sub muted" id="seatSub">Gate 1 of 6, Pilot: fund a 12-week pilot &middot; then seats plus Cowork credits over 36 months</p>
+    </div>
+    <div class="viewbox">
+      <span class="muted small" id="seatViewLabel">View for</span>
+      <div class="seg" id="seatViews" role="group" aria-labelledby="seatViewLabel">
+        <button type="button" data-sview="business" aria-pressed="true">Business owner</button>
+        <button type="button" data-sview="it" aria-pressed="false">IT</button>
+        <button type="button" data-sview="finops" aria-pressed="false">FinOps for AI lead</button>
+      </div>
+      <button type="button" class="btn" id="seatLevelBtn" data-slevel="full" aria-controls="seatStory">See the full simulator</button>
+    </div>
+  </div>
+  <section class="story" id="seatStory" aria-label="The story for this gate">
+    <div class="stmain">
+      <div class="card stcard" id="seatStoryCard"><p class="muted">Running the simulation&hellip;</p></div>
+      <aside class="stneeds" id="seatStoryNeeds" aria-label="Plan, Control and Optimize"></aside>
+    </div>
+    <section class="card rngcard" id="seatStoryRange" aria-labelledby="srngH" hidden></section>
+    <div class="card tlcard" id="seatStoryTl"></div>
+  </section>
+  <section class="gatebar" id="seatGatebar" aria-label="The six gates"></section>
+  <div class="gatepanel" id="seatGatePanel" hidden></div>
+  <section class="card tlcard" id="seatTl2" tabindex="-1" aria-label="When each gate comes"></section>
+  <div class="actions"><button type="button" class="switch" id="seatPilot" role="switch" aria-checked="false"><span class="track" aria-hidden="true"><span class="knob"></span></span>Sample pilot results, 300 users</button><span class="spacer"></span><button type="button" class="btn" data-sprint>Print one page</button><button type="button" class="btn" data-export>Export to Excel</button><button type="button" class="btn" id="seatReset" disabled><span aria-hidden="true">&#8634;</span> Reset</button></div>
+  <p class="sr-only" aria-live="polite" id="seatAnnounce"></p>
+  <div class="whybar noprint" id="seatWhyBar" role="region" aria-label="Back to the story" hidden><p id="seatWhyBarT"></p><button type="button" class="btn small primary" id="seatWhyBack">Back to the story</button><button type="button" class="btn small" id="seatWhyClose">Stay here</button></div>
+  <div class="slayout">
+    <aside class="card sin levers" aria-labelledby="seatLeversH">
+      <h2 id="seatLeversH">Your levers</h2>
+      <p class="muted small">FinOps for AI meets three needs, each with its own levers. Plan is on by default. Switch any of the three on or off to see what each adds. Numbers are illustrative unless the sources below say otherwise.</p>
+      <div id="seatLock"></div>
+      <div id="seatNeeds" class="needs"></div>
+      <div id="seatNumCard" class="numcard"></div>
+    </aside>
+    <section id="seatresults" aria-label="Rollout results" aria-busy="true">
+      <div id="seatLoading" class="card loading"><p>Running the simulation&hellip;</p></div>
+      <div id="seatBody" hidden>
+        <div class="card decision" id="seatDecision"></div>
+        <div class="row2 stack">
+          <div class="card" id="seatEqCard" tabindex="-1">
+            <h2>Your equation, 36-month averages</h2>
+            <p class="small muted">Net value = &Sigma; N [a&middot;V &minus; (1 &minus; a)&middot;M &minus; H] &minus; &Sigma; Spend. Here N = seats &times; weekly active share &times; tasks per active user, and Spend = seats &times; q + p &times; max(0, &Sigma; N&middot;c &minus; U&#8320;). &Sigma; adds up every week and every group.</p>
+            <div class="seqitems" id="seatEqItems"></div>
+          </div>
+          <div class="card" id="seatPolCard" tabindex="-1">
+            <h2>What Control and Optimize add</h2>
+            <p class="small muted">Net value over 36 months with the same inputs and the same gates, with Plan as it is now. Pick a card to switch Control and Optimize on or off. The thin line marks $0.</p>
+            <p class="small polsum" id="seatPolsum"></p>
+            <div id="seatPolicies"></div>
+            <div class="polhelp" id="seatPolhelp"></div>
+          </div>
+        </div>
+        <div class="card mt14" id="seatRolesCard" tabindex="-1">
+          <h2>Seat results by group</h2>
+          <p class="small muted">Averages across futures, with Control and Optimize as selected. Credits per user show the median user and the 90th percentile. A seat needs the minutes shown each month, after realized share, to cover its price increase and its credits. The plan figure leaves out wrong outputs and check time.</p>
+          <div class="tablewrap stres" style="max-height:none"><table>
+            <thead><tr><th scope="col">Group</th><th scope="col" class="num">Seats bought</th><th scope="col" class="num">Goes live</th><th scope="col" class="num">Weekly active</th><th scope="col" class="num">Unused seat $</th><th scope="col" class="num">AI cost per active user a month</th><th scope="col" class="num">Credits per user a month, typical &middot; heavy</th><th scope="col" class="num">At the credit limit</th><th scope="col" class="num">Minutes a seat needs a month (plan)</th><th scope="col" class="num">Net value per seat a month</th></tr></thead>
+            <tbody id="seatRoleRows"></tbody>
+          </table></div>
+        </div>
+        <div class="row2">
+          <div class="card" id="seatChartCard" tabindex="-1">
+            <div class="chead"><h2>Over 36 months</h2><div class="seg noprint" id="seatChartMode" role="group" aria-label="Chart view"><button type="button" data-mode="cum" aria-pressed="true">Cumulative net value</button><button type="button" data-mode="seats" aria-pressed="false">Seats and active users</button></div></div>
+            <p class="small" id="seatChartSummary"></p>
+            <div class="legend" id="seatLegend" aria-hidden="true"></div>
+            <div id="seatChart"></div>
+          </div>
+          <div class="card" id="seatNextCard" tabindex="-1">
+            <h2>Gates 3 and 4: next groups</h2>
+            <p class="small muted">When each group goes live under your release rule and its decision date.</p>
+            <div class="gates sgates" id="seatNext"></div>
+          </div>
+        </div>
+        <div class="card mt14 seatsrc">
+          <details>
+            <summary class="strong">Where the numbers come from</summary>
+            <ul class="small">
+              <li><b>Seat prices.</b> Microsoft 365 E7 at $99 and Microsoft 365 E5 at $60 a user a month, US list prices from July 1, 2026 (Microsoft licensing news, February 2026). Only the increase counts: $39 a month in the sample.</li>
+              <li><b>Credits.</b> Cowork and other usage-billed services use Copilot Credits and need a Copilot seat. Seats include no credits, so included credits start at 0. 100 credits cost US$1. Microsoft's guidance sets per-user limits at 2,000 credits a month or more (Microsoft Learn, November 2026).</li>
+              <li><b>Agents.</b> Copilot Studio agents used by Copilot-licensed employees carry no credit charge, within fair use, so they add no spend here. Computer-using agents are the exception (Microsoft Learn).</li>
+              <li><b>Seat term.</b> Annual seats are held until renewal. New commerce subscriptions allow reductions only within seven days of purchase (Partner Center, Microsoft Learn). Enterprise Agreements reduce at the anniversary.</li>
+              <li><b>Weekly active share, 40% to 80%, likely 60%.</b> UK Government trial: about 80% of licensed users active in a 30-day window. Australian Government trial: 1 in 3 used it daily and 46% a few times a week. Microsoft Research field experiment: nearly 40% used it regularly over six months.</li>
+              <li><b>Tasks per active user, 3 to 13 a week, likely 6.</b> Worked back from time saved: 30 minutes a week measured on email alone (Microsoft Research) to 130 minutes a week self-reported (UK trial, 26 minutes a day), at about 10 minutes saved per task.</li>
+              <li><b>Credits per Cowork task, 100 to 700, likely 400.</b> Microsoft's light and medium task bands, as reported by licensing advisors. Replace them with your Copilot Credit Estimator results.</li>
+              <li><b>Built-in ranges.</b> The ranges for realized share, success, misses, check time, credits per Cowork task, weeks to half adoption and the program's lift, and the week-to-week noise in time saved, are on the Ranges tab of Your numbers. None is sourced yet. Change them there.</li>
+              <li><b>Release rule, 50% weekly active.</b> Set above the sample's break-even, shown beside the rule, for a margin on a noisy read. Not sourced: set it from your own break-even.</li>
+              <li><b>Illustrative.</b> Groups, seats, wages, minutes per task, AI share, realized share, success rate, check and miss minutes, Cowork share, how credit use spreads between users, and the adoption program and its lift.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p>Sample rollout with illustrative numbers, built to show how the simulator works. Each group of users is an outcome type in the same equation the custom agent uses. Value counts only the share of freed time that people put to use.</p>
+    <p>The simulator runs in your browser with no connection, so nothing you enter is sent anywhere.</p>
+  </footer>
+</main>
+<script>
+window.__h0 = location.hash;
+/*SIM*/
+</script>
+<script>
+/*GATES*/
+</script>
+<script>
+/*UI*/
+</script>
+<script>
+/*SEATUI*/
+</script>
+<script>
+/*NAV*/
+</script>
+<script>
+/*TOUR*/
+</script>
+</body>
+</html>
