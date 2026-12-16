@@ -1399,6 +1399,10 @@ var Sim = (() => {
       if (R) g[0] = 0;
       if (!ruleOn) for (let k = 1; k < R; k++) g[k] = dateW[k];
       let count = 0, cum = 0, next = ruleOn ? 1 : R, pastV = 0, fwd = 0, rzJ = -1, rzN = 0, rzEnd = 0, limW = 0, actW = 0, reusedN = 0;
+      // credits are sold as yearly pools (price book v2): use and allowance add up over each contract year, and only use
+      // beyond the year's pool is billed. Licenses are held to the anniversary, so the per-license credits for the rest
+      // of the year are already in the pool.
+      let yUse = 0, yAcc = 0, yBill = 0;
       let vValue = 0, vMiss = 0, vReview = 0, vSeat = 0, vCredit = 0, vOther = 0, vLabor = 0, vUnused = 0, y1 = 0, y1idle = 0, y1credit = 0, y1seat = 0;
       for (let k = 0; k < R; k++) {
         const ro = roles[k], p = pr[k], meanX = p.N[i] * 52 / 12 * ro.cowork * p.cw[i], ls = limitStats(meanX, L), lost = ls.blocked * (1 - approved);
@@ -1502,7 +1506,11 @@ var Sim = (() => {
         }
         if (j >= 0 && j < 2) { o.rn.held[j][i] = preNow; o.rn.rz[j][i] = rzNow; o.rn.peak[j][i] = pkNow; rzJ = j; rzN = rzNow; rzEnd = termEnd[j]; }
         if (rzJ >= 0 && t < rzEnd && dem - rzN > o.rn.short[rzJ][i]) o.rn.short[rzJ][i] = dem - rzN;
-        const creditCost = price * Math.max(0, credits - U0w - perW * seatSum), wOther = otherW + wOnce + ctlW + planW + (t === 0 ? setup : 0), wSpend = wSeat + creditCost + wOther;
+        if (t % 52 === 0) { yUse = 0; yAcc = 0; yBill = 0; }
+        yUse += credits; yAcc += perW * seatSum;
+        const yPool = U0w * 52 + yAcc + perW * seatSum * (51 - (t % 52)), yOver = Math.max(0, yUse - yPool) - yBill;
+        const creditCost = price * Math.max(0, yOver); yBill += Math.max(0, yOver);
+        const wOther = otherW + wOnce + ctlW + planW + (t === 0 ? setup : 0), wSpend = wSeat + creditCost + wOther;
         vCredit += creditCost; vOther += wOther; wNet -= creditCost + wOther;
         cum += wNet;
         if (hist) fwd += wNet;
