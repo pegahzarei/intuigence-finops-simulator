@@ -14,7 +14,7 @@
   const GROUPS = [
     { title: "A custom agent", note: "Built by your developers and billed by the token.", items: [
       { id: "a-setup", name: "Setup", note: "Three choices to start: the scenario, your role and your starting point.", go: agent(() => { S.pick("agent"); A.setup(); }) },
-      { id: "a-how", name: "How it works", note: "One equation, six gates, and how Microsoft helps you plan, control and optimize.", go: agent(() => window.HowPage.open("agent")) },
+      { id: "a-how", name: "How it works", note: "One equation, six gates, and how IntuigenceAI helps you plan, control and optimize.", go: agent(() => window.HowPage.open("agent")) },
       { id: "a-story", name: "The story", note: "One answer per gate, for each role.", go: agent(() => A.open(null, "story")), chips: [
         ["a-story-business", "Business owner", "business", agent(() => A.open("business", "story"))],
         ["a-story-developer", "Developer", "dev", agent(() => A.open("developer", "story"))],
@@ -33,9 +33,9 @@
         ["a-num-finops", "FinOps for AI lead", "finops", agent(() => A.numbers("finops"))], ["a-num-ranges", "Ranges and how people respond", "none", agent(() => A.numbers("ranges"))]] },
       { id: "a-about", name: "About the model", note: "How the 2,000 futures are built and read.", go: aPart("about") },
     ] },
-    { title: "A company-wide Copilot rollout", note: "Run by your IT team. Seats for whole groups of people, plus Cowork credits.", items: [
+    { title: "An IntuigenceAI rollout at one plant", note: "Groups of engineers and field teams, a v2 pricing plan and Intui Credits.", items: [
       { id: "s-setup", name: "Setup", note: "Two choices to start: the scenario and your role.", go: () => { S.leave(); S.pick("seats"); A.setup(); } },
-      { id: "s-how", name: "How it works", note: "One equation, six gates, and how Microsoft helps you plan, control and optimize.", go: () => { S.leave(); window.HowPage.open("seats"); } },
+      { id: "s-how", name: "How it works", note: "One equation, six gates, and how IntuigenceAI helps you plan, control and optimize.", go: () => { S.leave(); window.HowPage.open("seats"); } },
       { id: "s-story", name: "The story", note: "One answer per gate, for each role.", go: seats(() => S.open(null, "story")), chips: [
         ["s-story-business", "Business owner", "business", seats(() => S.open("business", "story"))],
         ["s-story-it", "IT", "it", seats(() => S.open("it", "story"))],
@@ -43,7 +43,7 @@
       { id: "s-full", name: "The full simulator", note: "Every lever, chart and table behind the story.", go: seats(() => S.open(null, "full")), chips: [
         ["s-full-decision", "The decision", "", sPart("decision")], ["s-full-levers", "Your levers", "", sPart("levers")], ["s-full-gatebar", "The six gates", "", sPart("gatebar")],
         ["s-full-timeline", "When each gate comes", "", sPart("timeline")], ["s-full-equation", "Your equation", "", sPart("equation")],
-        ["s-full-policies", "What Control and Optimize add", "", sPart("policies")], ["s-full-groups", "Seat results by group", "", sPart("groups")],
+        ["s-full-policies", "What Control and Optimize add", "", sPart("policies")], ["s-full-groups", "License results by group", "", sPart("groups")],
         ["s-full-chart", "Over 36 months", "", sPart("chart")], ["s-full-next", "Gates 3 and 4: next groups", "", sPart("next")],
         ["s-full-sources", "Where the numbers come from", "", sPart("sources")]] },
       { id: "s-num", name: "Your numbers", note: "The numbers each role brings, group by group, and the ranges. Changes wait and run once.", go: seats(() => S.numbers(null)), chips: [
@@ -52,6 +52,8 @@
         ["s-num-ranges", "Ranges", "none", seats(() => S.numbers("ranges"))]] },
     ] },
   ];
+  // IntuigenceAI's version runs the rollout only: the custom agent, billed by the token, stays in the engine unlisted
+  GROUPS.shift();
   const ACT = {};
   for (const g of GROUPS) for (const it of g.items) { ACT[it.id] = it.go; for (const c of [...(it.chips || []), ...(it.chips2 || [])]) ACT[c[0]] = c[3]; }
   // where the reader is now, read from the page itself
@@ -143,7 +145,7 @@
     } catch (e) { return false; }
   }
   function copy(text) {
-    const done = (ok) => window.SimNotice(ok ? "Copied. Paste it into Excel." : "Copying was blocked too. Save the file, open it in Microsoft Edge or another browser, then export again.");
+    const done = (ok) => window.SimNotice(ok ? "Copied. Paste it into Excel." : "Copying was blocked too. Save the file, open it in any modern browser, then export again.");
     const fallback = () => {
       try {
         const ta = document.createElement("textarea");

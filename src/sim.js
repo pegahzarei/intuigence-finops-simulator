@@ -1182,24 +1182,43 @@ var Sim = (() => {
   const MAX_ROLES = 3, SIGMA_USER = 1.0, SEAT_REF_LIVE = 6;
   // As for the custom agent: Plan (inp.plan, on by default), Control (1) and Optimize (2) each switch on and off.
   const SEAT_POLICIES = [
-    { id: 0, name: "Plan only", levers: "A spending policy with alerts and no per-user limit, set high enough that it never stops work, and idle seats kept to the anniversary" },
-    { id: 1, name: "Plan + Control", levers: "A per-user credit limit, with blocked work approved on request, and idle seats reassigned each month" },
+    { id: 0, name: "Plan only", levers: "A spending policy with alerts and no per-user limit, set high enough that it never stops work, and idle licenses kept to the anniversary" },
+    { id: 1, name: "Plan + Control", levers: "A per-user credit limit, with blocked work approved on request, and idle licenses reassigned each month" },
     { id: 2, name: "Plan + Optimize", levers: "An adoption program that lifts weekly active use" },
-    { id: 3, name: "Plan + Control + Optimize", levers: "A per-user credit limit, idle seats reassigned each month and an adoption program" },
+    { id: 3, name: "Plan + Control + Optimize", levers: "A per-user credit limit, idle licenses reassigned each month and an adoption program" },
   ];
+  // IntuigenceAI pricing, v2 (December 2026): one Intui Credit is $10 list under every plan. Three ways to buy, each a
+  // preset for the bill: a license price per named user, credits included per license, a fixed pool of credits and a
+  // fixed annual fee. Monthly amounts here; the price book is annual.
+  const SEAT_PRICING = {
+    named: { name: "Named-user bundle", note: "$15,000 a named user a year, all six products, 2,250 credits a user",
+      seatPrice: 1250, includedPerSeat: 187.5, includedCredits: 0, otherMonthly: 0 },
+    siteS: { name: "Site-wide, small", note: "$150,000 a year for every authorized user at one plant of about 50 assets, 22,500 credits",
+      seatPrice: 0, includedPerSeat: 0, includedCredits: 1875, otherMonthly: 12500 },
+    siteM: { name: "Site-wide, medium", note: "$1,000,000 a year for a plant of about 500 assets, 150,000 credits",
+      seatPrice: 0, includedPerSeat: 0, includedCredits: 12500, otherMonthly: 250000 / 3 },
+    siteL: { name: "Site-wide, large", note: "$2,500,000 a year for a plant of about 5,000 assets, 375,000 credits",
+      seatPrice: 0, includedPerSeat: 0, includedCredits: 31250, otherMonthly: 625000 / 3 },
+    products: { name: "Individual products", note: "All six starter pools, $18,500 a year with 1,850 credits shared at the site",
+      seatPrice: 0, includedPerSeat: 0, includedCredits: 1850 / 12, otherMonthly: 18500 / 12 },
+  };
   const SEAT_DEFAULTS = {
-    seatPrice: 99, seatToday: 60, term: "annual", monthlyPrice: 99,
-    creditPrice: 0.01, includedCredits: 0, userLimit: 2000, approvedShare: 0.5, otherMonthly: 0,
+    pricing: "siteS", seatPrice: 0, seatToday: 0, term: "annual", monthlyPrice: 0,
+    creditPrice: 10, includedCredits: 1875, includedPerSeat: 0, userLimit: 250, approvedShare: 0.5, otherMonthly: 12500,
+    // the v2 example: first ingestion of 500 drawing pages and 5,000 document pages ($3,500) and 30 deployment-engineer days ($25,000)
+    setupCost: 28500,
     ruleOn: true, ruleActive: 0.5, ruleTime: 0.8, ruleWeeks: 8, releaseAt: "date", commitMonth: 12, termMonths: 12, renewRule: "right", plan: true, planMonthly: 0,
-    adoptCost: 15, adoptLift: 0.1, headroom: 0.1, learnGroups: true, reassign: 0.5, controlMonthly: 1000,
-    pilotSeats: 300, pilotWeeks: 12, pilotWeekly: 2000, measErr: 0.1, pilotResults: null, pilotMeas: null, hist: null,
+    adoptCost: 300, adoptLift: 0.1, headroom: 0.1, learnGroups: true, reassign: 0.5, controlMonthly: 500,
+    pilotSeats: 6, pilotWeeks: 8, pilotWeekly: 1500, measErr: 0.1, pilotResults: null, pilotMeas: null, hist: null,
+    // Credits per task follow the v2 rate card: a standard engineering question 0.15, an advanced one 0.75, a deep analysis 3,
+    // a standard workflow 5, 20 minutes of voice 1, a basic lookup 0.025. Each group's figure is its own mix.
     roles: [
-      { name: "Finance and HR", seats: 1500, month: 0, W: 54, T: 15, S: 0.6, r: 0.7, G: 0, a: 0.88, check: 1, missMin: 3,
-        activeLo: 0.4, active: 0.6, activeHi: 0.8, tasksLo: 3, tasks: 6, tasksHi: 13, cowork: 0.08, creditsTask: 400 },
-      { name: "Engineering and IT", seats: 2500, month: 6, W: 72, T: 20, S: 0.5, r: 0.6, G: 0, a: 0.85, check: 1.5, missMin: 3,
-        activeLo: 0.4, active: 0.6, activeHi: 0.8, tasksLo: 3, tasks: 6, tasksHi: 13, cowork: 0.1, creditsTask: 400 },
-      { name: "Sales and service", seats: 3000, month: 12, W: 45, T: 12, S: 0.6, r: 0.7, G: 0, a: 0.88, check: 0.75, missMin: 3,
-        activeLo: 0.4, active: 0.6, activeHi: 0.8, tasksLo: 3, tasks: 6, tasksHi: 13, cowork: 0.05, creditsTask: 400 },
+      { name: "Process engineers", seats: 10, month: 0, W: 95, T: 90, S: 0.8, r: 0.65, G: 0, a: 0.88, check: 8, missMin: 45,
+        activeLo: 0.5, active: 0.7, activeHi: 0.85, tasksLo: 6, tasks: 12, tasksHi: 20, cowork: 1, creditsTask: 1 },
+      { name: "Maintenance engineers", seats: 15, month: 6, W: 85, T: 60, S: 0.75, r: 0.6, G: 0, a: 0.86, check: 6, missMin: 40,
+        activeLo: 0.45, active: 0.65, activeHi: 0.8, tasksLo: 5, tasks: 10, tasksHi: 18, cowork: 1, creditsTask: 0.6 },
+      { name: "Field technicians", seats: 20, month: 12, W: 55, T: 20, S: 0.6, r: 0.6, G: 0, a: 0.9, check: 2, missMin: 15,
+        activeLo: 0.4, active: 0.6, activeHi: 0.8, tasksLo: 8, tasks: 15, tasksHi: 30, cowork: 1, creditsTask: 0.3 },
     ],
   };
   // The rollout's built-in ranges, as the Assumptions page shows them: points below and above the plan for realized
@@ -1337,6 +1356,9 @@ var Sim = (() => {
     const d = seatDraws(), n = RUNS, { roles, pr, lift } = prm, R = roles.length;
     const control = hasCtl(pol), optimize = hasOpt(pol), annual = inp.term !== "monthly";
     const q = seatQ(inp), qW = q * 12 / 52, U0w = Math.max(0, num(inp.includedCredits, 0)) * 12 / 52;
+    // credits included with each license held (a named-user bundle's pool), and the one-time setup paid at go-live:
+    // the first ingestion and the deployment engineers' days
+    const perW = Math.max(0, num(inp.includedPerSeat, 0)) * 12 / 52, setup = Math.max(0, num(inp.setupCost, 0));
     const otherW = Math.max(0, num(inp.otherMonthly, 0)) * 12 / 52, price = num(inp.creditPrice, 0.01);
     const L = control ? num(inp.userLimit, 2000) : Infinity, approved = clamp(num(inp.approvedShare, 0.5), 0, 1), head = num(inp.headroom, 0.1);
     const planOn = planOf(inp), adopt = num(inp.adoptCost, 0), rA = inp.ruleActive, rT = inp.ruleTime, rightOn = planOn && inp.renewRule !== "keep";
@@ -1480,7 +1502,7 @@ var Sim = (() => {
         }
         if (j >= 0 && j < 2) { o.rn.held[j][i] = preNow; o.rn.rz[j][i] = rzNow; o.rn.peak[j][i] = pkNow; rzJ = j; rzN = rzNow; rzEnd = termEnd[j]; }
         if (rzJ >= 0 && t < rzEnd && dem - rzN > o.rn.short[rzJ][i]) o.rn.short[rzJ][i] = dem - rzN;
-        const creditCost = price * Math.max(0, credits - U0w), wOther = otherW + wOnce + ctlW + planW, wSpend = wSeat + creditCost + wOther;
+        const creditCost = price * Math.max(0, credits - U0w - perW * seatSum), wOther = otherW + wOnce + ctlW + planW + (t === 0 ? setup : 0), wSpend = wSeat + creditCost + wOther;
         vCredit += creditCost; vOther += wOther; wNet -= creditCost + wOther;
         cum += wNet;
         if (hist) fwd += wNet;
@@ -1653,7 +1675,7 @@ var Sim = (() => {
       const mU = m.M ? mHat : Mplan, hhU = m.H ? hHat : Hplan, cwU = m.cw ? cwHat : ro.creditsTask;
       const perTask = sU * vU - (1 - sU) * mU - hhU - ro.cowork * cwU * price;
       const fcst = Math.max(0, X + beta * (hU - hm)) * aU * nU * perTask + others * (learn && use > 0 ? aU * nU / use : 1) - fixed;
-      const spend = pl.cost + pl.seats * q * 12 / 52 * pl.weeks + cr;
+      const spend = pl.cost + pl.seats * q * 12 / 52 * pl.weeks + Math.max(0, cr - Math.max(0, num(inp.includedPerSeat, 0)) * 12 / 52 * pl.seats * pl.weeks * price);
       out.spend[i] = spend; out.value[i] = val; out.net[i] = val - spend; out.usage[i] = cr;
       out.aHat[i] = aHat; out.perOut[i] = perTask; out.fcst[i] = fcst; out.pass[i] = fcst >= 0 ? 1 : 0;
       out.aHat[i] = aU; out.nHat[i] = nU; out.halfHat[i] = hU; out.sHat[i] = sU; out.vHat[i] = vU; out.mHat[i] = mU; out.hHat[i] = hhU; out.cwHat[i] = cwU;
@@ -1674,7 +1696,7 @@ var Sim = (() => {
 
   // what moves 36-month net value most: each drawn term, averaged over groups by seats, in its worst and best tenth
   const SEAT_DRIVERS = [["A", "the weekly active share"], ["N", "tasks per active user"], ["r", "the share of saved time put to use"], ["a", "the success rate"],
-    ["H", "check time per task"], ["M", "the cost of a wrong output"], ["half", "weeks to half adoption"], ["cw", "credits per Cowork task"]];
+    ["H", "check time per task"], ["M", "the cost of a wrong output"], ["half", "weeks to half adoption"], ["cw", "credits per task"]];
   function seatRanking(o, prm, pol) {
     const { roles, pr, lift } = prm, n = RUNS, wsum = roles.reduce((s, ro) => s + ro.seats, 0) || 1;
     const avg = (key) => Float64Array.from({ length: n }, (_, i) => roles.reduce((s, ro, k) => s + ro.seats * pr[k][key][i], 0) / wsum);
@@ -1911,7 +1933,7 @@ var Sim = (() => {
     PILOT, PILOT_MIN_WEEKS, PILOT_MAX_WEEKS, PILOT_REF_LIVE, pilotPlan, pilotSample, pilotErrOf, pilotAfter, nearTo,
     POLICIES, hasCtl, hasOpt, planOf, mixName, NO_PLAN, TIERS, REACTIONS, DEFAULT_INPUTS, MODELS_DEFAULT, runModel, runChecks, modelRule, pilotBridge, bridge, commitPlan, commitYear2, modelSpec,
     RANGE_DEFAULTS, RANGE_LIMITS, RANGE_PAIRS, rangesOf, reviewCostOf, A_MAX, catchOf, reworkOf, missOf,
-    SEAT_POLICIES, SEAT_DEFAULTS, seatPlanAlt, SEAT_SPREADS, SEAT_SPREAD_LIMITS, seatSpreadsOf, runSeats, limitStats, seatWalkSample, seatCalendar, seatPilotPlan, reviewMonthOf,
+    SEAT_POLICIES, SEAT_DEFAULTS, SEAT_PRICING, seatPlanAlt, SEAT_SPREADS, SEAT_SPREAD_LIMITS, seatSpreadsOf, runSeats, limitStats, seatWalkSample, seatCalendar, seatPilotPlan, reviewMonthOf,
     SEAT_PILOT, SEAT_PILOT_KEYS, SEAT_MEAS_KEYS, seatPilotErrOf, seatHalfErr, seatSampleReadings, seatReadings, seatPilotLoad, seatPilotAfter };
 })();
 if (typeof module !== "undefined") module.exports = Sim;

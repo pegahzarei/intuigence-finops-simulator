@@ -2,8 +2,8 @@
   // ---------- the full simulator: header, decision box, equation, policy sets, groups, chart ----------
   function paintHead() {
     const pl = res && res.pilot ? res.pilot.plan : null, step = stepNow();
-    if (step === 0) $("seatSub").innerHTML = `Gate 1 of 6, Pilot: fund ${aWeeks(pl ? pl.weeks : inp.pilotWeeks)} pilot with ${whole(pl ? pl.seats : inp.pilotSeats)} seats${DOT}then seats plus Cowork credits over 36 months`;
-    else if (step === 1) $("seatSub").innerHTML = `Gate 2 of 6, Production: buy seats for group 1${DOT}seats plus Cowork credits${DOT}36 months`;
+    if (step === 0) $("seatSub").innerHTML = `Gate 1 of 6, Pilot: fund ${aWeeks(pl ? pl.weeks : inp.pilotWeeks)} pilot with ${whole(pl ? pl.seats : inp.pilotSeats)} licenses${DOT}then licenses plus Intui Credits over 36 months`;
+    else if (step === 1) $("seatSub").innerHTML = `Gate 2 of 6, Production: buy licenses for group 1${DOT}licenses plus Intui Credits${DOT}36 months`;
     else { const W = walkOf(step), g = G.LIST[W.gate - 1]; $("seatSub").innerHTML = `${W.pair ? "Gates 3 and 4 of 6, Expand and scale" : `Gate ${g.n} of 6, ${g.name}`}: month ${W.month}${DOT}results to date from the sample`; }
     $("seatPilot").setAttribute("aria-checked", inp.pilotResults ? "true" : "false");
   }
@@ -14,15 +14,15 @@
     else if (mz.A && b.A !== null && b.A >= 0.95) bars.push(`<li><span>No active share gets there with the other terms at the plan</span><span class="who who-business">Business</span></li>`);
     if (mz.r && b.V !== null && b.V > 0) bars.push(`<li><span>Value of a correct task <b>${dollars(b.V)}</b> or more, from time saved against the baseline (plan ${dollars(b.planV)})</span><span class="who who-business">Business</span></li>`);
     if (mz.a && b.a !== null && b.a > 0 && b.a < 0.99) bars.push(`<li><span>Success rate <b>${pct1(b.a)}</b> or more (plan ${pctText(b.planSuccess)})</span><span class="who who-users">End users</span></li>`);
-    const also = [["N", "tasks per active user"], ["H", "check time"], ["M", "misses"], ["cw", "Cowork credits per task"]].filter(([k]) => mz[k]).map(([, t]) => t);
+    const also = [["N", "tasks per active user"], ["H", "check time"], ["M", "misses"], ["cw", "Intui Credits per task"]].filter(([k]) => mz[k]).map(([, t]) => t);
     if (also.length) bars.push(`<li><span>${cap(listText(also))} ${also.length > 1 ? "are" : "is"} measured too</span><span class="who who-it">IT</span><span class="who who-users">End users</span></li>`);
     if (unread().length) bars.push(`<li><span>Too short to read ${listText(unread())}: ${unread().length > 1 ? "they keep" : "it keeps"} the plan's range</span><span class="who who-business">Business</span></li>`);
     $("seatDecision").innerHTML =
-      `<div class="dhead"><h2>The decision at gate 1, Pilot: test with a pilot group before committing seats</h2><p class="small muted">With <b>${mixName(sel)}</b>${DOT}the pilot runs in each of ${S.RUNS.toLocaleString("en-US")} simulated futures, then the rollout for 36 months</p></div>` +
+      `<div class="dhead"><h2>The decision at gate 1, Pilot: test with a pilot group before committing licenses</h2><p class="small muted">With <b>${mixName(sel)}</b>${DOT}the pilot runs in each of ${S.RUNS.toLocaleString("en-US")} simulated futures, then the rollout for 36 months</p></div>` +
       `<div class="cells">` +
-      `<div class="cell"><p class="muted">This round: the pilot</p><p class="big num">Up to ${ends(pp.spend.p90)}</p><p class="small">Likely ${money(pp.spend.p50)}${DOT}${pl.weeks} weeks${DOT}${whole(pl.seats)} seats from ${esc(r0.name)}</p></div>` +
+      `<div class="cell"><p class="muted">This round: the pilot</p><p class="big num">Up to ${ends(pp.spend.p90)}</p><p class="small">Likely ${money(pp.spend.p50)}${DOT}${pl.weeks} weeks${DOT}${whole(pl.seats)} licenses from ${esc(r0.name)}</p></div>` +
       `<div class="cell"><p class="muted">Gate 2 goes ahead</p><p class="big num">${per100(pp.passChance)}</p><p class="small">futures, where the rollout re-forecast at the pilot's numbers stays at $0 or more</p></div>` +
-      `<div class="cell"><p class="muted">Net value, pilot first</p><p class="big num">${ends(fi.net.p10)} to ${ends(fi.net.p90)}</p><p class="small">Likely ${money(fi.net.p50)} over the pilot and 36 months${DOT}committing seats straight away: <span style="white-space:nowrap">${ends(st.net.p10)} to ${ends(st.net.p90)}</span>, likely ${money(st.net.p50)}</p></div>` +
+      `<div class="cell"><p class="muted">Net value, pilot first</p><p class="big num">${ends(fi.net.p10)} to ${ends(fi.net.p90)}</p><p class="small">Likely ${money(fi.net.p50)} over the pilot and 36 months${DOT}committing licenses straight away: <span style="white-space:nowrap">${ends(st.net.p10)} to ${ends(st.net.p90)}</span>, likely ${money(st.net.p50)}</p></div>` +
       `<div class="cell" id="seatLossCell" tabindex="-1"><p class="muted">Chance of losing over ${money(pp.lossLine)}</p><p class="big num">${oddsCap(fi.bigLoss)}</p><p class="small">About what the pilot costs${DOT}straight to committing seats: <span style="white-space:nowrap">${odds(st.bigLoss)}</span></p></div>` +
       `</div><div class="truths" id="seatTruths" tabindex="-1"><h3>What the pilot has to show for gate 2</h3><ul>${bars.join("")}</ul></div>` +
       `<p class="small muted">One term at a time, the others at the plan. Together they make one test: the rollout, re-forecast at the pilot's numbers, stays at $0 or more. ${inp.learnGroups !== false ? "The pilot's read on use carries to groups 2 and 3." : "Groups 2 and 3 stay at their plan, whatever the pilot reads."} At the plan's numbers the re-forecast comes to ${money(b.fcst, 2)}.</p>` +
@@ -40,7 +40,7 @@
   const UNREAD = [["A", "weekly active use"], ["half", "how fast people start"], ["N", "tasks per active user"], ["r", "the value of a correct task"], ["a", "the success rate"], ["M", "the cost of a wrong output"], ["H", "check time"], ["cw", "credits per task"]];
   const unread = () => { const m = measOf(); return m ? UNREAD.filter(([k]) => !m[k]).map(([, t]) => t) : []; };
   const listText = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs.join(""));
-  // the shortest pilot, at these seats, that reads a term
+  // the shortest pilot, at these licenses, that reads a term
   const weeksToRead = (k) => { for (let w = S.PILOT_MIN_WEEKS; w <= S.PILOT_MAX_WEEKS; w++) if (S.seatPilotErrOf({ ...inp, pilotResults: null, pilotMeas: null, pilotWeeks: w }).meas[k]) return w; return null; };
   const narText = (n) => (n >= 0.005 ? `${Math.round(n * 100)}% narrower` : n <= -0.005 ? `${Math.round(-n * 100)}% wider` : "About the same");
   const spanOf = (r) => r.p90 - r.p10, narrowOf = (b, a) => (spanOf(b) > 0 ? 1 - spanOf(a) / spanOf(b) : 0);
@@ -49,16 +49,16 @@
     const c = pp.cover, pl = res.pilot.plan;
     const row = (n, note, v, strong) => `<tr${strong ? ' style="background:var(--tint)"' : ""}><th scope="row" style="font-weight:${strong ? 600 : 500}">${n}${note ? `<br><span class="small muted" style="font-weight:400">${note}</span>` : ""}</th><td class="num${strong ? " strong" : ""}">${signed(c[v])}</td></tr>`;
     return `<div class="tablewrap" style="max-height:none"><table class="tight rtbl wrap1"><thead><tr><th scope="col">On average, per future</th><th scope="col" class="num">Net value</th></tr></thead><tbody>` +
-      row("The pilot", "Support, measurement, pilot seats and credits, less the value of its tasks. Paid in every future", "pilot") +
+      row("The pilot", "Support, measurement, pilot licenses and credits, less the value of its tasks. Paid in every future", "pilot") +
       row(`Going live ${wkN(pl.weeks)} later`, "Rollout weeks pushed past month 36. Paid in every future that goes ahead", "wait") +
       row("Losses avoided", "Rollouts the pilot stops that would have lost money", "avoided") +
       row("Value given up", "Rollouts the pilot stops that would have made money", "givenUp") +
-      row("Pilot first, against buying seats straight away", "", "total", true) + `</tbody></table></div>`;
+      row("Pilot first, against buying licenses straight away", "", "total", true) + `</tbody></table></div>`;
   }
   function seatCoverNote(pp) {
     const fi = pp.first.net, st = pp.straight.net;
     return `The pilot and going live later are paid in every future, like a premium. Losses avoided pay out only where the rollout was wrong. ` +
-      (fi.p10 > st.p10 ? `So the likely value can fall while the low end rises: 10 in 100 futures ${lowTxt(fi.p10)} pilot first. Buying seats straight away, they ${lowTxt(st.p10)}.`
+      (fi.p10 > st.p10 ? `So the likely value can fall while the low end rises: 10 in 100 futures ${lowTxt(fi.p10)} pilot first. Buying licenses straight away, they ${lowTxt(st.p10)}.`
         : "Here the low end does not rise, so the pilot buys little cover. What it buys is a sharper forecast.");
   }
   function seatSharpRows() {
@@ -87,8 +87,8 @@
       `<div class="buy"><h4>A sharper forecast</h4><p class="small">The pilot replaces the plan's guesses with measured numbers, so you commit to how much value comes, and when, from narrower ranges.</p>${seatSharpTable()}<p class="small muted">${seatSharpNote()}</p></div></div>`;
   }
   // What the pilot tests: one row per number, the plan's range, the range after the pilot (read at the plan's numbers),
-  // how the pilot measures it, and the first point that tests it if seats are bought straight away. Until then the
-  // plan's number runs as if it were true, with group 1's seats held to the anniversary.
+  // how the pilot measures it, and the first point that tests it if licenses are bought straight away. Until then the
+  // plan's number runs as if it were true, with group 1's licenses held to the anniversary.
   function seatTestRows() {
     const sh = pilotOf().sharp, b = sh.before.terms, a = sh.after.terms, e = sh.err, r0 = res.roles[0], R = res.roles, d3 = res.dates[0], W = r0.W > 0 ? r0.W : 1;
     const pc = (r) => `${pctText(r.p10)} to ${pctText(r.p90)}`, pc1 = (r) => `${pct1(r.p10)} to ${pct1(r.p90)}`, usd = (r) => `${dollars(r.p10)} to ${dollars(r.p90)}`;
@@ -104,10 +104,10 @@
       { name: "Value of a correct task", who: "Business", today: usd(b.V), after: usd(a.V), how: `A time study against the baseline, within ${pm(e.V)}`, later: noGate },
       { name: "Extra minutes per wrong output", who: "End users", today: mins(b.M), after: mins(a.M), how: `Users log the time to recover, within ${pm(e.M)}`, later: noGate },
       { name: "Check minutes per task", who: "End users", today: mins(b.H), after: mins(a.H), how: `The same time study, within ${pm(e.H)}`, later: noGate },
-      { name: "Credits per Cowork task", who: "IT", today: `${whole(b.cw.p10)} to ${whole(b.cw.p90)}`, after: `${whole(a.cw.p10)} to ${whole(a.cw.p90)}`, how: "Billing, by task", later: "Month 1, on the first bill" },
+      { name: "Credits per task", who: "IT", today: `${whole(b.cw.p10)} to ${whole(b.cw.p90)}`, after: `${whole(a.cw.p10)} to ${whole(a.cw.p90)}`, how: "Billing, by task", later: "Month 1, on the first bill" },
     ];
     const keyOf = ["A", "half", "N", "a", "r", "M", "H", "cw"], m = e.meas || {};
-    rows.forEach((r, i) => { if (!m[keyOf[i]]) Object.assign(r, { after: "Unchanged", how: `Not read: ${aWeeks(e.weeks)} pilot with ${whole(e.seats)} seats measures it less closely than your plan's range` }); });
+    rows.forEach((r, i) => { if (!m[keyOf[i]]) Object.assign(r, { after: "Unchanged", how: `Not read: ${aWeeks(e.weeks)} pilot with ${whole(e.seats)} licenses measures it less closely than your plan's range` }); });
     if (R.length > 1) rows.push({ name: R.length > 2 ? "Groups 2 and 3" : "Group 2", who: "Business", today: "Plan ranges", after: inp.learnGroups !== false ? "Use moves with group 1" : "Unchanged",
       how: "Not tested: the pilot runs in group 1 only", later: R.length > 2 ? "Gates 3 and 4, once each group goes live" : "Gate 3, once it goes live" });
     return rows;
@@ -115,7 +115,7 @@
   function seatTestsHTML() {
     const rows = seatTestRows(), r0 = res.roles[0];
     return `<h3 class="mt" id="seatPilotTests" tabindex="-1">What the pilot tests, and when you would find out without it</h3>` +
-      `<p class="small muted lead">Without a pilot, ${whole(r0.seats)} seats for ${esc(r0.name)} are bought on the plan's numbers${inp.term !== "monthly" ? " and held to the anniversary" : ""}. Each number runs as if it were true until the point in the last column tests it. ${res.ruleOn ? "Your release rule reads use only, so no gate tests value, success, misses or check time." : "With the release rule off, no gate tests any of them."}</p>` +
+      `<p class="small muted lead">Without a pilot, ${whole(r0.seats)} licenses for ${esc(r0.name)} are bought on the plan's numbers${inp.term !== "monthly" ? " and held to the anniversary" : ""}. Each number runs as if it were true until the point in the last column tests it. ${res.ruleOn ? "Your release rule reads use only, so no gate tests value, success, misses or check time." : "With the release rule off, no gate tests any of them."}</p>` +
       `<div class="tablewrap" style="max-height:none"><table class="tight rtbl wrap1"><thead><tr><th scope="col">The plan's number</th><th scope="col" class="num">Today, 80 in 100 futures</th><th scope="col" class="num">After the pilot</th><th scope="col">How the pilot measures it</th><th scope="col">Without the pilot, first tested</th></tr></thead><tbody>` +
       rows.map((r) => `<tr><th scope="row" style="font-weight:500">${r.name}<br>${whoChip(r.who)}</th><td class="num">${r.today}</td><td class="num">${r.after}</td><td class="small">${r.how}</td><td class="small" style="white-space:normal">${r.later}</td></tr>`).join("") +
       `</tbody></table></div><p class="small muted">After the pilot: the range gate 2 would show if the pilot reads your plan's numbers.</p>`;
@@ -130,7 +130,7 @@
     return { big: g.p50 > 36 ? "Not by month 36" : `Likely month ${g.p50}`, sub: `Decision date month ${d}: ready by then in ${of100(by)} futures${never >= 0.005 ? `. ${cap(of100(never))} never by month 36` : ""}` };
   }
   function ruleItems() {
-    return [`Weekly active users reach <b>${pctText(inp.ruleActive)}</b> or more of the live groups' seats`, `Time saved per active user reaches <b>${pctText(inp.ruleTime)}</b> or more of plan`, `Both hold for <b>${inp.ruleWeeks}</b> weeks in a row`];
+    return [`Weekly active users reach <b>${pctText(inp.ruleActive)}</b> or more of the live groups' licenses`, `Time saved per active user reaches <b>${pctText(inp.ruleTime)}</b> or more of plan`, `Both hold for <b>${inp.ruleWeeks}</b> weeks in a row`];
   }
   function renderDecision() {
     paintHead();
@@ -140,18 +140,18 @@
     const p = res.policies[sel], roles = res.roles, r0 = roles[0], q = res.q;
     const nx = roles.length > 1 ? nextLine(1) : { big: "One group", sub: "No next group in this plan" };
     const truths = [];
-    if (p.breakEvenActive !== null) truths.push(`<li><span>Weekly active use averages <b>${pctText(p.breakEvenActive)}</b> or more of seats (plan ${pctText(p.aBar)}). Below that, the likely result turns negative</span><span class="who who-business">Business</span></li>`);
+    if (p.breakEvenActive !== null) truths.push(`<li><span>Weekly active use averages <b>${pctText(p.breakEvenActive)}</b> or more of licenses (plan ${pctText(p.aBar)}). Below that, the likely result turns negative</span><span class="who who-business">Business</span></li>`);
     if (p.breakEvenR !== null) truths.push(`<li><span>People put <b>${pctText(p.breakEvenR)}</b> or more of the freed time to use (plan ${pctText(p.rBar)})</span><span class="who who-business">Business</span></li>`);
-    if (res.ruleOn) truths.push(`<li><span>Before each next group: weekly active use of <b>${pctText(inp.ruleActive)}</b> or more of the live groups' seats and time saved of <b>${pctText(inp.ruleTime)}</b> of plan or more, for ${inp.ruleWeeks} weeks in a row</span><span class="who who-business">Business</span><span class="small muted">with finance</span></li>`);
+    if (res.ruleOn) truths.push(`<li><span>Before each next group: weekly active use of <b>${pctText(inp.ruleActive)}</b> or more of the live groups' licenses and time saved of <b>${pctText(inp.ruleTime)}</b> of plan or more, for ${inp.ruleWeeks} weeks in a row</span><span class="who who-business">Business</span><span class="small muted">with finance</span></li>`);
     truths.push(onBit(1) ? `<li><span>About <b>${per100(p.atLimit)}</b> active users reach the ${whole(inp.userLimit)}-credit limit in a month. ${pctText(inp.approvedShare)} of the blocked work is approved on request</span><span class="who who-it">IT</span></li>`
-      : `<li><span>No per-user credit limit while Control is off. Cowork credits are billed as they are used</span><span class="who who-it">IT</span></li>`);
+      : `<li><span>No per-user credit limit while Control is off. Intui Credits are billed as they are used</span><span class="who who-it">IT</span></li>`);
     $("seatDecision").innerHTML =
-      `<div class="dhead"><h2>The decision at gate 2, Production: buy seats for group 1 and agree the rule for the rest</h2><p class="small muted">With <b>${mixName(sel)}</b>${DOT}ranges hold the middle 80 in 100 of ${S.RUNS.toLocaleString("en-US")} simulated futures</p></div>` +
+      `<div class="dhead"><h2>The decision at gate 2, Production: buy licenses for group 1 and agree the rule for the rest</h2><p class="small muted">With <b>${mixName(sel)}</b>${DOT}ranges hold the middle 80 in 100 of ${S.RUNS.toLocaleString("en-US")} simulated futures</p></div>` +
       `<div class="cells">` +
-      `<div class="cell"><p class="muted">Seats bought now (${esc(r0.name)})</p><p class="big num">${whole(r0.seats)} seats</p><p class="small">${money(r0.seats * q * 12)} a year over today's licenses${DOT}${inp.term === "monthly" ? "monthly term" : "held to the anniversary"}</p></div>` +
+      `<div class="cell"><p class="muted">Licenses bought now (${esc(r0.name)})</p><p class="big num">${whole(r0.seats)} licenses</p><p class="small">${money(r0.seats * q * 12)} a year over today's licenses${DOT}${inp.term === "monthly" ? "monthly term" : "held to the anniversary"}</p></div>` +
       `<div class="cell"><p class="muted">Gate 3, Expand: next group${roles[1] ? ` (${esc(roles[1].name)})` : ""}</p><p class="big num">${nx.big}</p><p class="small">${nx.sub}</p></div>` +
       `<div class="cell"><p class="muted">Net value over 36 months</p><p class="big num">${ends(p.net.p10)} to ${ends(p.net.p90)}</p><p class="small">Likely ${money(p.net.p50)}${DOT}AI spend ${ends(p.spend.p10)} to ${ends(p.spend.p90)}</p></div>` +
-      `<div class="cell" id="seatLossCell" tabindex="-1"><p class="muted">Chance of losing money</p><p class="big num">${oddsCap(p.lossChance)}</p><p class="small">Idle seats likely ${money(p.unused.p50)} over 36 months</p></div>` +
+      `<div class="cell" id="seatLossCell" tabindex="-1"><p class="muted">Chance of losing money</p><p class="big num">${oddsCap(p.lossChance)}</p><p class="small">Idle licenses likely ${money(p.unused.p50)} over 36 months</p></div>` +
       `</div>` + (() => {
         if (!inp.pilotResults) return "";
         const pc = seatPilotCheck();
@@ -168,8 +168,8 @@
     const g3open = s0.g[1] !== null && s0.g[1] !== undefined, g4open = s0.g[2] !== null && s0.g[2] !== undefined, R = res.roles.length, rn = p.renew[0], rn2 = p.renew[1];
     const second = R > 1 && !g3open ? cell(`${W.pair ? "Gates 3 and 4" : "Gate 3"} at month ${p.nextReview}`, of100(p.g3next), "futures, where the rule has held by then")
       : R > 2 && !g4open ? cell(`Gate 4, Scale: ${esc(res.roles[2].name)}`, p.g4.p50 > 36 ? "Not by month 36" : `Month ${p.g4.p50}`, `Decision date month ${res.dates[1]}: ready in ${of100(p.g4byDate)}`)
-      : step < 6 && rn ? cell(`Seats for ${termAt(0)}, at month ${res.contract.commit}`, whole(keepSeats() ? rn.held : rn.rz), keepSeats() ? "Every seat kept" : `Right-sized from ${whole(rn.held)}${DOT}saves likely ${money(rn.save.p50)}`)
-      : rn2 ? cell(`Seats for ${termAt(1)}, at month ${res.contract.renew}`, whole(keepSeats() ? rn2.held : rn2.rz), `From ${whole(rn2.held)} held${DOT}saves likely ${money(rn2.save.p50)}`)
+      : step < 6 && rn ? cell(`Licenses for ${termAt(0)}, at month ${res.contract.commit}`, whole(keepSeats() ? rn.held : rn.rz), keepSeats() ? "Every license kept" : `Right-sized from ${whole(rn.held)}${DOT}saves likely ${money(rn.save.p50)}`)
+      : rn2 ? cell(`Licenses for ${termAt(1)}, at month ${res.contract.renew}`, whole(keepSeats() ? rn2.held : rn2.rz), `From ${whole(rn2.held)} held${DOT}saves likely ${money(rn2.save.p50)}`)
       : cell("Next renewal", "After month 36", "Outside this plan's 36 months");
     $("seatDecision").innerHTML =
       `<div class="dhead"><h2>The decision at ${W.pair ? "gates 3 and 4, Expand and scale" : `gate ${g.n}, ${g.name}`}: month ${W.month}</h2><p class="small muted">With <b>${mixName(sel)}</b>${DOT}results to date from the sample${DOT}ranges hold the middle 80 in 100 of ${S.RUNS.toLocaleString("en-US")} futures from here</p></div>` +
@@ -187,7 +187,7 @@
     const e = res.policies[sel].parts;
     const row = (lab, v, cls) => `<span${cls ? ` class="${cls}"` : ""}>${lab}</span><span class="num${cls ? ` ${cls}` : ""}">${money(v, 2)}</span>`;
     $("seatEqItems").innerHTML = row("Value of correct tasks, a \u00B7 V", e.value) + row(`${MINUS} Wrong outputs, (1 ${MINUS} a) \u00B7 M`, -e.miss) + row(`${MINUS} Check time, H`, -e.review) +
-      row(`${MINUS} Seats, the increase over today`, -e.seat) + row(`${MINUS} Cowork credits above included`, -e.credit) + (e.other ? row(`${MINUS} ${otherLabel()}`, -e.other) : "") + row("= Net value", e.net, "tot");
+      row(`${MINUS} Licenses, the increase over today`, -e.seat) + row(`${MINUS} Intui Credits above included`, -e.credit) + (e.other ? row(`${MINUS} ${otherLabel()}`, -e.other) : "") + row("= Net value", e.net, "tot");
   }
   // what the "other" line holds: other fees, Control's admin time, the adoption program
   const otherLabel = () => { const it = []; if (num(inp.otherMonthly, 0) > 0) it.push("other fees"); if (onBit(1) && num(inp.controlMonthly, 0) > 0) it.push("admin time"); if (onBit(2)) it.push("the adoption program");
@@ -207,7 +207,7 @@
     }).join("");
     const R = res.policies, d = (k) => R[k].net.p50 - R[0].net.p50;
     $("seatPolsum").innerHTML = `On its own, Control ${addsText(d(1))} and Optimize ${addsText(d(2))}. Together they ${addsText(d(3)).replace(/^adds/, "add").replace(/^lowers/, "lower")}.`;
-    $("seatPolhelp").innerHTML = `<p class="small strong">Where Microsoft helps</p><ul class="small mshlist">${NEEDS.map((n) => `<li><b>${n.name}:</b> ${n.short}.</li>`).join("")}</ul>`;
+    $("seatPolhelp").innerHTML = `<p class="small strong">Where IntuigenceAI helps</p><ul class="small mshlist">${NEEDS.map((n) => `<li><b>${n.name}:</b> ${n.short}.</li>`).join("")}</ul>`;
   }
   function renderRoles() {
     const p = res.policies[sel];
@@ -220,7 +220,7 @@
     const p = res.policies[sel], R = res.roles;
     $("seatNext").innerHTML = R.slice(1).map((ro, k) => {
       const j = k + 1, nx = nextLine(j), never = j === 1 ? p.g3never : p.g4never, om = openedAt(j), d = res.dates[j - 1];
-      const head = `<p class="muted">Gate ${j + 2}, ${G.LIST[j + 1].name}. Group ${j + 1}: ${esc(ro.name)}, ${whole(ro.seats)} seats</p>`;
+      const head = `<p class="muted">Gate ${j + 2}, ${G.LIST[j + 1].name}. Group ${j + 1}: ${esc(ro.name)}, ${whole(ro.seats)} licenses</p>`;
       // in the walk, a group already released is a fact
       if (om !== null) return `<div class="gatecard">${head}<p class="big num">Month ${om}</p><p class="small">Went live ${om > d ? `${om - d} ${om - d === 1 ? "month" : "months"} after its decision date` : om < d ? `${d - om} ${d - om === 1 ? "month" : "months"} before its decision date` : "on its decision date"}, in the sample results.</p></div>`;
       return `<div class="gatecard">${head}<p class="big num">${nx.big}</p><p class="small">${nx.sub}</p>${res.ruleOn ? `<p class="small mt">Released by month 36 in ${of100(Math.max(0, 1 - never))} futures.</p>` : ""}</div>`;
@@ -241,7 +241,7 @@
     const x = (i) => mg.l + (i / 35) * iw, y = (v) => mg.t + ih - ((v - lo) / (hi - lo)) * ih;
     const ticks = []; for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v);
     const tl = (v) => (cum ? fmtK(v) : whole(v));
-    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cum ? `Cumulative net value by month under ${mixName(sel)}: likely ${money(ms[35].cum.p50)} by month 36, 80 in 100 futures between ${ends(ms[35].cum.p10)} and ${ends(ms[35].cum.p90)}` : `Seats held and active users by month, likely values, under ${mixName(sel)}`}">`;
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cum ? `Cumulative net value by month under ${mixName(sel)}: likely ${money(ms[35].cum.p50)} by month 36, 80 in 100 futures between ${ends(ms[35].cum.p10)} and ${ends(ms[35].cum.p90)}` : `Licenses held and active users by month, likely values, under ${mixName(sel)}`}">`;
     for (const t of ticks) svg += `<line x1="${mg.l}" x2="${W - mg.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--border)"/><text x="${mg.l - 6}" y="${y(t) + 4}" text-anchor="end">${tl(t)}</text>`;
     for (const m of [0, 5, 11, 17, 23, 29, 35]) svg += `<text x="${x(m)}" y="${H - 10}" text-anchor="middle">${m + 1}</text>`;
     if (inp.hist) { const nowM = walkOf(stepNow()).month; svg += `<line x1="${x(nowM - 0.5)}" x2="${x(nowM - 0.5)}" y1="${mg.t}" y2="${mg.t + ih}" stroke="var(--muted-fg)" stroke-dasharray="3 3"/><text x="${x(nowM - 0.5) + 4}" y="${mg.t + 10}">Today</text>`; }
@@ -256,9 +256,9 @@
     }
     host.innerHTML = svg + "</svg>";
     $("seatLegend").innerHTML = cum ? `<span><i style="background:var(--sim-value);height:3px"></i>Likely</span><span><i style="background:var(--sim-value);opacity:.25;height:10px"></i>80 in 100 futures</span><span class="small muted">Months from go-live</span>`
-      : `<span><i style="background:var(--sim-spend);height:3px"></i>Seats held</span><span><i style="background:var(--sim-value);height:3px"></i>Active users, dashed</span><span class="small muted">Likely values, months from go-live</span>`;
+      : `<span><i style="background:var(--sim-spend);height:3px"></i>Licenses held</span><span><i style="background:var(--sim-value);height:3px"></i>Active users, dashed</span><span class="small muted">Likely values, months from go-live</span>`;
     const last = ms[35];
-    $("seatChartSummary").textContent = cum ? `Cumulative net value reaches ${money(last.cum.p50)} by month 36 in the likely case.` : `By month 36, ${whole(last.active)} of ${whole(last.seats)} seats are in active use in the likely case.`;
+    $("seatChartSummary").textContent = cum ? `Cumulative net value reaches ${money(last.cum.p50)} by month 36 in the likely case.` : `By month 36, ${whole(last.active)} of ${whole(last.seats)} licenses are in active use in the likely case.`;
     document.querySelectorAll("#seatChartMode [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
   }
 
@@ -269,16 +269,16 @@
     [[["N", "business"], ["T", "business"], ["W", "business"]], "The value baseline", "tasks a week, minutes per task today and the hourly cost of that time"],
     [[["a", "users"], ["c", "it"], ["H", "users"], ["M", "users"]], "Measured in the pilot", "use and how fast it ramps, success rate, value per task, check time, the cost of a wrong output and credits per task"],
     [[["N", "business"], ["r", "business"]], "In real use", "active users, tasks and the share of freed time put to use"],
-    [[["N", "business"], ["c", "it"]], "At full volume, with credit limits", "every group live, with Cowork credits under a per-user limit"],
-    [[["Seats", "it"], ["U\u2080", "finops"]], "Held for the term", "the seats kept at the anniversary and the included credits"],
+    [[["N", "business"], ["c", "it"]], "At full volume, with credit limits", "every group live, with Intui Credits under a per-user limit"],
+    [[["Licenses", "it"], ["U\u2080", "finops"]], "Held for the term", "the licenses kept at the anniversary and the included credits"],
     [[], "Every term, from a full term of actual use", ""],
   ];
   const SEAT_DOES = [
     "Runs a pilot group in every future: what it costs, how often gate 2 goes ahead, how much risk of loss it removes and how much it sharpens the forecast.",
-    "Re-runs the rollout at the pilot's numbers and shows what buying seats for group 1 costs and returns, as a range.",
-    "Buys seats for group 2 once active use and time saved hold your rule's weeks in a row, from its decision date, and shows how often that happens by then.",
-    "Does the same for group 3. With Control on, a per-user limit caps Cowork credits and spare seats move to the next group.",
-    "Right-sizes seats at the anniversary to recent use plus headroom, and shows what that saves.",
+    "Re-runs the rollout at the pilot's numbers and shows what buying licenses for group 1 costs and returns, as a range.",
+    "Buys licenses for group 2 once active use and time saved hold your rule's weeks in a row, from its decision date, and shows how often that happens by then.",
+    "Does the same for group 3. With Control on, a per-user limit caps Intui Credits and spare licenses move to the next group.",
+    "Right-sizes licenses at the anniversary to recent use plus headroom, and shows what that saves.",
     "Renews from a full term of actual use: keep, resize or stop.",
   ];
   const chipsOf = (cs) => cs.map(([sym, own]) => sChip(sym, own)).join("");
@@ -311,11 +311,11 @@
         const mz = measOf() || {};
         if (mz.A && b.A !== null && b.A > 0 && b.A < 0.95) bits.push(`weekly active share ${pct1(b.A)} or more (plan ${pctText(b.planA)})`);
         if (mz.r && b.V !== null && b.V > 0) bits.push(`value of a correct task ${dollars(b.V)} or more (plan ${dollars(b.planV)})`);
-        return { proves, takes: `Record the value baseline, then fund ${aWeeks(pl.weeks)} pilot with ${whole(pl.seats)} seats from ${esc(r0.name)}: likely ${money(pp.spend.p50)}. No product measures value, misses or check time for you yet, so the pilot records them, with use and how fast people start.`,
+        return { proves, takes: `Record the value baseline, then fund ${aWeeks(pl.weeks)} pilot with ${whole(pl.seats)} licenses from ${esc(r0.name)}: likely ${money(pp.spend.p50)}. No product measures value, misses or check time for you yet, so the pilot records them, with use and how fast people start.`,
           lead: "The simulator runs the pilot in every future:",
           shows: [`Gate 2 goes ahead in <b>${per100(pp.passChance)}</b> futures, where the rollout re-forecast at the pilot's numbers stays at $0 or more.`,
             bits.length ? `What the pilot has to show, one term at a time: ${bits.join("; ")}.` : `Too short to read ${listText(unread())}: the plan's range stays.`,
-            `Net value, pilot plus 36 months: <b>${ends(pp.first.net.p10)} to ${ends(pp.first.net.p90)}</b>, against ${ends(pp.straight.net.p10)} to ${ends(pp.straight.net.p90)} committing seats straight away.`,
+            `Net value, pilot plus 36 months: <b>${ends(pp.first.net.p10)} to ${ends(pp.first.net.p90)}</b>, against ${ends(pp.straight.net.p10)} to ${ends(pp.straight.net.p90)} committing licenses straight away.`,
             `<button type="button" class="linkbtn" data-spact="sample">Run the pilot: load the sample results</button>`],
           note: inp.learnGroups !== false ? "A pilot in one group reads use for the whole rollout. Groups that differ from it still show up only at gates 3 and 4." : "The pilot reads group 1 only. Groups 2 and 3 keep their plan and show up at gates 3 and 4." };
       }
@@ -327,23 +327,23 @@
     }
     if (n === 2) {
       const r0 = roles[0];
-      return { proves, takes: "Buy seats for group 1 once the pilot's numbers hold, and agree the release rule for the other groups with finance.",
-        shows: [`Seats bought at gate 2: <b>${whole(r0.seats)}</b> for ${esc(r0.name)}, ${money(r0.seats * res.q * 12)} a year over today's licenses.`,
+      return { proves, takes: "Buy licenses for group 1 once the pilot's numbers hold, and agree the release rule for the other groups with finance.",
+        shows: [`Licenses bought at gate 2: <b>${whole(r0.seats)}</b> for ${esc(r0.name)}, ${money(r0.seats * res.q * 12)} a year over today's licenses.`,
           `Net value over 36 months: <b>${ends(p.net.p10)} to ${ends(p.net.p90)}</b>, likely ${money(p.net.p50)}.`, `Chance of losing money: <b>${odds(p.lossChance)}</b>.`],
         note: step === 0 ? "Before the pilot, on the plan's numbers. Months count from go-live, after the pilot." : "The decision box below holds the full picture for this gate." };
     }
     if (n === 3 || n === 4) {
       const j = n - 2, ro = roles[j];
-      if (!ro) return { proves, takes: "No group left to release.", shows: [`Every seat in this plan goes live by gate ${n - 1}.`] };
+      if (!ro) return { proves, takes: "No group left to release.", shows: [`Every license in this plan goes live by gate ${n - 1}.`] };
       const nx = nextLine(j), shows = [`Group ${j + 1}, ${esc(ro.name)}, ${whole(ro.seats)} seats: ${nx.big.toLowerCase()}. ${nx.sub}.`];
-      if (n === 4) shows.push(onBit(1) ? `About ${per100(p.atLimit)} active users reach the ${whole(inp.userLimit)}-credit limit in a month. ${pctText(inp.approvedShare)} of the blocked work is approved on request.` : "No per-user credit limit while Control is off. Cowork credits are billed as they are used.");
+      if (n === 4) shows.push(onBit(1) ? `About ${per100(p.atLimit)} active users reach the ${whole(inp.userLimit)}-credit limit in a month. ${pctText(inp.approvedShare)} of the blocked work is approved on request.` : "No per-user credit limit while Control is off. Intui Credits are billed as they are used.");
       return { proves, takes: res.ruleOn ? `Your release rule, checked at the review at the end of each month from the decision date: ${ruleItems().join("; ").replace(/<\/?b>/g, "")}.` : "The rule is off, so each group goes live on its decision date.",
         shows, note: res.ruleOn ? "The rule checks use and time saved. Realized value is not in the rule yet." : "" };
     }
     const rn = p.renew[n === 5 ? 0 : 1], right = !keepSeats();
     if (!rn) return { proves, takes: "Outside this plan's 36 months.", shows: [`The ${n === 5 ? "anniversary" : "renewal"} falls after month 36.`] };
-    return { proves, takes: inp.term === "monthly" ? "Monthly seats can be reduced at any month end, so they are right-sized each month." : `Seats bought before the anniversary are held to it. Then ${right ? "they are right-sized to recent use plus headroom" : "every seat is kept"} for the next term.`,
-      shows: [`At month ${rn.month}: likely <b>${whole(rn.held)}</b> seats held and ${whole(rn.peak)} in use at the recent peak.`,
+    return { proves, takes: inp.term === "monthly" ? "Monthly licenses can be reduced at any month end, so they are right-sized each month." : `Licenses bought before the anniversary are held to it. Then ${right ? "they are right-sized to recent use plus headroom" : "every license is kept"} for the next term.`,
+      shows: [`At month ${rn.month}: likely <b>${whole(rn.held)}</b> licenses held and ${whole(rn.peak)} in use at the recent peak.`,
         right ? `Right-sized to <b>${whole(rn.rz)}</b>, recent use plus ${pctText(inp.headroom)} headroom: saves likely ${money(rn.save.p50)} over the term.` : `Right-sizing to ${whole(rn.rz)} would save likely ${money(rn.save.p50)} over the term.`],
       note: "Change the gate dates or the anniversary rule on the When each gate comes line to compare." };
   }
@@ -351,7 +351,7 @@
 
   // ---------- when each gate comes: one roadmap, on the story and above the full simulator ----------
   const ROLE = {
-    it: { name: "IT", css: "it", part: { 1: "Your telemetry", 2: "Credit limit", 3: "Seats ready", 4: "You lead", 5: "Reclaim seats", 6: "Reclaim seats" } },
+    it: { name: "IT", css: "it", part: { 1: "Your telemetry", 2: "Credit limit", 3: "Licenses ready", 4: "You lead", 5: "Reclaim licenses", 6: "Reclaim licenses" } },
     finops: { name: "FinOps for AI lead", css: "finops", part: { 1: "Year 1 cost", 2: "Your forecast", 3: "Your forecast", 4: "Guardrails", 5: "You lead", 6: "You lead" } },
   };
   function roadmapData(id, detail) {
@@ -373,11 +373,11 @@
     };
     const right = !keepSeats(), rv = walkData() && walkData().renewals ? walkData().renewals[0] : null;
     const gates = [
-      { n: 1, state: state(1), when: "Start", note: step === 0 ? `Runs ${weeks} weeks with ${whole(res.pilot ? res.pilot.plan.seats : inp.pilotSeats)} seats` : `Ran ${weeks} weeks` },
-      { n: 2, state: state(2), when: `Week ${weeks}`, note: step === 0 ? "When the pilot ends" : step === 1 ? `Buy ${whole(res.roles[0].seats)} seats for group 1` : "Group 1 went live: month 0" },
+      { n: 1, state: state(1), when: "Start", note: step === 0 ? `Runs ${weeks} weeks with ${whole(res.pilot ? res.pilot.plan.seats : inp.pilotSeats)} licenses` : `Ran ${weeks} weeks` },
+      { n: 2, state: state(2), when: `Week ${weeks}`, note: step === 0 ? "When the pilot ends" : step === 1 ? `Buy ${whole(res.roles[0].seats)} licenses for group 1` : "Group 1 went live: month 0" },
       R > 1 ? proof(3, 1, d3) : { n: 3, state: state(3), out: true, when: "None", note: "No group left to release" },
       tg && openedAt(2) === null ? { n: 4, state: state(4), when: `Month ${d4}`, note: "Opens with gate 3: one decision" } : R > 2 ? proof(4, 2, d4) : { n: 4, state: state(4), out: true, when: "None", note: "No group left to release" },
-      { n: 5, state: state(5), when: `Month ${K.commit}`, note: step >= 5 && rv ? `${right ? `Right-sized to ${whole(rv.after)} seats` : `Kept ${whole(rv.before)} seats`}` : `Seat anniversary: ${right ? "right-size to recent use" : "keep every seat"}` },
+      { n: 5, state: state(5), when: `Month ${K.commit}`, note: step >= 5 && rv ? `${right ? `Right-sized to ${whole(rv.after)} licenses` : `Kept ${whole(rv.before)} licenses`}` : `License anniversary: ${right ? "right-size to recent use" : "keep every license"}` },
       K.t2 ? { n: 6, state: state(6), when: `Month ${K.renew}`, note: "Keep, resize or stop" } : { n: 6, state: state(6), out: true, when: `Month ${K.renew}`, note: K.renew === 36 ? "As this plan's 36 months end" : "After this plan's 36 months" },
     ];
     const change = step <= 1 ? `<button type="button" class="linkbtn small" data-swhy="dates">Change dates</button>` : "";
@@ -390,7 +390,7 @@
         { name: "Time box", text: `The pilot ${step === 0 ? "runs" : "ran"} ${weeks} weeks.`, gates: gates.slice(0, 2) },
         { name: res.ruleOn ? "Proof" : "Plan dates", text: !res.ruleOn ? (tg ? "Both go live on their decision date." : "Each goes live on its decision date.")
           : tg ? `One decision for both, once your rule holds ${inp.ruleWeeks} weeks.` : res.early ? `Opens once your rule holds ${inp.ruleWeeks} weeks.` : `From its decision date, once your rule holds ${inp.ruleWeeks} weeks.`, gates: gates.slice(2, 4) },
-        { name: "Contract", text: `Seat anniversaries you set. Seats are held to each one.`, gates: gates.slice(4) },
+        { name: "Contract", text: `License anniversaries you set. Licenses are held to each one.`, gates: gates.slice(4) },
       ],
       foot: `<p class="rmfoot noprint">${change}${change ? `<span class="rmsep" aria-hidden="true">\u00B7</span>` : ""}<button type="button" class="linkbtn small" data-swhy="timeline">See the detailed timeline</button></p>`,
       footFull: change ? `<p class="rmfoot noprint">${change}</p>` : "",

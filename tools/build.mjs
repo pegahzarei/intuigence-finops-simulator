@@ -1,6 +1,6 @@
 // Build the single shareable file: the page with every script inlined.
 // The rollout UI is three parts joined in order; the engine drops its Node export.
-// Usage: node tools/build.mjs   (writes dist/FinOps for AI Planning Simulator - demo.html)
+// Usage: node tools/build.mjs   (writes dist/IntuigenceAI Planning Simulator - demo.html)
 import { readFileSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -24,7 +24,7 @@ out = slot(out, "/*UI*/", parts.ui.trim());
 out = slot(out, "/*SEATUI*/", parts.seat.trim());
 out = slot(out, "/*NAV*/", parts.nav.trim());
 out = slot(out, "/*TOUR*/", parts.tour.trim());
-const file = join(dist, "FinOps for AI Planning Simulator - demo.html"), tmp = file + ".tmp";
+const file = join(dist, "IntuigenceAI Planning Simulator - demo.html"), tmp = file + ".tmp";
 writeFileSync(tmp, out);
 renameSync(tmp, file);
-console.log(`${Buffer.byteLength(out)} bytes -> dist/FinOps for AI Planning Simulator - demo.html`);
+console.log(`${Buffer.byteLength(out)} bytes -> dist/IntuigenceAI Planning Simulator - demo.html`);

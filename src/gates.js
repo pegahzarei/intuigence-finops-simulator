@@ -175,7 +175,7 @@ window.Gates = (() => {
   const msItem = ([nm, tx, tag]) => `${nm ? `<b>${nm}</b> ` : ""}${tx}${tag ? ` <span class="pcotag">${tag}</span>` : ""}`;
   // the lever panel: one line per job
   const msItems = (ms) => ms.map(([job, items]) => `<dt>${job}</dt><dd>${items.map(msItem).join(" ")}</dd>`).join("");
-  // How it works: one card per need, with what it does in the simulator, then how Microsoft helps: an Agent 365 lead line
+  // How it works: one card per need, with what it does in the simulator, then how IntuigenceAI helps: an Agent 365 lead line
   // where Agent 365 does that job today (a365 = [text, status]) and the tools and offers for each job. An item marked "up"
   // in its fourth field is what the lead line says, so the card skips it; the lever panel still lists it.
   function howNeeds(needs, pre) {
@@ -186,7 +186,7 @@ window.Gates = (() => {
       return `<section class="pco${n.dflt ? " on" : ""}" aria-labelledby="${id}"><div class="pcohead"><h3 id="${id}"><span class="pconame">${n.name}</span><span class="pconeed">${n.need}</span></h3>` +
         `<span class="pcosw">${n.dflt ? "On by default. You can switch it off" : "You switch it on or off"}</span></div>` +
         `<p class="pcosim"><span class="lbl">In the simulator</span>${n.does}</p>` +
-        `<p class="lbl pcoms">How Microsoft helps</p>${lead}<dl class="pcojobs">${jobs.map(([job, items]) => `<div><dt>${job}</dt><dd><ul>${items.map((x) => `<li>${msItem(x)}</li>`).join("")}</ul></dd></div>`).join("")}</dl></section>`;
+        `<p class="lbl pcoms">How IntuigenceAI helps</p>${lead}<dl class="pcojobs">${jobs.map(([job, items]) => `<div><dt>${job}</dt><dd><ul>${items.map((x) => `<li>${msItem(x)}</li>`).join("")}</ul></dd></div>`).join("")}</dl></section>`;
     }).join("")}</div>`;
   }
 

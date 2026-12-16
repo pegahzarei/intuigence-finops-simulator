@@ -1,8 +1,15 @@
-# FinOps for AI Planning Simulator
+# IntuigenceAI Planning Simulator
 
-A planning simulator that answers one question before a company funds a new AI project: **what will it cost and return over 36 months?** It plays a plan out in 2,000 possible futures, gate by gate, and shows where Microsoft helps to plan, control and optimize AI spend.
+IntuigenceAI's version of the FinOps for AI Planning Simulator by Adam Bogobowicz. It answers one question before a plant funds an IntuigenceAI rollout: **what will it cost and return over 36 months?** It plays the rollout out in 2,000 possible futures, gate by gate, under the IntuigenceAI price book v2.
 
-> **Status:** demonstration tool in development, for demonstration and discussion only. Internal to Microsoft. Numbers are illustrative. Developed by Adam Bogobowicz.
+> **Status:** concept tool, for demonstration and discussion only. Numbers are illustrative. The engine, screens and method are Adam Bogobowicz's (upstream remote `adam`). This branch, `intuigence`, changes the prices, the user groups and the wording.
+
+## What this branch changes
+
+- **Prices.** The v2 price book: one Intui Credit is $10. Five presets: the named-user bundle ($15k a user a year, 2,250 credits), site-wide Small, Medium and Large ($150k, $1M, $2.5M a year with 22,500, 150,000 and 375,000 credits), and individual products ($18,500 a year, 1,850 credits).
+- **Engine.** Two inputs added to the rollout: credits included per named user, and a one-time setup charge at go-live (first ingestion plus deployment-engineer days). The bill counts only credits beyond what the plan includes.
+- **Sample plant.** 45 people in three groups: process engineers, maintenance engineers and field technicians, with credits per task from the v2 rate card.
+- **Screens.** The rollout is the only scenario shown. The custom-agent scenario stays in the engine, unlisted, and its locked numbers are unchanged. "Where IntuigenceAI helps" lists what the product does today and marks the rest Planned.
 
 ## What it is
 
@@ -24,7 +31,7 @@ A planning simulator that answers one question before a company funds a new AI p
 | `src/seatui/part1.js` to `part3.js` | The Copilot rollout screens, joined in order at build time |
 | `src/nav.js` | All pages, How it works, the terms of use page and shared notices |
 | `src/tour.js` | The guided tour and its chapters |
-| `tools/build.mjs` | Builds `dist/FinOps for AI Planning Simulator - demo.html` |
+| `tools/build.mjs` | Builds `dist/IntuigenceAI Planning Simulator - demo.html` |
 | `tests/` | Number locks and browser checks (see below) |
 | `docs/` | Decision log and the dynamics and loop diagrams |
 
@@ -37,7 +44,7 @@ npm install
 npm run build
 ```
 
-Open `dist/FinOps for AI Planning Simulator - demo.html` in Microsoft Edge or another browser. Share that one file.
+Open `dist/IntuigenceAI Planning Simulator - demo.html` in any modern browser. Share that one file.
 
 ## Checks
 

@@ -1,6 +1,6 @@
-// Seat rollout (SC1): scenario choice in setup, the rollout's story for three roles, its inputs and full results.
+// License rollout (SC1): scenario choice in setup, the rollout's story for three roles, its inputs and full results.
 // The same gates, clocks and story as the custom agent: the pilot is a time box, groups 2 and 3 are gates 3 and 4
-// and open on proof from their decision dates, and the seat anniversaries are gates 5 and 6.
+// and open on proof from their decision dates, and the license anniversaries are gates 5 and 6.
 (() => {
   "use strict";
   const S = window.Sim, G = window.Gates;
@@ -25,7 +25,7 @@
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const wkN = (n) => `${n} ${n === 1 ? "week" : "weeks"}`;
   const OWN = { business: ["Business", "var(--own-business)"], dev: ["Developers", "var(--own-dev)"], it: ["IT", "var(--own-it)"], users: ["End users", "var(--own-users)"], finops: ["FinOps for AI lead", "var(--own-finops)"] };
-  const STORE = "finopsai-sim-seats-v2", SCEN = "finopsai-sim-scenario", VIEWK = "finopsai-sim-seat-view";
+  const STORE = "intuigence-sim-rollout-v1", SCEN = "intuigence-sim-scenario", VIEWK = "intuigence-sim-view";
   const load = (k) => { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } };
   const keep = (k, v) => { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
   const fresh = () => JSON.parse(JSON.stringify(S.SEAT_DEFAULTS));
@@ -60,7 +60,7 @@
     o.measErr = Math.min(0.5, o.measErr);
     o.ruleWeeks = Math.max(1, Math.min(26, Math.round(o.ruleWeeks)));
     o.pilotWeeks = Math.max(S.PILOT_MIN_WEEKS, Math.min(S.PILOT_MAX_WEEKS, Math.round(o.pilotWeeks)));
-    o.pilotSeats = Math.max(10, Math.round(o.pilotSeats));
+    o.pilotSeats = Math.max(2, Math.round(o.pilotSeats));
     o.commitMonth = Math.max(1, Math.min(34, Math.round(o.commitMonth)));
     o.roles = d.roles.map((r, k) => cleanRole(x.roles[k], r));
     o.roles[0].month = 0;
@@ -82,7 +82,7 @@
     return o;
   }
   let inp = cleanSeats(load(STORE));
-  let scen = load(SCEN) === "seats" ? "seats" : "agent";
+  let scen = "seats";
   let res = null, sel = 0, mode = "cum", timer = 0, version = 0, busy = false, level = "story";
   let view = ["business", "it", "finops"].includes(load(VIEWK)) ? load(VIEWK) : "business";
   const saveInp = () => keep(STORE, { ...inp, hist: null });
@@ -90,35 +90,37 @@
   // ---------- inputs ----------
   // [key, label, kind, led by]; kind sets how a value shows: pct shows x100.
   const BILL = [
-    ["seatPrice", "Seat price a month, $", "money", "finops"],
-    ["seatToday", "Paid today for the same users, $ a month", "money", "finops"],
-    ["monthlyPrice", "Monthly-term seat price, $", "money", "finops"],
-    ["creditPrice", "Price per credit, $", "price", "finops"],
-    ["includedCredits", "Credits included a month, all users", "count", "finops"],
-    ["otherMonthly", "Other fixed fees a month, $", "money", "it"],
+    ["seatPrice", "License price per named user a month, $", "money", "finops"],
+    ["includedPerSeat", "Credits included per named user a month", "count", "finops"],
+    ["otherMonthly", "Site or product subscription a month, $", "money", "finops"],
+    ["includedCredits", "Credits included a month, shared at the site", "count", "finops"],
+    ["creditPrice", "Price per additional Intui Credit, $", "price", "finops"],
+    ["seatToday", "Paid today for tools it replaces, $ a user a month", "money", "finops"],
+    ["monthlyPrice", "Monthly-term license price, $", "money", "finops"],
+    ["setupCost", "One-time setup: first ingestion and deployment engineers, $", "money", "it"],
   ];
-  // Control's levers: a per-user credit limit, and spare seats reassigned at each monthly review
+  // Control's levers: a per-user credit limit, and spare licenses reassigned at each monthly review
   const CTL = [["userLimit", "Per-user credit limit a month", "count", "it"], ["approvedShare", "Blocked work approved on request, %", "pct", "it"],
-    ["reassign", "Spare seats reassigned each month, %", "pct", "it"], ["controlMonthly", "Admin time for limits and seat reviews, $ a month", "money", "it"]];
-  const RULE = [["ruleActive", "Weekly active users, at least % of the live groups' seats", "pct", "business"], ["ruleTime", "Time saved per active user, at least % of plan", "pct", "business"], ["ruleWeeks", "Held for this many weeks in a row", "count", "business"]];
-  const PLANF = [["planMonthly", "FinOps for AI lead time for forecasts and seat reviews, $ a month", "money", "finops"]];
-  const OPT = [["adoptCost", "Adoption program, $ per seat, once", "money", "business"], ["adoptLift", "Lift in weekly active share, points", "pct", "business"]];
-  const PILOTF = [["pilotSeats", "Pilot seats, from group 1", "count", "business"], ["pilotWeeks", "Pilot length, weeks", "count", "business"], ["pilotWeekly", "Pilot support and measurement, $ a week", "money", "business"], ["measErr", "Value and check time measured within, \u00B1% in 12 weeks", "pct", "business"]];
+    ["reassign", "Spare licenses reassigned each month, %", "pct", "it"], ["controlMonthly", "Admin time for limits and license reviews, $ a month", "money", "it"]];
+  const RULE = [["ruleActive", "Weekly active users, at least % of the live groups' licenses", "pct", "business"], ["ruleTime", "Time saved per active user, at least % of plan", "pct", "business"], ["ruleWeeks", "Held for this many weeks in a row", "count", "business"]];
+  const PLANF = [["planMonthly", "FinOps for AI lead time for forecasts and license reviews, $ a month", "money", "finops"]];
+  const OPT = [["adoptCost", "Adoption program, $ per license, once", "money", "business"], ["adoptLift", "Lift in weekly active share, points", "pct", "business"]];
+  const PILOTF = [["pilotSeats", "Pilot licenses, from group 1", "count", "business"], ["pilotWeeks", "Pilot length, weeks", "count", "business"], ["pilotWeekly", "Pilot support and measurement, $ a week", "money", "business"], ["measErr", "Value and check time measured within, \u00B1% in 12 weeks", "pct", "business"]];
   const ROLEF = [
-    ["name", "Group", "text", "business", ""], ["seats", "Seats", "count", "it", ""], ["month", "Decision month, from go-live", "count", "business", ""],
+    ["name", "Group", "text", "business", ""], ["seats", "Licenses", "count", "it", ""], ["month", "Decision month, from go-live", "count", "business", ""],
     ["W", "Hourly labor cost, $", "money", "business", "W"], ["T", "Minutes per task today", "num", "business", "T"], ["S", "AI share of the task, %", "pct", "business", "S"],
     ["r", "Realized share, %", "pct", "business", "r"], ["G", "New value per task, $", "num", "business", "G"], ["a", "Success rate, %", "pct", "users", "a"],
     ["check", "Check minutes per task", "num", "users", "H"], ["missMin", "Extra minutes per wrong output", "num", "users", "M"],
     ["activeLo", "Weekly active share, low %", "pct", "business", ""], ["active", "Weekly active share, likely %", "pct", "business", ""], ["activeHi", "Weekly active share, high %", "pct", "business", ""],
     ["tasksLo", "Tasks per active user a week, low", "num", "business", "N"], ["tasks", "Tasks per active user a week, likely", "num", "business", "N"], ["tasksHi", "Tasks per active user a week, high", "num", "business", "N"],
-    ["cowork", "Tasks run in Cowork, %", "pct", "it", "c"], ["creditsTask", "Credits per Cowork task", "count", "it", "c"],
+    ["cowork", "Tasks that use credits, %", "pct", "it", "c"], ["creditsTask", "Credits per task", "count", "it", "c"],
   ];
   const shown = (kind, v) => (kind === "pct" ? +(v * 100).toFixed(1) : kind === "price" ? +(+v).toFixed(4) : +(+v).toFixed(2));
   const mark = (own, sym) => `<span class="tk" style="--tc:${OWN[own][1]}" title="Led by ${OWN[own][0]}">${sym || "\u2022"}</span>`;
   const one = ([k, label, kind, own], lock) => `<label class="grow"><span>${mark(own)} ${label}</span><input type="number" step="any" min="0" data-k="${k}" data-kind="${kind}" id="si-${k}" value="${shown(kind, inp[k])}"${lock ? " disabled" : ""}></label>`;
   const segOf = (name, label, opts, cur, lock) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" data-sopt="${name}" data-v="${v}" aria-pressed="${String(cur === v)}"${lock ? " disabled" : ""}>${t}</button>`).join("")}</div>`;
   const live = (j) => inp.roles[j] && inp.roles[j].seats > 0;
-  // the gate dates: decision dates for groups 2 and 3, how the rule releases them, and the seat anniversaries.
+  // the gate dates: decision dates for groups 2 and 3, how the rule releases them, and the license anniversaries.
   // They change on the When each gate comes line, where the dates show, one unit of the grid each.
   function datesHTML(lock) {
     const R = inp.roles, rel = inp.ruleOn === false ? "dates" : inp.releaseAt === "proof" ? "proof" : "date";
@@ -128,14 +130,14 @@
     const notes = [];
     if (live(1) && live(2) && R[1].month === R[2].month) notes.push("Gates 3 and 4 share a month: one decision on the same proof, so both groups go live together.");
     if (res && res.contract && res.contract.commit !== Math.round(inp.commitMonth)) notes.push(`The anniversary falls at month ${res.contract.commit}: no sooner than gate 4 can open.`);
-    if (inp.term === "monthly") notes.push("Monthly seats are right-sized at each month end instead.");
-    if (!planOn()) notes.push("Plan is off, so every seat is kept at each anniversary, whatever you pick here.");
+    if (inp.term === "monthly") notes.push("Monthly licenses are right-sized at each month end instead.");
+    if (!planOn()) notes.push("Plan is off, so every license is kept at each anniversary, whatever you pick here.");
     return (live(1) ? unit(mf(1, `Gate 3: ${esc(R[1].name)}, decision month`)) : "") + (live(2) ? unit(mf(2, `Gate 4: ${esc(R[2].name)}, decision month`)) : "") +
       segU("Release each next group", "release", [["date", "From its date, once the rule holds"], ["proof", "As soon as the rule holds"], ["dates", "On its date, no rule"]], rel) +
-      unit(one(["commitMonth", "Gate 5: seat anniversary, month", "count", "finops"], lock)) +
+      unit(one(["commitMonth", "Gate 5: license anniversary, month", "count", "finops"], lock)) +
       segU("Term from each anniversary", "termMonths", [["12", "12 months"], ["24", "24 months"]], String(inp.termMonths === 24 ? 24 : 12)) +
-      segU("At each anniversary", "renew", [["right", "Right-size to recent use"], ["keep", "Keep every seat"]], inp.renewRule === "keep" ? "keep" : "right") +
-      unit(one(["headroom", "Seat headroom when right-sizing, %", "pct", "finops"], lock)) +
+      segU("At each anniversary", "renew", [["right", "Right-size to recent use"], ["keep", "Keep every license"]], inp.renewRule === "keep" ? "keep" : "right") +
+      unit(one(["headroom", "License headroom when right-sizing, %", "pct", "finops"], lock)) +
       (notes.length ? `<p class="small muted tlnote">${notes.join(" ")}</p>` : "");
   }
   // ---------- where each input lives ----------
@@ -147,18 +149,18 @@
     { id: "dates", need: "plan", own: "business", name: "Gate dates" },
     { id: "rule", need: "plan", own: "business", name: "Release rule for the next group" },
     { id: "planlead", need: "plan", own: "finops", name: "Planning toolkit" },
-    { id: "control", need: "control", own: "it", name: "Credit limit and seat reassignment" },
+    { id: "control", need: "control", own: "it", name: "Credit limit and license reassignment" },
     { id: "optimize", need: "optimize", own: "business", name: "Adoption program" },
   ];
   const pts = (x) => `${Math.round(x * 100)} ${Math.round(x * 100) === 1 ? "point" : "points"}`;
   function leverSum(id) {
     const R = inp.roles;
-    if (id === "pilot") return `${whole(inp.pilotSeats)} seats from group 1${DOT}${wkN(Math.round(inp.pilotWeeks))}${DOT}${money(inp.pilotWeekly)} a week`;
-    if (id === "dates") return cap([live(1) ? `gate 3 month ${R[1].month}` : "", live(2) ? `gate 4 month ${R[2].month}` : "", `anniversary month ${Math.round(inp.commitMonth)}`, keepSeats() ? "keep every seat" : "right-size to recent use"].filter(Boolean).join(DOT));
+    if (id === "pilot") return `${whole(inp.pilotSeats)} licenses from group 1${DOT}${wkN(Math.round(inp.pilotWeeks))}${DOT}${money(inp.pilotWeekly)} a week`;
+    if (id === "dates") return cap([live(1) ? `gate 3 month ${R[1].month}` : "", live(2) ? `gate 4 month ${R[2].month}` : "", `anniversary month ${Math.round(inp.commitMonth)}`, keepSeats() ? "keep every license" : "right-size to recent use"].filter(Boolean).join(DOT));
     if (id === "rule") return inp.ruleOn === false ? "Off: groups go live on their decision dates" : `${pctText(inp.ruleActive)} weekly active and ${pctText(inp.ruleTime)} of planned time saved, ${wkN(Math.round(inp.ruleWeeks))} in a row`;
-    if (id === "control") return `Limit ${whole(inp.userLimit)} credits a user a month${DOT}${pctText(inp.reassign)} of spare seats reassigned${DOT}${money(inp.controlMonthly)} a month`;
-    if (id === "optimize") return `${money(inp.adoptCost)} a seat, once${DOT}lifts weekly active use ${pts(inp.adoptLift)}`;
-    if (id === "planlead") return `${keepSeats() ? "Every seat kept" : "Seats right-sized at each anniversary"}${DOT}${money(num(inp.planMonthly, 0))} a month of lead time`;
+    if (id === "control") return `Limit ${whole(inp.userLimit)} credits a user a month${DOT}${pctText(inp.reassign)} of spare licenses reassigned${DOT}${money(inp.controlMonthly)} a month`;
+    if (id === "optimize") return `${money(inp.adoptCost)} a license, once${DOT}lifts weekly active use ${pts(inp.adoptLift)}`;
+    if (id === "planlead") return `${keepSeats() ? "Every license kept" : "Licenses right-sized at each anniversary"}${DOT}${money(num(inp.planMonthly, 0))} a month of lead time`;
     return "";
   }
   const leverHTML = (L) => (L.id === "dates"
@@ -166,11 +168,11 @@
     : `<details class="group lever" id="sgrp-${L.id}"><summary><span class="owner-mark" style="background:${OWN[L.own][1]}" aria-hidden="true"></span><span class="gname"><h3>${L.name}</h3><span class="gsum" id="sgsum-${L.id}"></span></span></summary><div class="sinbody" id="sgrpb-${L.id}"></div></details>`);
   function leverBody(id, walk) {
     const lockP = walk || !!inp.pilotResults;
-    if (id === "pilot") return PILOTF.map((f) => one(f, lockP)).join("") + learnHTML(walk) + `<p class="small muted">${inp.pilotResults ? "The pilot has run, so its inputs are locked. Go back to gate 1 to change them." : "The pilot runs before any seats are committed. Its seats are bought for its length at the seat price increase."}</p>`;
+    if (id === "pilot") return PILOTF.map((f) => one(f, lockP)).join("") + learnHTML(walk) + `<p class="small muted">${inp.pilotResults ? "The pilot has run, so its inputs are locked. Go back to gate 1 to change them." : "The pilot runs before any licenses are committed. Its licenses are bought for its length at the license price increase."}</p>`;
     if (id === "rule") return RULE.map((f) => one(f, walk)).join("") + breakEvenHTML();
     if (id === "control") return CTL.map((f) => one(f, walk)).join("") + `<p class="small muted">${ctlNote()}</p>`;
     if (id === "optimize") return OPT.map((f) => one(f, walk)).join("");
-    if (id === "planlead") return PLANF.map((f) => one(f, walk)).join("") + `<p class="small muted">Runs when Plan is on: seats right-sized to recent use at each anniversary. The lead's time is paid only when Plan is on.</p>`;
+    if (id === "planlead") return PLANF.map((f) => one(f, walk)).join("") + `<p class="small muted">Runs when Plan is on: licenses right-sized to recent use at each anniversary. The lead's time is paid only when Plan is on.</p>`;
     return "";
   }
   // repaint part of the page and keep the focus on the same box, so tabbing through the numbers keeps its place
@@ -193,7 +195,7 @@
     const t = $("seatTl2");
     if (!t || $("seatTl2det")) return;
     t.innerHTML = `<details id="seatTl2det"><summary><h2>When each gate comes</h2><span class="small muted" id="seatTl2sum"></span></summary><div id="seatTl2map"></div>` +
-      `<div class="tldates"><div class="tldhead"><h3 id="seatDates" tabindex="-1">Change the dates</h3><p class="muted small">Led by Business, which sets each group's decision date, with the FinOps for AI lead, who sets the seat anniversary. Group 1 goes live at gate 2, when the pilot ends, and months count from then. The release rule decides when groups 2 and 3 go live.</p></div>` +
+      `<div class="tldates"><div class="tldhead"><h3 id="seatDates" tabindex="-1">Change the dates</h3><p class="muted small">Led by Business, which sets each group's decision date, with the FinOps for AI lead, who sets the license anniversary. Group 1 goes live at gate 2, when the pilot ends, and months count from then. The release rule decides when groups 2 and 3 go live.</p></div>` +
       `<div class="tlgrid sin" id="seatTl2grid"></div></div></details>`;
     $("seatTl2det").addEventListener("toggle", (e) => { tl2Open = e.target.open; });
   }
@@ -226,7 +228,7 @@
     if (!pendS) return [];
     const out = [];
     for (const [k, label, , own] of BILL) if (!sameN(pendS[k], inp[k])) out.push({ name: cleanLab(label), tab: own === "it" ? "it" : "finops" });
-    if ((pendS.term === "monthly") !== (inp.term === "monthly")) out.push({ name: "Seat term", tab: "finops" });
+    if ((pendS.term === "monthly") !== (inp.term === "monthly")) out.push({ name: "License term", tab: "finops" });
     inp.roles.forEach((ro, j) => {
       const pr = pendS.roles[j];
       if (!pr) return;
@@ -257,23 +259,28 @@
     return `<div class="tablewrap stbl"><table><thead><tr><th scope="col">Group</th>${roleCols(o)}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const oneN = ([k, label, kind, own], o, lock) => `<label class="grow"><span>${mark(own)} ${label}</span><input type="number" step="any" min="0" data-k="${k}" data-kind="${kind}" id="sn-${k}" value="${shown(kind, o[k])}"${pendS && !sameN(o[k], inp[k]) ? ' class="wait"' : ""}${lock ? " disabled" : ""}></label>`;
-  const termSeg = (o, lock) => `<p class="small strong">Seat term</p><div class="seg" role="group" aria-label="Seat term"><button type="button" data-term="annual" aria-pressed="${o.term !== "monthly"}"${lock ? " disabled" : ""}>Annual, held to the anniversary</button><button type="button" data-term="monthly" aria-pressed="${o.term === "monthly"}"${lock ? " disabled" : ""}>Monthly</button></div>`;
+  // the v2 price book's ways to buy: a button fills the bill with that plan; a number changed by hand makes it your own
+  const PRICE_KEYS = ["seatPrice", "includedPerSeat", "includedCredits", "otherMonthly"];
+  const pricingOf = (o) => Object.keys(S.SEAT_PRICING).find((k) => PRICE_KEYS.every((f) => Math.abs(num(o[f], 0) - S.SEAT_PRICING[k][f]) < 1e-6)) || "own";
+  const termSeg = (o, lock) => { const cur = pricingOf(o), pz = S.SEAT_PRICING[cur];
+    return `<p class="small strong">How you buy IntuigenceAI</p><div class="seg" role="group" aria-label="How you buy IntuigenceAI">${Object.entries(S.SEAT_PRICING).map(([k, x]) => `<button type="button" data-pricing="${k}" aria-pressed="${cur === k}"${lock ? " disabled" : ""}>${x.name}</button>`).join("")}</div>` +
+      `<p class="small muted">${pz ? `${pz.note}. Additional credits are $10 each.` : "Your own prices: the numbers below no longer match a plan in the price book."}</p>`; };
   const ncard = (sym, own, title, what, body, today) => `<section class="termcard"><div class="tchead">${sym ? mark(own, sym) : `<span class="owner-mark" style="background:${OWN[own][1]};height:18px" aria-hidden="true"></span>`}<div><h3>${title}</h3><p class="small muted">${what}</p></div></div><div class="sin sinbody">${body}</div>${today ? `<p class="tctoday small"><b>Where it lives today.</b> ${today}</p>` : ""}</section>`;
   const nhead = (own, text) => `<div class="numhead"><span class="owner-mark" style="background:${OWN[own][1]}" aria-hidden="true"></span><div><h2>${LED_BY[own]}</h2><p class="small muted">${text}</p></div></div>`;
   function seatPanelHTML(t, o, lock) {
-    if (t === "business") return nhead("business", "The groups, what a correct task is worth and how much people use Copilot.") + `<div class="termgrid">` +
-      ncard("", "business", "The groups", "Each group of users is an outcome type in the equation. To leave a group out, set its seats to 0 on the IT tab. Decision dates are on the When each gate comes line.", roleTable(o, ["name"], lock), "") +
+    if (t === "business") return nhead("business", "The groups, what a correct task is worth and how much people use IntuigenceAI.") + `<div class="termgrid">` +
+      ncard("", "business", "The groups", "Each group of users is an outcome type in the equation. To leave a group out, set its licenses to 0 on the IT tab. Decision dates are on the When each gate comes line.", roleTable(o, ["name"], lock), "") +
       ncard("V", "business", "Value of a correct task", "Labor value plus new value: hourly labor cost times hours today times the AI share times the realized share, plus new value per task.", roleTable(o, ["W", "T", "S", "r", "G"], lock), "Public wage statistics and your own time studies for labor value. Before-and-after results for new value.") +
-      ncard("N", "business", "Tasks: how much people use it", "Tasks a week are live seats times the weekly active share times tasks per active user. Each is a range: low, likely and high.", roleTable(o, ["activeLo", "active", "activeHi", "tasksLo", "tasks", "tasksHi"], lock), "The Microsoft Copilot usage report shows enabled and active users. Copilot Analytics in Viva Insights shows use and impact by group.") + `</div>`;
-    if (t === "it") return nhead("it", "Seats for each group, Cowork use and other fixed fees.") + `<div class="termgrid">` +
-      ncard("", "it", "Seats", "Seats for each group. Annual seats are held to the anniversary.", roleTable(o, ["seats"], lock), "Your rollout plan, then the Licenses page in the Microsoft 365 admin center.") +
-      ncard("c", "it", "Cowork credits", "The share of tasks people run in Cowork, and the credits each one uses.", roleTable(o, ["cowork", "creditsTask"], lock), "The Copilot Credit Estimator, then credit use in Cost management in the Microsoft 365 admin center.") +
-      ncard("F", "it", "Other fixed fees", "Fixed fees beyond seats and credits.", oneN(BILL.find((f) => f[0] === "otherMonthly"), o, lock), "Your invoices and agreement.") + `</div>`;
+      ncard("N", "business", "Tasks: how much people use it", "Tasks a week are live licenses times the weekly active share times tasks per active user. Each is a range: low, likely and high.", roleTable(o, ["activeLo", "active", "activeHi", "tasksLo", "tasks", "tasksHi"], lock), "The audit log in Settings shows who used IntuigenceAI and when. Usage by group in the admin console is planned.") + `</div>`;
+    if (t === "it") return nhead("it", "Licenses for each group, credit use and other fixed fees.") + `<div class="termgrid">` +
+      ncard("", "it", "Licenses", "Licenses for each group. Annual licenses are held to the anniversary.", roleTable(o, ["seats"], lock), "Your rollout plan, then the license list in the admin console (planned).") +
+      ncard("c", "it", "Intui Credits", "The share of tasks that use credits, and the credits each one uses under the v2 rate card.", roleTable(o, ["cowork", "creditsTask"], lock), "The v2 rate card, then monthly credit statements (planned).") +
+      ncard("F", "it", "Other fixed fees", "Fixed fees beyond licenses and credits.", oneN(BILL.find((f) => f[0] === "otherMonthly"), o, lock), "Your invoices and agreement.") + `</div>`;
     if (t === "users") return nhead("users", "Whether each output is right, and the minutes spent checking it and fixing a wrong one.") + `<div class="termgrid">` +
       ncard("a", "users", "Getting each task right", "The success rate, check minutes per task and the extra minutes a wrong output costs.", roleTable(o, ["a", "check", "missMin"], lock), "Checks on a sample of real outputs, with time logs.") + `</div>`;
-    if (t === "finops") return nhead("finops", "The bill: the seat term, seat prices and credit prices.") + `<div class="termgrid">` +
+    if (t === "finops") return nhead("finops", "The bill: the license term, license prices and credit prices.") + `<div class="termgrid">` +
       ncard("q", "finops", "The bill", "Only the increase over what the same users pay today counts.", termSeg(o, lock) + BILL.filter((f) => f[3] === "finops" && (f[0] !== "monthlyPrice" || o.term === "monthly")).map((f) => oneN(f, o, lock)).join("") +
-        `<p class="small muted">Microsoft lists no monthly-term price for Microsoft 365 E7, so enter your agreement's price.</p>`, "Your agreement and price list.") + `</div>`;
+        `<p class="small muted">Prices from the IntuigenceAI price book, v2, December 2026. Every task's credits count at list value in the equation; the bill counts only credits beyond what is included.</p>`, "Your IntuigenceAI order form.") + `</div>`;
     return `<section class="termcard"><div class="tchead"><div><h3 id="seatAssume" tabindex="-1">Assumptions: ranges built into the model</h3><p class="small muted">Each future draws one value from every range. None is sourced yet: measure them in the pilot and the first groups, then set them here.</p></div></div><div class="sin sinbody">${spreadsHTML(lock, o)}</div></section>`;
   }
   function paintSeatNumbers() {
@@ -296,8 +303,8 @@
       `<p class="numroles">${[["business", "Business"], ["it", "IT"], ["users", "End users"], ["finops", "FinOps for AI lead"]].map(([t, n]) => `<button type="button" class="who who-${t}" data-snumopen="${t}">${n}</button>`).join("")}</p>` +
       `<p class="muted">${ch ? `${ch} ${ch === 1 ? "range" : "ranges"} changed from default.` : "Every range at its default."}${items.length ? ` ${items.length} ${items.length === 1 ? "change waits" : "changes wait"} to run.` : ""}</p>`;
   }
-  // what Control does to seats, in a sentence under its levers
-  const ctlNote = () => `When Control is on, the limit caps each person's Cowork credits. At each monthly review, a share of the spare seats in groups live 3 months or more goes to a pool. A group going live, or anyone who needs a seat, takes from the pool before you buy more.${inp.term === "monthly" ? " With a monthly term, seats are already right-sized each month." : keepSeats() ? " Every seat is kept at the anniversary, so the pool stays paid for." : " Right-sizing at the anniversary drops what is left in the pool."}`;
+  // what Control does to licenses, in a sentence under its levers
+  const ctlNote = () => `When Control is on, the limit caps each person's Intui Credits. At each monthly review, a share of the spare licenses in groups live 3 months or more goes to a pool. A group going live, or anyone who needs a license, takes from the pool before you buy more.${inp.term === "monthly" ? " With a monthly term, licenses are already right-sized each month." : keepSeats() ? " Every license is kept at the anniversary, so the pool stays paid for." : " Right-sizing at the anniversary drops what is left in the pool."}`;
   // groups 2 and 3: learn from the pilot's measured use, or keep their plan until they go live
   function learnHTML(lock) {
     const on = inp.learnGroups !== false;
@@ -318,7 +325,7 @@
     ["a", "Success rate", "points below and above plan", 100, "users", "a"],
     ["M", "Cost of a wrong output", "% of plan, low and high", 100, "users", "M"],
     ["H", "Check time per task", "% of plan, low and high", 100, "users", "H"],
-    ["cw", "Credits per Cowork task", "% of plan, low and high", 100, "it", "c"],
+    ["cw", "Credits per task", "% of plan, low and high", 100, "it", "c"],
     ["half", "Weeks to half adoption", "weeks, low and high", 1, "business", "N"],
     ["lift", "Adoption program lift (Optimize)", "% of plan, low and high", 100, "business", "N"],
     ["noise", "Week-to-week noise in time saved", "\u00B1%, one value", 100, "business", "N"],
@@ -392,33 +399,29 @@
   // notes come from Microsoft Learn, November 2026.
   const NEEDS = [
     { id: "plan", bit: 4, dflt: true, name: "Plan", need: "Deciding what to fund", jobs: ["Evaluate", "Forecast", "Transact"], to: "seatSecPlan", lev: "pilot, gate dates and release rule",
-      does: "Right-sizes seats to recent use at each anniversary, so the seats you renew match the seats in use. The pilot group, the gates and your release rule frame the rollout either way.",
-      short: "the Microsoft Copilot usage report, the Copilot Credit Estimator, Microsoft 365 E7 and AI Flex Plan",
-      a365: ["Business Analytics forecasts usage-based spend and tests a spend cap or model mix.", "Frontier"],
-      ms: [["Evaluate", [["Microsoft Copilot usage report", "reads the pilot's enabled and active users."], ["Copilot Analytics", "dashboards in Viva Insights read adoption and impact."]]],
-        ["Forecast", [["Copilot Credit Estimator", "models Cowork credit use before you buy."], ["Agent 365 Business Analytics", "puts spend, usage and value in one place. It reports value as dollars, assisted hours, success rate and satisfaction. It forecasts usage-based spend from recent use and runs what-ifs on a spend cap or model mix. Seat costs are not included.", "Frontier", "up"]]],
-        ["Transact", [["Microsoft 365 E7", "puts Microsoft 365 E5, Copilot, Agent 365 and Microsoft Entra Suite in one license per user."], ["The Licenses page", "assigns seats to people and groups."],
-          ["AI Flex Plan", "is one commitment, for one or three years, that pays for Copilot Credits and for Foundry, GitHub AI and Security Copilot use. You buy it through a Microsoft seller."],
-          ["Copilot Credits", "also come pay-as-you-go, in prepaid capacity packs or through the Copilot Credit Pre-Purchase Plan."]]]] },
-    { id: "control", bit: 1, name: "Control", need: "Keeping spend under control", jobs: ["Observe", "Control", "Report"], to: "seatSecControl", lev: "credit limit and seat reassignment",
-      does: "Sets a monthly credit limit for each user and moves idle seats to the groups that need them. Costs admin time each month.",
-      short: "cost management in Agent 365, the Licenses page and the Microsoft Copilot usage report",
-      a365: ["spending policies set credit limits and alerts for the tenant, groups, users or a shared agent. Included with your Microsoft cloud subscription."],
-      ms: [["Observe", [["Microsoft Copilot usage report", "shows who went 28 days without using Copilot."], ["Copilot Analytics", "shows credit use by agent, service and user on its Consumption Dashboard."]]],
-        ["Control", [["Cost management in Agent 365", "keeps usage-billed Copilot services off until an admin creates a spending policy. Policies set monthly credit limits and alerts for the tenant, groups, users or a shared agent. It is included with your Microsoft cloud subscription.", "", "up"],
-          ["The Licenses page", "moves seats from people who stopped using Copilot to people who need one."]]],
-        ["Report", [["Cost management in Agent 365", "shows Copilot Credit use by user, group, agent and service. An Agent 365 license, on its own or in Microsoft 365 E7, adds cost views for non-Microsoft agents and AI services."]]]] },
+      does: "Right-sizes licenses to recent use at each anniversary, so the licenses you renew match the licenses in use. The pilot group, the gates and your release rule frame the rollout either way.",
+      short: "the v2 price book, credit top-ups and the audit log in Settings",
+      ms: [["Evaluate", [["The audit log in Settings", "shows who used IntuigenceAI during the pilot, and when."], ["Usage by group", "reads active users and tasks for each group in the admin console.", "Planned"]]],
+        ["Forecast", [["The v2 rate card", "gives the credits each kind of task uses, from a 0.025-credit lookup to a 25-credit advanced workflow."], ["Credit estimates", "show what a larger task will use before it starts.", "Planned"]]],
+        ["Transact", [["The v2 price book", "offers a named-user bundle, three site-wide bundles and individual products, all on one $10 Intui Credit."],
+          ["Top-ups", "add 50 to 1,000 credits at $10 each, without changing the plan."]]]] },
+    { id: "control", bit: 1, name: "Control", need: "Keeping spend under control", jobs: ["Observe", "Control", "Report"], to: "seatSecControl", lev: "credit limit and license reassignment",
+      does: "Sets a monthly credit limit for each user and moves idle licenses to the groups that need them. Costs admin time each month.",
+      short: "credit limits, usage by user and license reassignment, all planned",
+      ms: [["Observe", [["Usage by user", "shows credits used by each person, group and product.", "Planned"]]],
+        ["Control", [["Credit limits", "set a monthly limit and alerts for each user or group.", "Planned"],
+          ["License reassignment", "moves a named-user license from someone who stopped using it to someone who needs one.", "Planned"]]],
+        ["Report", [["Credit statements", "show use each month against the included pool and any top-ups.", "Planned"]]]] },
     { id: "optimize", bit: 2, name: "Optimize", need: "Getting more from what you spend", jobs: ["Model", "Code", "Process"], to: "seatSecOptimize", lev: "adoption program",
-      does: "Runs an adoption program that lifts active use. Costs a one-time amount per seat.",
-      short: "the Copilot Success Kit, Organizational Messages and the Copilot Dashboard",
-      a365: ["Business Analytics ties spend to use cases and value signals, and its recommendations show what to grow.", "Frontier"],
-      ms: [["Model", [["Model access in spending policies", "sets which model families each group can use in Cowork, which also limits what Auto can pick.", "Rolling out"]]],
-        ["Code", [["", "Microsoft runs this job inside Copilot."]]],
-        ["Process", [["The Copilot Success Kit and Organizational Messages", "help people start."], ["The Copilot Dashboard", "in Viva Insights tracks adoption and impact."], ["Agent 365 Business Analytics", "ties spend to use cases and value signals, and its recommendations show what to grow.", "Frontier", "up"]]]] },
+      does: "Runs an adoption program that lifts active use. Costs a one-time amount per user.",
+      short: "deployment engineers, with adoption tracking planned",
+      ms: [["Model", [["", "IntuigenceAI picks the model for each step, so you pay in credits at the rate card, not in tokens."]]],
+        ["Code", [["Marshal workflows", "run the repeated steps of a task, so people check results instead of doing each step."]]],
+        ["Process", [["Forward deployment engineers", "train each group in its first weeks, at $1,000 a day in the US and $750 in India."], ["Adoption by group", "tracks active use against licenses and flags the groups that lag.", "Planned"]]]] },
   ];
   const planOn = () => inp.plan !== false;
   const onBit = (bit, s = sel) => (bit === 4 ? planOn() : (s & bit) === bit);
-  // a policy set's name with Plan as it is now, the set with neither Control nor Optimize, and whether seats are kept at each anniversary
+  // a policy set's name with Plan as it is now, the set with neither Control nor Optimize, and whether licenses are kept at each anniversary
   const mixName = (k) => S.mixName(k, planOn());
   const base0 = () => (planOn() ? "Plan only" : "alerts only");
   const keepSeats = () => inp.renewRule === "keep" || !planOn();
@@ -429,53 +432,52 @@
     return res.planAlt;
   }
   // The story's Control and Optimize cards: the Microsoft products that do each job, and what each need does at every gate.
-  // From Microsoft Learn, November 2026.
+  // From the IntuigenceAI price book v2 and the product, December 2026. Planned items are not built yet.
   const NEED_STORY = {
     plan: {
-      products: [["The Copilot Credit Estimator", "models Cowork credit use before you buy."],
-        ["The Microsoft Copilot usage report", "reads enabled and active users, so each anniversary renews the seats in use."],
-        ["Microsoft 365 E7", "puts Microsoft 365 E5, Copilot, Agent 365 and Microsoft Entra Suite in one license per user."],
-        ["AI Flex Plan", "is one commitment, for one or three years, that pays for Copilot Credits and for Foundry, GitHub AI and Security Copilot use."]],
-      gates: ["Estimate Cowork credits before you buy, and size the pilot group from them.",
-        "Buy seats for group 1 from the pilot's active use.",
-        "Group 2's seats are sized from the use group 1 shows.",
-        "With every group live, the usage report shows the seats in use.",
-        "At the anniversary, right-size seats to recent use plus headroom.",
+      products: [["The v2 rate card", "gives the credits each kind of task uses, so you can estimate credits before you buy."],
+        ["The audit log in Settings", "shows who used IntuigenceAI, so each anniversary renews the licenses in use."],
+        ["The v2 price book", "offers a named-user bundle, site-wide bundles and individual products on one $10 credit."],
+        ["Top-ups", "add credits at $10 each without changing the plan."]],
+      gates: ["Estimate credits from the rate card before you buy, and size the pilot group from them.",
+        "Buy licenses for group 1 from the pilot's active use.",
+        "Group 2's licenses are sized from the use group 1 shows.",
+        "With every group live, the audit log shows the licenses in use.",
+        "At the anniversary, right-size licenses to recent use plus headroom.",
         "At each renewal, right-size again from actuals."],
-      off: ["The pilot group still runs. Without Plan, nothing is set up to right-size seats later.",
-        "Group 1's seats are bought at go-live and kept.",
-        "Seats for group 2 are bought in full, whatever use group 1 shows.",
-        "With every group live, idle seats stay on the bill.",
-        "No right-sizing at the anniversary: every seat is kept.",
-        "No right-sizing at renewal: idle seats renew too."],
+      off: ["The pilot group still runs. Without Plan, nothing is set up to right-size licenses later.",
+        "Group 1's licenses are bought at go-live and kept.",
+        "Licenses for group 2 are bought in full, whatever use group 1 shows.",
+        "With every group live, idle licenses stay on the bill.",
+        "No right-sizing at the anniversary: every license is kept.",
+        "No right-sizing at renewal: idle licenses renew too."],
       note: "",
     },
     control: {
-      products: [["Cost management in Agent 365", "shows Copilot Credits by user, group and agent, and sets spending limits for people, groups or a shared agent. It is included with your Microsoft cloud subscription. An Agent 365 license adds cost views for non-Microsoft agents and AI services."],
-        ["The Licenses page", "moves idle seats to people who need one."],
-        ["The Microsoft Copilot usage report", "shows who went 28 days without using Copilot."]],
-      gates: ["Set a monthly credit limit for pilot users before they start using Cowork.",
-        "Set the credit limit and the monthly seat review for each group before it goes live.",
-        "Spare seats in live groups move to the next group before you buy more.",
-        "With every group live, the credit limit holds heavy Cowork use, and you see who is near it.",
-        "Seat reviews show the spare seats before you commit to the next term.",
-        "Reclaim seats from people who went 28 days without using Copilot."],
+      products: [["Credit limits (planned)", "set a monthly limit and alerts for each user or group."],
+        ["Usage by user (planned)", "shows credits used by each person, group and product."],
+        ["License reassignment (planned)", "moves a named-user license from someone who stopped using it to someone who needs one."]],
+      gates: ["Set a monthly credit limit for pilot users before they start.",
+        "Set the credit limit and the monthly license review for each group before it goes live.",
+        "Spare licenses in live groups move to the next group before you buy more.",
+        "With every group live, the credit limit holds heavy use, and you see who is near it.",
+        "License reviews show the spare licenses before you commit to the next term.",
+        "Reclaim licenses from people who stopped using IntuigenceAI."],
       note: "",
     },
     optimize: {
-      products: [["The Copilot Success Kit and Organizational Messages", "in the usage report help people start."],
-        ["The Copilot Dashboard in Viva Insights", "tracks adoption and impact."],
-        ["Agent 365 Business Analytics", "(Frontier) ties spend to use cases and value signals, and its recommendations show what to grow."]],
+      products: [["Forward deployment engineers", "train each group in its first weeks, priced by the day."],
+        ["Adoption by group (planned)", "tracks active use against licenses and flags the groups that lag."]],
       gates: ["Plan the adoption program now, so each group starts with it on day one.",
-        "Budget the program per seat for each group before it goes live.",
+        "Budget the program per license for each group before it goes live.",
         "Each new group starts with the program, so active use climbs sooner.",
-        "Track active use in the Copilot Dashboard, and focus on the groups that lag.",
-        "More active users means more of the seats you hold earn their price.",
-        "Active use shows how many seats are worth renewing."],
+        "Track active use by group (planned), and focus on the groups that lag.",
+        "More active users means more of the licenses you hold earn their price.",
+        "Active use shows how many licenses are worth renewing."],
       note: "",
     },
   };
-  const needCost = (bit) => (bit === 4 ? (num(inp.planMonthly, 0) > 0 ? `${money(num(inp.planMonthly, 0))} a month of FinOps for AI lead time` : "the FinOps for AI lead's time, set to $0 here") : bit === 1 ? `${money(num(inp.controlMonthly, 0))} a month in admin time` : `${money(num(inp.adoptCost, 0))} a seat, once, for the adoption program`);
+  const needCost = (bit) => (bit === 4 ? (num(inp.planMonthly, 0) > 0 ? `${money(num(inp.planMonthly, 0))} a month of FinOps for AI lead time` : "the FinOps for AI lead's time, set to $0 here") : bit === 1 ? `${money(num(inp.controlMonthly, 0))} a month in admin time` : `${money(num(inp.adoptCost, 0))} a license, once, for the adoption program`);
   const endTxt = (v) => (v < 0 ? `a loss of ${ends(-v)}` : ends(v));
   const nextSets = (s = sel) => [1, 2].filter((b) => !onBit(b, s)).map((b) => s | b);
   const addsText = (d) => (money(Math.abs(d)) === money(0) ? "leaves the likely value unchanged" : d >= 0 ? `adds likely <b>${money(d)}</b>` : `lowers the likely value by <b>${money(-d)}</b>`);
@@ -489,7 +491,7 @@
     const a = wo.lossChance, b = w.lossChance;
     return `${head}, and ${Math.round(a * 100) === Math.round(b * 100) ? `the chance of a loss ${v[3]} at ${odds(b)}` : `the chance of a loss ${v[2]} from ${odds(a).replace(/ in 100$/, "")} to ${odds(b)}`}.`;
   }
-  // Each task's likely net in each group, before the seat price: success x value - misses - check time - Cowork credits.
+  // Each task's likely net in each group, before the license price: success x value - misses - check time - Intui Credits.
   // When it is below $0 in every group, more use only adds to the loss, and Control and Optimize can't make the rollout pay.
   function taskGap() {
     if (!res) return null;
@@ -511,14 +513,14 @@
       return res.ruleOn ? "Here: groups 2 and 3 go live only once your release rule holds." : "Here: your release rule is off, so groups go live on their decision dates.";
     }
     const gap = taskGap();
-    if (gap) return `Can't make this rollout pay: each task loses about ${dollars(-gap.net)} before the seat price. Costs ${needCost(n.bit)}.`;
+    if (gap) return `Can't make this rollout pay: each task loses about ${dollars(-gap.net)} before the license price. Costs ${needCost(n.bit)}.`;
     return `${moveText(n.bit)} Costs ${needCost(n.bit)}.`;
   }
   // the three needs on the setup page, from the same list as the need boxes: Plan on, Control and Optimize off, as the simulator first opens
   const needCardsHTML = () => NEEDS.map((n) => `<div class="needcard${n.dflt ? " on" : ""}">` +
     `<div class="needtop"><h3>${n.name}<span class="needwhat">${n.need}</span></h3><span class="chip none">${n.dflt ? "On by default" : "Switch on or off"}</span></div>` +
     `<p class="needjobs">${n.jobs.join(DOT)}</p><p class="ncdo">${n.does}</p>` +
-    `<p class="ncms"><b>Where Microsoft helps:</b> ${cap(n.short)}.</p></div>`).join("");
+    `<p class="ncms"><b>Where IntuigenceAI helps:</b> ${cap(n.short)}.</p></div>`).join("");
   function needsHTML() {
     return NEEDS.map((n) => `<section class="needbox" id="sneed-${n.id}" aria-labelledby="sneedh-${n.id}">` +
       `<div class="needtop"><h3 id="sneedh-${n.id}">${n.name}<span class="needwhat">${n.need}</span></h3>` +
@@ -526,7 +528,7 @@
         : `<span class="chip none">On by default</span>`) + `</div>` +
       `<p class="needjobs">${n.jobs.join(DOT)}</p><p class="needadd" id="sneedadd-${n.id}"></p>` +
       `<div class="needlevers">${LEVERS.filter((L) => L.need === n.id).map(leverHTML).join("")}</div>` +
-      `<details class="mshelp"><summary>Where Microsoft helps</summary><dl>${G.msItems(n.ms)}</dl><p class="needsrc">From Microsoft Learn, November 2026.</p></details></section>`).join("");
+      `<details class="mshelp"><summary>Where IntuigenceAI helps</summary><dl>${G.msItems(n.ms)}</dl><p class="needsrc">From the IntuigenceAI price book v2 and the product, December 2026. Planned items are not built yet.</p></details></section>`).join("");
   }
   // the need boxes, built once: one lever open at a time
   function ensureNeeds() {
@@ -627,7 +629,7 @@
     if (on("a")) out.push({ k: "a", text: `success <b>${pct1(r0.a)}</b> (plan ${pct1(sv.a)})` });
     if (on("check")) out.push({ k: "check", text: `check time <b>${+r0.check.toFixed(2)}</b> minutes a task (plan ${+sv.check.toFixed(2)})` });
     if (on("missMin")) out.push({ k: "missMin", text: `a wrong output costs <b>${+r0.missMin.toFixed(2)}</b> extra minutes (plan ${+sv.missMin.toFixed(2)})` });
-    if (on("creditsTask")) out.push({ k: "creditsTask", text: `<b>${whole(r0.creditsTask)}</b> credits per Cowork task (plan ${whole(sv.creditsTask)})` });
+    if (on("creditsTask")) out.push({ k: "creditsTask", text: `<b>${whole(r0.creditsTask)}</b> credits per task (plan ${whole(sv.creditsTask)})` });
     return out;
   }
   const readsText = (pc) => { const t = pc.reads.map((x) => x.text); return t.length > 1 ? `${t.slice(0, -1).join(", ")} and ${t[t.length - 1]}` : t.join(""); };
@@ -659,7 +661,7 @@
   const ownMonths = (step) => !(step === 5 && walkData() && walkData().steps[5] && walkData().steps[5].came.weeks === 0);
   function walkOf(step) {
     const month = monthsNow()[step], gate = STEP_GATE[step], pair = gate === 3 && res.together;
-    return { step, gate, month, pair, label: step === 5 && !ownMonths(5) ? "the seat anniversary" : `month ${month}`,
+    return { step, gate, month, pair, label: step === 5 && !ownMonths(5) ? "the license anniversary" : `month ${month}`,
       load: `${pair ? "Gates 3 and 4" : `Gate ${gate}`}, month ${month}` };
   }
   function walkLabel(step) {

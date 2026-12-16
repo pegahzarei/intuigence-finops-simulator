@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>FinOps for AI Planning Simulator</title>
+<title>IntuigenceAI Planning Simulator</title>
 <style>
 :root {
   --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
@@ -1052,7 +1052,7 @@ table.whytbl { width: auto; min-width: min(100%, 520px); font-size: 13px; }
 .btn.achg { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
 @media (max-width: 1100px) { .torrow, .toraxis { grid-template-columns: minmax(0, 1fr); gap: 4px; } .toraxis > span { display: none; } }
 
-/* seat rollout (SC1) */
+/* license rollout (SC1) */
 .slayout { margin-block-start: 14px; display: grid; gap: 16px; grid-template-columns: 450px minmax(0, 1fr); align-items: start; }
 .sin h3 { font-size: 13px; margin-block: 14px 6px; }
 .sin .grow { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; padding-block: 3px; font-size: 12.5px; }
@@ -1154,7 +1154,7 @@ body.termson { overflow: hidden; }
       <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
       <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
     </svg>
-    <p>FinOps for AI Planning Simulator</p>
+    <p>IntuigenceAI Planning Simulator</p>
   </div>
   <div class="termswrap">
     <p class="kicker" id="termsKick">Before you begin</p>
@@ -1163,25 +1163,25 @@ body.termson { overflow: hidden; }
     <section class="termsgrp" aria-labelledby="termsH1">
       <h2 id="termsH1"><span class="termsn" aria-hidden="true">1</span>A demonstration in development</h2>
       <ul>
-        <li>The FinOps for AI Planning Simulator is a concept tool. It is built to demonstrate and discuss how to plan AI projects.</li>
+        <li>The IntuigenceAI Planning Simulator is a concept tool. It is built to demonstrate and discuss how to plan an IntuigenceAI rollout.</li>
         <li>It is still in development. Features, numbers and wording can change at any time without notice.</li>
-        <li>It is provided as is, with no warranty or support. It is not a released Microsoft product or service.</li>
-        <li>Microsoft products and features are named from public information as of November 2026. Some are in preview. Names, features, availability and prices can change.</li>
+        <li>It is provided as is, with no warranty or support. It is not a released IntuigenceAI product or service.</li>
+        <li>IntuigenceAI products, prices and features are named from the v2 price book, December 2026. Items marked planned are not built yet. Names, features, availability and prices can change.</li>
       </ul>
     </section>
     <section class="termsgrp" aria-labelledby="termsH2">
       <h2 id="termsH2"><span class="termsn" aria-hidden="true">2</span>The numbers are illustrative</h2>
       <ul>
         <li>Results are estimates from a simplified model, sample data and default ranges. Inputs tagged Default are placeholders.</li>
-        <li>Results are not a price quote, a bill estimate, an offer or a commitment from Microsoft.</li>
-        <li>Prices, commitment discounts and license terms in the simulator are examples. Your own prices and terms come from your Microsoft agreement.</li>
-        <li>Results are not financial, legal or purchasing advice. Check any number you plan to rely on with your own data and your Microsoft account team.</li>
+        <li>Results are not a price quote, a bill estimate, an offer or a commitment from IntuigenceAI.</li>
+        <li>Prices, credit allocations and license terms in the simulator are examples. Your own prices and terms come from your IntuigenceAI order form.</li>
+        <li>Results are not financial, legal or purchasing advice. Check any number you plan to rely on with your own data and your IntuigenceAI account team.</li>
       </ul>
     </section>
     <section class="termsgrp" aria-labelledby="termsH3">
       <h2 id="termsH3"><span class="termsn" aria-hidden="true">3</span>Your data and this link</h2>
       <ul>
-        <li>The simulator runs in your browser with no connection. Nothing you enter is sent to Microsoft or anyone else.</li>
+        <li>The simulator runs in your browser with no connection. Nothing you enter is sent to IntuigenceAI or anyone else.</li>
         <li>Your saved scenarios and this acknowledgment stay in this browser until you clear its site data.</li>
         <li>Please ask the person who shared this link before you pass it on. Send your questions and feedback to them as well.</li>
       </ul>
@@ -1190,8 +1190,8 @@ body.termson { overflow: hidden; }
       <p><b>By selecting the button below, you confirm that you have read and understood these terms.</b> You agree to use the simulator for demonstration and discussion only.</p>
       <button type="button" class="btn primary" id="termsOk">I understand and acknowledge</button>
       <p class="small muted">Your answer is saved in this browser only. You will see this page again when the terms change. You can read the terms at any time from All pages.</p>
-      <p class="small muted">The FinOps for AI Planning Simulator was developed by Adam Bogobowicz.</p>
-      <p class="small muted">Terms last updated November 28, 2026.</p>
+      <p class="small muted">Adapted by IntuigenceAI from the FinOps for AI Planning Simulator, developed by Adam Bogobowicz.</p>
+      <p class="small muted">Terms last updated December 16, 2026.</p>
     </div>
   </div>
 </section>
@@ -1204,9 +1204,9 @@ body.termson { overflow: hidden; }
     <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
     <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
   </svg>
-  <p class="brand">FinOps for AI Planning Simulator</p>
-  <p class="sample">Sample workload with illustrative numbers</p>
-  <button type="button" class="btn small noprint" id="tourBtn" aria-haspopup="dialog" aria-controls="tourMenu">Guided tour</button>
+  <p class="brand">IntuigenceAI Planning Simulator</p>
+  <p class="sample">Sample plant with illustrative numbers</p>
+  <button type="button" class="btn small noprint" id="tourBtn" hidden aria-haspopup="dialog" aria-controls="tourMenu">Guided tour</button>
   <button type="button" class="btn small" id="openNumbers" hidden>Your numbers</button>
   <button type="button" class="btn small" id="seatOpenNumbers" hidden>Your numbers</button>
   <button type="button" class="btn small" id="openSetup" hidden>Setup</button>
@@ -1222,7 +1222,7 @@ body.termson { overflow: hidden; }
   <section class="nojs" aria-labelledby="nojsH">
     <h1 id="nojsH">This simulator needs scripts to run</h1>
     <p>Scripts are blocked here. Mail previews and some protected viewers block them.</p>
-    <p>Save the file to your computer, then open it in Microsoft Edge or another browser. It runs in the browser with no connection, so nothing you enter is sent anywhere.</p>
+    <p>Save the file to your computer, then open it in any modern browser. It runs in the browser with no connection, so nothing you enter is sent anywhere.</p>
   </section>
 </noscript>
 <dialog class="navpane noprint" id="navPane" aria-labelledby="navH">
@@ -1282,7 +1282,7 @@ body.termson { overflow: hidden; }
         <h1 id="setupTitle" tabindex="-1">What will this AI project cost and return over 36 months?</h1>
         <p class="lede">Make three choices, and the simulator answers it one gate at a time: what to fund now, what the plan is likely worth over 36 months and the chance of losing money. It works this out from one equation, your numbers and 2,000 possible futures.</p>
         <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/></svg><span>Your numbers stay with you. The simulator runs in your browser with no connection, so nothing you enter is sent anywhere. Saved scenarios stay in this browser.</span></p>
-        <div class="tourcall noprint" id="tourCall"><p><b>New here?</b> Take the short tour of the example plan, or go deep on one topic. <span id="tourCallMeta"></span></p><div class="tourcallbtns"><button type="button" class="btn primary" data-tour="short">Take the short tour</button><button type="button" class="btn" data-tour="menu">Go deep on a topic</button></div></div>
+        <div class="tourcall noprint" id="tourCall" hidden><p><b>New here?</b> Take the short tour of the example plan, or go deep on one topic. <span id="tourCallMeta"></span></p><div class="tourcallbtns"><button type="button" class="btn primary" data-tour="short">Take the short tour</button><button type="button" class="btn" data-tour="menu">Go deep on a topic</button></div></div>
       </div>
       <button type="button" class="btn small" id="skipSetup" hidden>Skip to the simulator</button>
     </div>
@@ -1291,16 +1291,16 @@ body.termson { overflow: hidden; }
     <section class="sstep scen" aria-labelledby="s0h">
       <div class="sshead"><span class="snum" aria-hidden="true">1</span><div><h3 id="s0h">What are you planning?</h3><p class="muted small">Pick the scenario. Each one runs on the same equation and the same engine.</p></div></div>
       <div class="opts2" role="group" aria-label="Scenario">
-        <button type="button" class="opt" data-scenario="agent" aria-pressed="true"><b>A custom agent for one use case</b><span>Built by your developers and billed by the token. Example: an AI agent for routine requests in 6 business units.</span></button>
-        <button type="button" class="opt" data-scenario="seats" aria-pressed="false"><b>A company-wide Copilot rollout</b><span>Run by your IT team. Seats for whole groups of people, plus Cowork billed in credits. Example: Microsoft 365 E7 for 7,000 people in three groups.</span></button>
+        <button type="button" class="opt" data-scenario="agent" aria-pressed="false" hidden><b>A custom agent for one use case</b><span>Built by your developers and billed by the token. Example: an AI agent for routine requests in 6 business units.</span></button>
+        <button type="button" class="opt" data-scenario="seats" aria-pressed="true"><b>An IntuigenceAI rollout at one plant</b><span>Engineers and field teams on IntuigenceAI, bought under the v2 price book: a site-wide bundle, a named-user bundle or individual products, all on Intui Credits. Example: 45 people in three groups at one plant.</span></button>
       </div>
-      <p class="small muted mt">Seven more scenarios are planned, from one role to a portfolio under one budget.</p>
+      
     </section>
 
     <div id="seatSetup" hidden>
       <section class="sstep seatstep" aria-labelledby="ss2h">
         <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="ss2h">Who are you?</h3><p class="muted small">Pick your role. The simulator opens on your view, your levers and your tab of Your numbers.</p></div></div>
-        <p class="rolewhy">Three roles decide this plan. The business funds it. <b class="who-it">IT</b> deploys the seats and sets the credit limits. The FinOps for AI lead keeps the forecast, the price and the commitment. A Copilot rollout has nothing to build, so it has no developer role.</p>
+        <p class="rolewhy">Three roles decide this plan. The business funds it. <b class="who-it">IT</b> deploys the licenses and sets the credit limits. The FinOps for AI lead keeps the forecast, the price and the commitment. An IntuigenceAI rollout has nothing to build, so it has no developer role.</p>
         <div class="roles" id="seatRoles"></div>
         <div class="rolegets" id="seatRoleGets" aria-live="polite"></div>
         <p class="small mt"><b class="who-users">End users</b> bring numbers too: whether each output is right, and the minutes spent checking it and fixing a wrong one. <button type="button" class="linkbtn" id="seatCopyReq">Copy the data request</button> <span id="seatCopyMsg" role="status" class="muted"></span></p>
@@ -1382,7 +1382,7 @@ body.termson { overflow: hidden; }
       <p class="small muted howhint" data-howhint>Next: a short page on how it works, then the simulator.</p>
     </section>
 
-    <p class="small muted">Concept with illustrative numbers. The "where it lives today" notes come from Microsoft Learn, GitHub Docs and Microsoft Tech Community, November 2026.</p>
+    <p class="small muted">Concept with illustrative numbers. Prices come from the IntuigenceAI price book v2, December 2026.</p>
   </div>
 </section>
 <section id="how" class="setup howpage" aria-labelledby="howTitle" hidden>
@@ -1391,7 +1391,7 @@ body.termson { overflow: hidden; }
       <div>
         <p class="kicker" id="howKick">Before the simulator</p>
         <h1 id="howTitle" tabindex="-1">How it works</h1>
-        <p class="lede">Every answer comes from one equation, played out over six gates. Plan, Control and Optimize change the result. The simulator gives you the answer before launch, and Microsoft Agent 365 shows the real numbers after it.</p>
+        <p class="lede">Every answer comes from one equation, played out over six gates. Plan, Control and Optimize change the result. The simulator gives you the answer before launch, and IntuigenceAI's usage and credit statements (planned) show the real numbers after it.</p>
       </div>
       <button type="button" class="btn small" id="howSkipTop">Skip to the simulator</button>
     </div>
@@ -1399,7 +1399,7 @@ body.termson { overflow: hidden; }
     <section class="sstep howrow" aria-labelledby="s1h">
       <div class="howhead"><h2 id="s1h">One equation</h2><p class="muted small">What the simulator works out, in plain words. Colors show who leads each term.</p></div>
       <div class="bigeq" id="bigeq"></div>
-      <div class="eqlink"><p><b>Where Agent 365 Business Analytics fits.</b> For Copilot, it reports AI value as sessions &times; success rate &times; hours a person would take &times; AI&rsquo;s share &times; hourly labor cost. In this equation, that is &Sigma;V.</p></div>
+      <div class="eqlink"><p><b>Where Agent 365 Business Analytics fits.</b> For IntuigenceAI, it reports AI value as sessions &times; success rate &times; hours a person would take &times; AI&rsquo;s share &times; hourly labor cost. In this equation, that is &Sigma;V.</p></div>
       <details class="howmore"><summary>See the complete equation and its sources</summary><div class="bigeq" id="bigeqFull"></div><div class="adds">
         <div class="add"><h3>36 months, week by week</h3><p>Units go live, adoption ramps up and prices fall as the weeks go by.</p></div>
         <div class="add"><h3>A range from 2,000 futures</h3><p>Every term is a range, so the answer is a range finance can plan around.</p></div>
@@ -1416,36 +1416,26 @@ body.termson { overflow: hidden; }
     </div>
     <div id="seatHow" hidden>
       <section class="sstep seatstep howrow" aria-labelledby="ss1h">
-      <div class="howhead"><h2 id="ss1h">One equation</h2><p class="muted small">The same equation as a custom agent, with groups of users as outcome types.</p></div>
+      <div class="howhead"><h2 id="ss1h">One equation</h2><p class="muted small">One equation, with each group of users as its own kind of task.</p></div>
       <div class="bigeq" id="seatSetupIdea"></div>
-      <div class="eqlink"><p><b>Where Agent 365 Business Analytics fits.</b> It reports AI value as sessions &times; success rate &times; hours a person would take &times; AI&rsquo;s share &times; hourly labor cost. In this equation, that is &Sigma;V.</p></div>
+      
       <details class="howmore"><summary>See the complete equation and its sources</summary><div class="bigeq" id="seatSetupEq"></div><div class="adds">
-          <div class="add"><h3>Seats are committed</h3><p>Seats are held to the anniversary, so an unused seat costs the same as a used one. There they are right-sized to recent use.</p></div>
+          <div class="add"><h3>Licenses are committed</h3><p>Licenses are held to the anniversary, so an unused license costs the same as a used one. There they are right-sized to recent use.</p></div>
           <div class="add"><h3>Value comes from people</h3><p>Weekly active use, tasks per user and the share of freed time put to use decide the case.</p></div>
-          <div class="add"><h3>Proof before more seats</h3><p>A release rule buys the next group only after active use and time saved hold for weeks in a row.</p></div>
-        </div><p class="eqstep eqxw">With every saved hour put to use (r = 100%) and no new value (G = 0), &Sigma;V equals the AI value in Agent 365 Business Analytics. The simulator adds the cost of wrong outputs, check time and the seats and credits, and gives the answer as a range before launch.</p><p class="lbl eqsrch">Where each number comes from</p><ul class="eqsrc"><li><span><span class="tk" style="--tc:var(--own-business)">&Sigma;V</span> Value of correct tasks</span><span><span class="muted">Before launch:</span> public wage statistics and your time studies, then the pilot.</span><span><span class="muted">After launch:</span> the Microsoft Copilot usage report for use, and Agent 365 Business Analytics for value (Frontier).</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;M</span> Fixing wrong outputs</span><span><span class="muted">Before launch:</span> checks on a sample of pilot outputs.</span><span><span class="muted">After launch:</span> the same spot checks. No product prices a wrong output yet.</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;H</span> Checking each task</span><span><span class="muted">Before launch:</span> pilot time logs.</span><span><span class="muted">After launch:</span> spot checks with time logs.</span></li><li><span><span class="tk" style="--tc:var(--own-finops)">AI spend</span> Seats and credits</span><span><span class="muted">Before launch:</span> your agreement, the price list and the Copilot Credit Estimator.</span><span><span class="muted">After launch:</span> cost management in Agent 365.</span></li></ul></details>
+          <div class="add"><h3>Proof before more licenses</h3><p>A release rule buys the next group only after active use and time saved hold for weeks in a row.</p></div>
+        </div><p class="eqstep eqxw">V counts engineering hours saved and put to use, plus any new value, such as avoided downtime. The simulator adds the cost of wrong outputs, check time and the licenses and credits, and gives the answer as a range before launch.</p><p class="lbl eqsrch">Where each number comes from</p><ul class="eqsrc"><li><span><span class="tk" style="--tc:var(--own-business)">&Sigma;V</span> Value of correct tasks</span><span><span class="muted">Before launch:</span> public wage statistics and your time studies, then the pilot.</span><span><span class="muted">After launch:</span> the audit log in Settings for use, and usage by group in the admin console (planned).</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;M</span> Fixing wrong outputs</span><span><span class="muted">Before launch:</span> checks on a sample of pilot outputs.</span><span><span class="muted">After launch:</span> the same spot checks. No product prices a wrong output yet.</span></li><li><span><span class="tk" style="--tc:var(--own-users)">&Sigma;H</span> Checking each task</span><span><span class="muted">Before launch:</span> pilot time logs.</span><span><span class="muted">After launch:</span> spot checks with time logs.</span></li><li><span><span class="tk" style="--tc:var(--own-finops)">AI spend</span> Licenses and credits</span><span><span class="muted">Before launch:</span> the v2 price book and its rate card.</span><span><span class="muted">After launch:</span> monthly credit statements (planned).</span></li></ul></details>
     </section>
       <section class="sstep seatstep howrow" aria-labelledby="sgh2">
       <div class="howhead"><h2 id="sgh2">Six gates</h2><p class="muted small">A rollout earns its funding in steps. Each gate asks one question, led by one role.</p></div>
       <ol class="gstrip" aria-label="The six gates, in order"><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">1</span>Pilot</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">2</span>Production</li><li><span class="gsnum" style="--tc:var(--own-business)" aria-hidden="true">3</span>Expand</li><li><span class="gsnum" style="--tc:var(--own-it)" aria-hidden="true">4</span>Scale</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">5</span>Commit</li><li><span class="gsnum" style="--tc:var(--own-finops)" aria-hidden="true">6</span>Renew</li></ol>
-      <details class="howmore"><summary>See what each gate asks</summary><div id="seatGatesSetup"></div><p class="small muted mt">The simulator plays gate 1 in every future: a pilot group of seats from group 1. Gates 3 and 4 open at a monthly review once your release rule holds, from each group's decision date. So how often gate 2 goes ahead, and the month gates 3 and 4 open, are results. Gates 5 and 6 are the seat anniversaries, where seats are right-sized to recent use. The sample rollout starts at gate 1, before any pilot data.</p></details>
+      <details class="howmore"><summary>See what each gate asks</summary><div id="seatGatesSetup"></div><p class="small muted mt">The simulator plays gate 1 in every future: a pilot group of licenses from group 1. Gates 3 and 4 open at a monthly review once your release rule holds, from each group's decision date. So how often gate 2 goes ahead, and the month gates 3 and 4 open, are results. Gates 5 and 6 are the license anniversaries, where licenses are right-sized to recent use. The sample rollout starts at gate 1, before any pilot data.</p></details>
     </section>
     </div>
 
     <section class="sstep howrow pcosec" aria-labelledby="pcoH">
-      <div class="howhead"><h2 id="pcoH">Observability: how Microsoft helps you plan, control and optimize</h2><p class="muted small">You can't fund, control or improve AI you can't see. Microsoft brings observability to every layer of the stack, for every role.</p></div>
-      <div class="obsband">
-        <p class="obslead"><b>Microsoft Agent 365 is the observability platform for AI.</b> IT, security and business leaders work from one view of every agent, Microsoft and non-Microsoft.</p>
-        <ul class="obstiles" aria-label="The four pillars of Agent 365">
-          <li class="obstile" style="--tc:var(--own-it)"><b>Management</b> <span>What is running, and how is it used?</span></li>
-          <li class="obstile" style="--tc:var(--own-it)"><b>Governance</b> <span>Who owns each agent, and what can it use?</span></li>
-          <li class="obstile"><b>Security</b> <span>What risk does each agent carry?</span></li>
-          <li class="obstile value" style="--tc:var(--own-business)"><b>Business value</b> <span>What does it cost, and is it worth it?</span> <span class="obsrun">FinOps for AI runs here.</span></li>
-        </ul>
-        <p class="small muted">For builders, Microsoft Foundry and Azure Monitor trace each agent's runs and tokens.</p>
-      </div>
+      <div class="howhead"><h2 id="pcoH">How IntuigenceAI helps you plan, control and optimize</h2><p class="muted small">You can't fund, control or improve AI you can't see. Each need below lists what IntuigenceAI offers today and what is planned.</p></div>
       <p class="obsbridge" id="obsBridgeAgent">The simulator answers the last question before launch, from your estimates. After launch, Agent 365 tracks the agent's owner, use and risk, and Foundry reports its tokens and cost. Each gate reruns the same math with them.</p>
-      <p class="obsbridge" id="obsBridgeSeats" hidden>The simulator answers the last question before launch, from your estimates. After launch, Agent 365 reports the real spend, use and value signals. Each gate reruns the same math with them.</p>
+      <p class="obsbridge" id="obsBridgeSeats" hidden>The simulator answers the last question before launch, from your estimates. After launch, IntuigenceAI's usage views and credit statements (planned) report the real spend and use. Each gate reruns the same math with them.</p>
       <div id="howNeedsAgent"></div>
       <div id="howNeedsSeats" hidden></div>
       <p class="small muted">The simulator first opens with Plan on, and Control and Optimize off. Switch any of the three beside the results to see what each adds to your plan.</p>
@@ -1455,7 +1445,7 @@ body.termson { overflow: hidden; }
       <button type="button" class="btn" id="howBack">Back to setup</button>
       <label class="small"><input type="checkbox" id="howSkip"> Skip this page next time</label>
     </div>
-    <p class="small muted">Concept with illustrative numbers. Product names, features and status come from Microsoft Ignite 2026, Microsoft Learn, Microsoft Tech Community and Microsoft licensing guides, November 2026. Preview and Frontier features can change.</p>
+    <p class="small muted">Concept with illustrative numbers. Prices and products come from the IntuigenceAI price book v2, December 2026. Items marked planned are not built yet.</p>
   </div>
 </section>
 <section id="numbers" class="setup numbers" aria-labelledby="numTitle" hidden>
@@ -1641,7 +1631,7 @@ body.termson { overflow: hidden; }
 
   <footer>
     <p>Sample workload with illustrative numbers, built to show how the simulator works. Inputs tagged Default are placeholders until they are sourced from several independent public sources. Nothing here assumes a particular AI provider.</p>
-    <p>The "where it lives today" notes on each term come from Microsoft Learn, GitHub Docs and Microsoft Tech Community, November 2026. Some features are in preview.</p>
+    <p>The "where it lives today" notes on each term come from the IntuigenceAI price book v2 and the product, December 2026. Items marked planned are not built yet.</p>
     <p>The simulator runs in your browser with no connection, so nothing you enter is sent anywhere.</p>
     <details>
       <summary>About the model</summary>
@@ -1652,8 +1642,8 @@ body.termson { overflow: hidden; }
 <main class="wrap" id="seatapp" hidden>
   <div class="head">
     <div>
-      <h1 id="seatTitle" tabindex="-1">Company-wide Copilot rollout</h1>
-      <p class="sub muted" id="seatSub">Gate 1 of 6, Pilot: fund a 12-week pilot &middot; then seats plus Cowork credits over 36 months</p>
+      <h1 id="seatTitle" tabindex="-1">IntuigenceAI rollout at one plant</h1>
+      <p class="sub muted" id="seatSub">Gate 1 of 6, Pilot: fund a 12-week pilot &middot; then licenses plus Intui Credits over 36 months</p>
     </div>
     <div class="viewbox">
       <span class="muted small" id="seatViewLabel">View for</span>
@@ -1694,7 +1684,7 @@ body.termson { overflow: hidden; }
         <div class="row2 stack">
           <div class="card" id="seatEqCard" tabindex="-1">
             <h2>Your equation, 36-month averages</h2>
-            <p class="small muted">Net value = &Sigma; N [a&middot;V &minus; (1 &minus; a)&middot;M &minus; H] &minus; &Sigma; Spend. Here N = seats &times; weekly active share &times; tasks per active user, and Spend = seats &times; q + p &times; max(0, &Sigma; N&middot;c &minus; U&#8320;). &Sigma; adds up every week and every group.</p>
+            <p class="small muted">Net value = &Sigma; N [a&middot;V &minus; (1 &minus; a)&middot;M &minus; H] &minus; &Sigma; Spend. Here N = licenses &times; weekly active share &times; tasks per active user, and Spend = licenses &times; q + p &times; max(0, &Sigma; N&middot;c &minus; U&#8320;). &Sigma; adds up every week and every group.</p>
             <div class="seqitems" id="seatEqItems"></div>
           </div>
           <div class="card" id="seatPolCard" tabindex="-1">
@@ -1706,16 +1696,16 @@ body.termson { overflow: hidden; }
           </div>
         </div>
         <div class="card mt14" id="seatRolesCard" tabindex="-1">
-          <h2>Seat results by group</h2>
-          <p class="small muted">Averages across futures, with Control and Optimize as selected. Credits per user show the median user and the 90th percentile. A seat needs the minutes shown each month, after realized share, to cover its price increase and its credits. The plan figure leaves out wrong outputs and check time.</p>
+          <h2>License results by group</h2>
+          <p class="small muted">Averages across futures, with Control and Optimize as selected. Credits per user show the median user and the 90th percentile. A license needs the minutes shown each month, after realized share, to cover its price increase and its credits. The plan figure leaves out wrong outputs and check time.</p>
           <div class="tablewrap stres" style="max-height:none"><table>
-            <thead><tr><th scope="col">Group</th><th scope="col" class="num">Seats bought</th><th scope="col" class="num">Goes live</th><th scope="col" class="num">Weekly active</th><th scope="col" class="num">Unused seat $</th><th scope="col" class="num">AI cost per active user a month</th><th scope="col" class="num">Credits per user a month, typical &middot; heavy</th><th scope="col" class="num">At the credit limit</th><th scope="col" class="num">Minutes a seat needs a month (plan)</th><th scope="col" class="num">Net value per seat a month</th></tr></thead>
+            <thead><tr><th scope="col">Group</th><th scope="col" class="num">Licenses bought</th><th scope="col" class="num">Goes live</th><th scope="col" class="num">Weekly active</th><th scope="col" class="num">Unused license $</th><th scope="col" class="num">AI cost per active user a month</th><th scope="col" class="num">Credits per user a month, typical &middot; heavy</th><th scope="col" class="num">At the credit limit</th><th scope="col" class="num">Minutes a license needs a month (plan)</th><th scope="col" class="num">Net value per license a month</th></tr></thead>
             <tbody id="seatRoleRows"></tbody>
           </table></div>
         </div>
         <div class="row2">
           <div class="card" id="seatChartCard" tabindex="-1">
-            <div class="chead"><h2>Over 36 months</h2><div class="seg noprint" id="seatChartMode" role="group" aria-label="Chart view"><button type="button" data-mode="cum" aria-pressed="true">Cumulative net value</button><button type="button" data-mode="seats" aria-pressed="false">Seats and active users</button></div></div>
+            <div class="chead"><h2>Over 36 months</h2><div class="seg noprint" id="seatChartMode" role="group" aria-label="Chart view"><button type="button" data-mode="cum" aria-pressed="true">Cumulative net value</button><button type="button" data-mode="seats" aria-pressed="false">Licenses and active users</button></div></div>
             <p class="small" id="seatChartSummary"></p>
             <div class="legend" id="seatLegend" aria-hidden="true"></div>
             <div id="seatChart"></div>
@@ -1730,16 +1720,13 @@ body.termson { overflow: hidden; }
           <details>
             <summary class="strong">Where the numbers come from</summary>
             <ul class="small">
-              <li><b>Seat prices.</b> Microsoft 365 E7 at $99 and Microsoft 365 E5 at $60 a user a month, US list prices from July 1, 2026 (Microsoft licensing news, February 2026). Only the increase counts: $39 a month in the sample.</li>
-              <li><b>Credits.</b> Cowork and other usage-billed services use Copilot Credits and need a Copilot seat. Seats include no credits, so included credits start at 0. 100 credits cost US$1. Microsoft's guidance sets per-user limits at 2,000 credits a month or more (Microsoft Learn, November 2026).</li>
-              <li><b>Agents.</b> Copilot Studio agents used by Copilot-licensed employees carry no credit charge, within fair use, so they add no spend here. Computer-using agents are the exception (Microsoft Learn).</li>
-              <li><b>Seat term.</b> Annual seats are held until renewal. New commerce subscriptions allow reductions only within seven days of purchase (Partner Center, Microsoft Learn). Enterprise Agreements reduce at the anniversary.</li>
-              <li><b>Weekly active share, 40% to 80%, likely 60%.</b> UK Government trial: about 80% of licensed users active in a 30-day window. Australian Government trial: 1 in 3 used it daily and 46% a few times a week. Microsoft Research field experiment: nearly 40% used it regularly over six months.</li>
-              <li><b>Tasks per active user, 3 to 13 a week, likely 6.</b> Worked back from time saved: 30 minutes a week measured on email alone (Microsoft Research) to 130 minutes a week self-reported (UK trial, 26 minutes a day), at about 10 minutes saved per task.</li>
-              <li><b>Credits per Cowork task, 100 to 700, likely 400.</b> Microsoft's light and medium task bands, as reported by licensing advisors. Replace them with your Copilot Credit Estimator results.</li>
-              <li><b>Built-in ranges.</b> The ranges for realized share, success, misses, check time, credits per Cowork task, weeks to half adoption and the program's lift, and the week-to-week noise in time saved, are on the Ranges tab of Your numbers. None is sourced yet. Change them there.</li>
+              <li><b>Prices.</b> The IntuigenceAI price book, v2, December 2026. One Intui Credit is $10 list under every plan. Site-wide small: $150,000 a year with 22,500 credits for every authorized user at a plant of about 50 assets. Named-user bundle: $15,000 a named user a year with 2,250 credits. Individual products: $18,500 a year for all six starter pools, 1,850 credits.</li>
+              <li><b>Credits per task.</b> The v2 rate card: 0.025 for a basic lookup, 0.15 for a standard engineering question, 0.75 for an advanced one, 3 for a deep analysis, 1 for 20 minutes of voice, 5 for a standard workflow and 25 for an advanced one. Each group's figure is an assumed mix: process engineers 1.0, maintenance engineers 0.6, field technicians 0.3.</li>
+              <li><b>One-time setup, $28,500.</b> The v2 example: first ingestion of 500 drawing pages and 5,000 document pages ($3,500) and 30 deployment-engineer days ($25,000). Charged at go-live.</li>
+              <li><b>Credits in the equation.</b> Each task's credits count at list value in the per-task equation. The bill counts only credits beyond what the plan includes, so a plan that stays inside its pool pays its subscription and no more.</li>
+              <li><b>Built-in ranges.</b> The ranges for realized share, success, misses, check time, credits per task, weeks to half adoption and the program's lift, and the week-to-week noise in time saved, are on the Ranges tab of Your numbers. None is sourced yet. Change them there.</li>
               <li><b>Release rule, 50% weekly active.</b> Set above the sample's break-even, shown beside the rule, for a margin on a noisy read. Not sourced: set it from your own break-even.</li>
-              <li><b>Illustrative.</b> Groups, seats, wages, minutes per task, AI share, realized share, success rate, check and miss minutes, Cowork share, how credit use spreads between users, and the adoption program and its lift.</li>
+              <li><b>Illustrative.</b> Groups, licenses, wages, minutes per task, AI share, realized share, success rate, check and miss minutes, how credit use spreads between users, and the adoption program and its lift. None comes from a measured customer run.</li>
             </ul>
           </details>
         </div>
