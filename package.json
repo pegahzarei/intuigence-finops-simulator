@@ -4,9 +4,8 @@
   "description": "FinOps for AI Planning Simulator: a single-file, offline planning simulator for new AI projects. Demonstration tool in development.",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "npm run build && npm run test:numbers && npm run test:terms",
+    "test": "npm run build && npm run test:numbers",
     "test:numbers": "node tests/lock.cjs",
-    "test:terms": "node tests/terms.cjs",
     "test:tour": "node --require ./tests/ackterms.cjs tests/tour.cjs",
     "test:links": "node --require ./tests/skiphow.cjs tests/links.cjs",
     "test:screens": "bash tests/run-screens.sh",

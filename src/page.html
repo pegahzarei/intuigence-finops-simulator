@@ -1112,89 +1112,18 @@ table.whytbl { width: auto; min-width: min(100%, 520px); font-size: 13px; }
 body.touring { padding-block-end: 300px; }
 @media (prefers-reduced-motion: reduce) { .tourring { transition: none; } }
 @media print { .tourring, .tourcard, .tourcall, #tourBtn { display: none !important; } }
-/* Terms of use: the first page in a browser, over everything until the reader acknowledges it */
-.terms { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--bg); color: var(--fg); }
-.terms[hidden], html[data-terms="ok"] .terms { display: none; }
-body.termson { overflow: hidden; }
-.termsbar { display: flex; align-items: center; gap: 10px; padding-block: 10px; padding-inline: 24px; border-block-end: 1px solid var(--border); }
-.termsbar svg { width: 22px; height: 22px; flex: none; }
-.termsbar p { font-size: 15px; font-weight: 600; }
-.termswrap { max-width: 780px; margin-inline: auto; padding-block: 24px 40px; padding-inline: 24px; }
-.termswrap h1 { margin-block-start: 4px; font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-.termswrap h1:focus { outline: none; }
-.termsgrp { margin-block-start: 16px; padding-block: 14px; padding-inline: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
-.termsgrp h2 { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
-.termsn { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 24px; block-size: 24px; border-radius: 50%; font-size: 12px; font-weight: 600; background: var(--muted); }
-.termsgrp ul { margin-block: 8px 0; margin-inline: 0; padding-inline-start: 54px; display: grid; gap: 6px; list-style: disc; }
-.termsack { margin-block-start: 20px; padding-block: 16px; padding-inline: 16px; border: 1px solid var(--primary); border-radius: 10px; background: var(--tint); }
-.termsack .btn.primary { margin-block: 14px 10px; padding-block: 10px; padding-inline: 22px; font-size: 15px; }
-.termsack p + p { margin-block-start: 4px; }
 .navfoot { padding-block: 10px; padding-inline: 22px; border-block-start: 1px solid var(--border); }
-@media (max-width: 600px) { .termsbar { padding-inline: 16px; } .termswrap { padding-inline: 16px; } .termswrap h1 { font-size: 22px; } .termsgrp ul { padding-inline-start: 22px; } .termsack .btn.primary { inline-size: 100%; justify-content: center; } }
-@media print { .terms { display: none !important; } }
 </style>
 <script>
 (function () {
   var t = null;
-  var a = null;
-  try { t = window.localStorage.getItem("finopsai-sim-theme"); a = window.localStorage.getItem("finopsai-sim-terms"); } catch (e) { /* storage blocked */ }
+  try { t = window.localStorage.getItem("finopsai-sim-theme"); } catch (e) { /* storage blocked */ }
   if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-  // the terms of use, already acknowledged in this browser: keep in step with data-version on #terms
-  if (a === "2026-11-28") document.documentElement.setAttribute("data-terms", "ok");
 })();
 </script>
-<noscript><style>#terms, #app, #seatapp, #setup, #numbers, #seatNumbers, .skip, #menuBtn, .themebox { display: none !important; }</style></noscript>
+<noscript><style>#app, #seatapp, #setup, #numbers, #seatNumbers, .skip, #menuBtn, .themebox { display: none !important; }</style></noscript>
 </head>
 <body>
-<section id="terms" class="terms" aria-labelledby="termsTitle" data-version="2026-11-28">
-  <div class="termsbar">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="14" width="4.5" height="9" rx="1" fill="#0067B8"/>
-      <rect x="6.8" y="10" width="4.5" height="13" rx="1" fill="#6B2FAE"/>
-      <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
-      <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
-    </svg>
-    <p>IntuigenceAI Planning Simulator</p>
-  </div>
-  <div class="termswrap">
-    <p class="kicker" id="termsKick">Before you begin</p>
-    <h1 id="termsTitle" tabindex="-1">Terms of use for this demonstration</h1>
-    <p class="lede">Please read these terms before you open the simulator. They explain what the tool is, what its numbers mean and how it handles your data.</p>
-    <section class="termsgrp" aria-labelledby="termsH1">
-      <h2 id="termsH1"><span class="termsn" aria-hidden="true">1</span>A demonstration in development</h2>
-      <ul>
-        <li>The IntuigenceAI Planning Simulator is a concept tool. It is built to demonstrate and discuss how to plan an IntuigenceAI rollout.</li>
-        <li>It is still in development. Features, numbers and wording can change at any time without notice.</li>
-        <li>It is provided as is, with no warranty or support. It is not a released IntuigenceAI product or service.</li>
-        <li>IntuigenceAI products, prices and features are named from the v2 price book, December 2026. Items marked planned are not built yet. Names, features, availability and prices can change.</li>
-      </ul>
-    </section>
-    <section class="termsgrp" aria-labelledby="termsH2">
-      <h2 id="termsH2"><span class="termsn" aria-hidden="true">2</span>The numbers are illustrative</h2>
-      <ul>
-        <li>Results are estimates from a simplified model, sample data and default ranges. Inputs tagged Default are placeholders.</li>
-        <li>Results are not a price quote, a bill estimate, an offer or a commitment from IntuigenceAI.</li>
-        <li>Prices, credit allocations and license terms in the simulator are examples. Your own prices and terms come from your IntuigenceAI order form.</li>
-        <li>Results are not financial, legal or purchasing advice. Check any number you plan to rely on with your own data and your IntuigenceAI account team.</li>
-      </ul>
-    </section>
-    <section class="termsgrp" aria-labelledby="termsH3">
-      <h2 id="termsH3"><span class="termsn" aria-hidden="true">3</span>Your data and this link</h2>
-      <ul>
-        <li>The simulator runs in your browser with no connection. Nothing you enter is sent to IntuigenceAI or anyone else.</li>
-        <li>Your saved scenarios and this acknowledgment stay in this browser until you clear its site data.</li>
-        <li>Please ask the person who shared this link before you pass it on. Send your questions and feedback to them as well.</li>
-      </ul>
-    </section>
-    <div class="termsack">
-      <p><b>By selecting the button below, you confirm that you have read and understood these terms.</b> You agree to use the simulator for demonstration and discussion only.</p>
-      <button type="button" class="btn primary" id="termsOk">I understand and acknowledge</button>
-      <p class="small muted">Your answer is saved in this browser only. You will see this page again when the terms change. You can read the terms at any time from All pages.</p>
-      <p class="small muted">Adapted by IntuigenceAI from the FinOps for AI Planning Simulator, developed by Adam Bogobowicz.</p>
-      <p class="small muted">Terms last updated December 16, 2026.</p>
-    </div>
-  </div>
-</section>
 <a class="skip" href="#results">Skip to results</a>
 <header class="top">
   <button type="button" class="menubtn noprint" id="menuBtn" aria-haspopup="dialog" aria-controls="navPane" aria-expanded="false" aria-label="All pages" title="All pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
@@ -1229,7 +1158,7 @@ body.termson { overflow: hidden; }
   <div class="navin">
     <div class="navtop"><div><h2 id="navH">All pages</h2><p class="small muted">Pick a page to go there. Your plan, view and switches stay as they are.</p></div><button type="button" class="btn small" id="navClose">Close</button></div>
     <nav class="navbody" id="navList" aria-label="Simulator pages"></nav>
-    <p class="navfoot"><button type="button" class="linkbtn small" id="navTerms">Terms of use</button></p>
+    <p class="navfoot small muted">Adapted by IntuigenceAI from the FinOps for AI Planning Simulator, developed by Adam Bogobowicz. Prices from the v2 price book, December 2026.</p>
   </div>
 </dialog>
 <dialog class="tourmenu noprint" id="tourMenu" aria-labelledby="tourMenuH">
