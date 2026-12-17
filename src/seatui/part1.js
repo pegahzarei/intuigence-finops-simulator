@@ -362,7 +362,7 @@
     if (k === "seats" || k === "ruleWeeks") v = Math.round(v);
     if (k === "ruleWeeks") v = Math.max(1, Math.min(26, v));
     if (k === "pilotWeeks") v = Math.max(S.PILOT_MIN_WEEKS, Math.min(S.PILOT_MAX_WEEKS, Math.round(v)));
-    if (k === "pilotSeats") v = Math.max(10, Math.round(v));
+    if (k === "pilotSeats") v = Math.max(2, Math.round(v));
     if (k === "measErr") v = Math.min(v, 0.5);
     if (k === "commitMonth") v = Math.max(1, Math.min(34, Math.round(v)));
     if (k === "month") {

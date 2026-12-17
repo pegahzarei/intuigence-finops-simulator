@@ -1209,7 +1209,7 @@ var Sim = (() => {
     setupCost: 28500,
     ruleOn: true, ruleActive: 0.5, ruleTime: 0.8, ruleWeeks: 8, releaseAt: "date", commitMonth: 12, termMonths: 12, renewRule: "right", plan: true, planMonthly: 0,
     adoptCost: 300, adoptLift: 0.1, headroom: 0.1, learnGroups: true, reassign: 0.5, controlMonthly: 500,
-    pilotSeats: 6, pilotWeeks: 8, pilotWeekly: 1500, measErr: 0.1, pilotResults: null, pilotMeas: null, hist: null,
+    pilotSeats: 10, pilotWeeks: 8, pilotWeekly: 1500, measErr: 0.1, pilotResults: null, pilotMeas: null, hist: null,
     // Credits per task follow the v2 rate card: a standard engineering question 0.15, an advanced one 0.75, a deep analysis 3,
     // a standard workflow 5, 20 minutes of voice 1, a basic lookup 0.025. Each group's figure is its own mix.
     roles: [
@@ -1571,7 +1571,7 @@ var Sim = (() => {
     const weeks = clamp(Math.round(num(inp.pilotWeeks, 12)), PILOT_MIN_WEEKS, PILOT_MAX_WEEKS);
     const weekly = Math.max(0, Number.isFinite(inp.pilotWeekly) ? inp.pilotWeekly : Number.isFinite(inp.pilotCost) ? inp.pilotCost / weeks : 2000);
     const live = Math.max(1, Math.floor(weeks / 2)), err = Math.max(0, num(inp.measErr, 0.1));
-    return { weeks, live, seats: Math.max(10, Math.round(num(inp.pilotSeats, 300))), weekly, cost: weekly * weeks, err, vErr: err * Math.sqrt(SEAT_REF_LIVE / live) };
+    return { weeks, live, seats: Math.max(2, Math.round(num(inp.pilotSeats, 300))), weekly, cost: weekly * weeks, err, vErr: err * Math.sqrt(SEAT_REF_LIVE / live) };
   };
   // What the pilot measures in group 1: one list for gate 1 (the preview in every future) and gate 2 (the results),
   // on the same rules as results to date at gates 3 to 6, over the pilot's weeks. Weeks to half adoption from the

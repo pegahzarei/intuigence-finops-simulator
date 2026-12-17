@@ -8,60 +8,60 @@
 <style>
 :root {
   --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
-  --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+  --primary: #FF4F17; --primary-fg: #ffffff; --tint: #FFF1EB;
   --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
   --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
   --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
   --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
-  --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
-  --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+  --own-business: #FF4F17; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #9D174D; --own-finops: #475569;
+  --own-users-ink: #9D174D; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f0f0f; --fg: #f5f5f5; --card: #1a1a1a; --muted: #262626; --muted-fg: #a8a8a8; --border: #363636;
-    --primary: #4BA3E8; --primary-fg: #0b1620; --tint: #142636;
+    --primary: #FF7A4D; --primary-fg: #1a0a04; --tint: #3A1D12;
     --sim-spend: #9DB4E0; --sim-value: #79C99A; --sim-good: #6EE7B7; --sim-bad: #FCA5A5; --sim-watch: #FCD34D;
     --good-bg: #0F2A1F; --bad-bg: #331616; --watch-bg: #332507;
     --est-bg: #78350F; --est-fg: #FFFBEB; --est-border: #D97706;
     --data-bg: #CBD5E1; --data-fg: #0f172a; --slate: #94A3B8; --amber: #F59E0B; --tick: #b0b0b0;
-    --own-business: #6CB4F0; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F0A060; --own-finops: #CBD5E1;
-    --own-users-ink: #F0A060;
+    --own-business: #FF8A5C; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F472B6; --own-finops: #CBD5E1;
+    --own-users-ink: #F472B6;
   }
 }
 /* Background chosen with the top-bar toggle. It wins over the system setting and the preview's hint. */
 :root[data-theme="light"] {
   --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
-  --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+  --primary: #FF4F17; --primary-fg: #ffffff; --tint: #FFF1EB;
   --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
   --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
   --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
   --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
-  --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
-  --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+  --own-business: #FF4F17; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #9D174D; --own-finops: #475569;
+  --own-users-ink: #9D174D; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
   color-scheme: light !important;
 }
 :root[data-theme="dark"] {
   --bg: #0f0f0f; --fg: #f5f5f5; --card: #1a1a1a; --muted: #262626; --muted-fg: #a8a8a8; --border: #363636;
-  --primary: #4BA3E8; --primary-fg: #0b1620; --tint: #142636;
+  --primary: #FF7A4D; --primary-fg: #1a0a04; --tint: #3A1D12;
   --sim-spend: #9DB4E0; --sim-value: #79C99A; --sim-good: #6EE7B7; --sim-bad: #FCA5A5; --sim-watch: #FCD34D;
   --good-bg: #0F2A1F; --bad-bg: #331616; --watch-bg: #332507;
   --est-bg: #78350F; --est-fg: #FFFBEB; --est-border: #D97706;
   --data-bg: #CBD5E1; --data-fg: #0f172a; --slate: #94A3B8; --amber: #F59E0B; --tick: #b0b0b0;
-  --own-business: #6CB4F0; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F0A060; --own-finops: #CBD5E1;
-  --own-users-ink: #F0A060;
+  --own-business: #FF8A5C; --own-dev: #C0A0F5; --own-it: #4DB6AC; --own-users: #F472B6; --own-finops: #CBD5E1;
+  --own-users-ink: #F472B6;
   color-scheme: dark !important;
 }
 /* Paper is white: print with the light colors whatever the screen shows. */
 @media print {
   html:root, html:root[data-theme] {
     --bg: #ffffff; --fg: #1c1c1c; --card: #ffffff; --muted: #f4f4f5; --muted-fg: #5f5f5f; --border: #e3e3e3;
-    --primary: #0067B8; --primary-fg: #ffffff; --tint: #EAF3FB;
+    --primary: #FF4F17; --primary-fg: #ffffff; --tint: #FFF1EB;
     --sim-spend: #2F4B7C; --sim-value: #2E7D4F; --sim-good: #065F46; --sim-bad: #991B1B; --sim-watch: #8A4B00;
     --good-bg: #E7F5EE; --bad-bg: #FDECEC; --watch-bg: #FFF4E0;
     --est-bg: #FEF3C7; --est-fg: #451A03; --est-border: #F59E0B;
     --data-bg: #334155; --data-fg: #ffffff; --slate: #64748B; --amber: #D97706; --tick: #5f5f5f;
-    --own-business: #0067B8; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #C25E00; --own-finops: #475569;
-    --own-users-ink: #AE5400; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
+    --own-business: #FF4F17; --own-dev: #6B2FAE; --own-it: #00796B; --own-users: #9D174D; --own-finops: #475569;
+    --own-users-ink: #9D174D; /* End users as small text: 4.6:1 or more on white, gray and blue panels */
     color-scheme: light !important;
   }
 }
@@ -1112,6 +1112,10 @@ table.whytbl { width: auto; min-width: min(100%, 520px); font-size: 13px; }
 body.touring { padding-block-end: 300px; }
 @media (prefers-reduced-motion: reduce) { .tourring { transition: none; } }
 @media print { .tourring, .tourcard, .tourcall, #tourBtn { display: none !important; } }
+.pilotin { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-block-start: 10px; }
+.pilotin .pf { display: grid; gap: 2px; font-size: 13px; color: var(--muted-fg); }
+.pilotin input { inline-size: 110px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--fg); font: inherit; font-size: 14px; }
+.pilotin .pfcost { flex-basis: 100%; margin: 0; }
 .navfoot { padding-block: 10px; padding-inline: 22px; border-block-start: 1px solid var(--border); }
 </style>
 <script>
@@ -1128,7 +1132,7 @@ body.touring { padding-block-end: 300px; }
 <header class="top">
   <button type="button" class="menubtn noprint" id="menuBtn" aria-haspopup="dialog" aria-controls="navPane" aria-expanded="false" aria-label="All pages" title="All pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="1" y="14" width="4.5" height="9" rx="1" fill="#0067B8"/>
+    <rect x="1" y="14" width="4.5" height="9" rx="1" fill="#FF4F17"/>
     <rect x="6.8" y="10" width="4.5" height="13" rx="1" fill="#6B2FAE"/>
     <rect x="12.6" y="6" width="4.5" height="17" rx="1" fill="#00796B"/>
     <rect x="18.4" y="2" width="4.5" height="21" rx="1" fill="#C25E00"/>
@@ -1210,7 +1214,6 @@ body.touring { padding-block-end: 300px; }
         <p class="kicker" id="setupKick">Start here</p>
         <h1 id="setupTitle" tabindex="-1">What will this AI project cost and return over 36 months?</h1>
         <p class="lede">Make three choices, and the simulator answers it one gate at a time: what to fund now, what the plan is likely worth over 36 months and the chance of losing money. It works this out from one equation, your numbers and 2,000 possible futures.</p>
-        <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="7" width="11" height="8" rx="1.5" fill="currentColor"/></svg><span>Your numbers stay with you. The simulator runs in your browser with no connection, so nothing you enter is sent anywhere. Saved scenarios stay in this browser.</span></p>
         <div class="tourcall noprint" id="tourCall" hidden><p><b>New here?</b> Take the short tour of the example plan, or go deep on one topic. <span id="tourCallMeta"></span></p><div class="tourcallbtns"><button type="button" class="btn primary" data-tour="short">Take the short tour</button><button type="button" class="btn" data-tour="menu">Go deep on a topic</button></div></div>
       </div>
       <button type="button" class="btn small" id="skipSetup" hidden>Skip to the simulator</button>
@@ -1218,7 +1221,7 @@ body.touring { padding-block-end: 300px; }
 
     <div class="setgroup"><h2 class="setsec" id="getH">Get started</h2><p class="muted small">A few choices, each with a default picked for you.</p></div>
     <section class="sstep scen" aria-labelledby="s0h">
-      <div class="sshead"><span class="snum" aria-hidden="true">1</span><div><h3 id="s0h">What are you planning?</h3><p class="muted small">Pick the scenario. Each one runs on the same equation and the same engine.</p></div></div>
+      <div class="sshead"><span class="snum" aria-hidden="true">1</span><div><h3 id="s0h">What are you planning?</h3></div></div>
       <div class="opts2" role="group" aria-label="Scenario">
         <button type="button" class="opt" data-scenario="agent" aria-pressed="false" hidden><b>A custom agent for one use case</b><span>Built by your developers and billed by the token. Example: an AI agent for routine requests in 6 business units.</span></button>
         <button type="button" class="opt" data-scenario="seats" aria-pressed="true"><b>An IntuigenceAI rollout at one plant</b><span>Engineers and field teams on IntuigenceAI, bought under the v2 price book: a site-wide bundle, a named-user bundle or individual products, all on Intui Credits. Example: 45 people in three groups at one plant.</span></button>
@@ -1228,8 +1231,7 @@ body.touring { padding-block-end: 300px; }
 
     <div id="seatSetup" hidden>
       <section class="sstep seatstep" aria-labelledby="ss2h">
-        <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="ss2h">Who are you?</h3><p class="muted small">Pick your role. The simulator opens on your view, your levers and your tab of Your numbers.</p></div></div>
-        <p class="rolewhy">Three roles decide this plan. The business funds it. <b class="who-it">IT</b> deploys the licenses and sets the credit limits. The FinOps for AI lead keeps the forecast, the price and the commitment. An IntuigenceAI rollout has nothing to build, so it has no developer role.</p>
+        <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="ss2h">Who are you?</h3><p class="muted small">Pick your role.</p></div></div>
         <div class="roles" id="seatRoles"></div>
         <div class="rolegets" id="seatRoleGets" aria-live="polite"></div>
         <p class="small mt"><b class="who-users">End users</b> bring numbers too: whether each output is right, and the minutes spent checking it and fixing a wrong one. <button type="button" class="linkbtn" id="seatCopyReq">Copy the data request</button> <span id="seatCopyMsg" role="status" class="muted"></span></p>
@@ -1237,12 +1239,11 @@ body.touring { padding-block-end: 300px; }
         <div class="setgo">
           <button type="button" class="btn primary" id="openSeats">Open the rollout simulator</button>
         </div>
-        <p class="small muted howhint" data-howhint>Next: a short page on how it works, then the simulator.</p>
       </section>
     </div>
 
     <section class="sstep" aria-labelledby="s2h">
-      <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="s2h">Who are you?</h3><p class="muted small">Pick your role. The simulator opens on your view, your levers and your tab of Your numbers.</p></div></div>
+      <div class="sshead"><span class="snum" aria-hidden="true">2</span><div><h3 id="s2h">Who are you?</h3><p class="muted small">Pick your role.</p></div></div>
       <p class="rolewhy">Four roles decide this plan. The business funds it. <b class="who-dev">Developers</b> build it. <b class="who-it">IT</b> runs it and sets its guardrails. The FinOps for AI lead keeps the forecast, the price and the commitment.</p>
       <div class="roles" id="roles"></div>
       <div class="rolegets" id="roleGets" aria-live="polite"></div>
@@ -1308,7 +1309,6 @@ body.touring { padding-block-end: 300px; }
         <button type="button" class="btn" id="backSim" hidden>Back to the simulator</button>
         <label class="small"><input type="checkbox" id="skipNext"> Skip setup next time</label>
       </div>
-      <p class="small muted howhint" data-howhint>Next: a short page on how it works, then the simulator.</p>
     </section>
 
     <p class="small muted">Concept with illustrative numbers. Prices come from the IntuigenceAI price book v2, December 2026.</p>
@@ -1662,10 +1662,7 @@ body.touring { padding-block-end: 300px; }
       </div>
     </section>
   </div>
-  <footer>
-    <p>Sample rollout with illustrative numbers, built to show how the simulator works. Each group of users is an outcome type in the same equation the custom agent uses. Value counts only the share of freed time that people put to use.</p>
-    <p>The simulator runs in your browser with no connection, so nothing you enter is sent anywhere.</p>
-  </footer>
+  
 </main>
 <script>
 window.__h0 = location.hash;

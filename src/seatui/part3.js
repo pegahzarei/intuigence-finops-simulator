@@ -149,7 +149,7 @@
     // a pilot too short to read use or value confirms little, whatever its odds
     const mz = measOf() || {}, thin = likely > 0 && !mz.A && !mz.r;
     if (thin) { const rd = UNREAD.filter(([k]) => mz[k]).map(([, t]) => t), need = Math.max(weeksToRead("A") || 0, weeksToRead("r") || 0);
-      tone = "watch"; verdict = "Too short to test much."; line = `About ${money(pp.spend.p50)} and ${pl.weeks} weeks reads ${rd.length ? listText(rd) : "nothing"} more closely than your plan. It cannot read weekly active use or the value of a task, so it confirms little.${need ? ` About ${need} weeks would read both.` : ""}`; }
+      tone = "watch"; verdict = "Too short to test much."; line = `${pl.weeks} weeks cannot show weekly use or the value of a task.${need ? ` About ${need} weeks would.` : ""}`; }
     const b = pp.bar, rank = p.ranking.map((r) => r.key), pos = (k) => { const i = rank.indexOf(k); return i < 0 ? 99 : i; }, must = [];
     if (mz.A && b.A !== null && b.A > 0 && b.A < 0.95) must.push({ key: "A", text: `Weekly active use <b>${pct1(b.A)}</b> or more in ${esc(res.roles[0].name)}`, who: "Business" });
     if (mz.r && b.V !== null && b.V > 0) must.push({ key: "r", text: `Value of a correct task <b>${dollars(b.V)}</b> or more`, who: "Business" });
@@ -462,16 +462,11 @@
         `<div class="stnhead"><div><h3 id="sstn-${n.id}">${n.name}</h3><p class="small muted">${n.need}</p></div>` +
         `<button type="button" class="switch nsw" role="switch" aria-checked="${on}" data-sneed="4" aria-label="${n.name}: ${n.need.toLowerCase()}"><span class="track" aria-hidden="true"><span class="knob"></span></span><span class="nswt">${on ? "On" : "Off"}</span></button></div>` +
         `<p class="stnadd">${moveText(4)}</p>` +
-        `<p class="stngate"><span class="lbl">At gate ${gn}</span>${(on ? N.gates : N.off)[gn - 1]}</p>` +
-        `<p class="lbl">Where IntuigenceAI helps</p><ul class="stnprod">${N.products.map(([name, x]) => `<li><b>${name}</b> ${x}</li>`).join("")}</ul>` +
         `<p class="small muted stncost">Costs ${needCost(4)}.</p></section>`;
       return `<section class="card stneed${on ? " on" : ""}" aria-labelledby="sstn-${n.id}">` +
         `<div class="stnhead"><div><h3 id="sstn-${n.id}">${n.name}</h3><p class="small muted">${n.need}</p></div>` +
         `<button type="button" class="switch nsw" role="switch" aria-checked="${on}" data-sneed="${n.bit}" aria-label="${n.name}: ${n.need.toLowerCase()}"><span class="track" aria-hidden="true"><span class="knob"></span></span><span class="nswt">${on ? "On" : "Off"}</span></button></div>` +
         `<p class="stnadd">${needAlone(n.bit)}</p>` +
-        `<p class="stngate"><span class="lbl">At gate ${gn}</span>${!gap ? N.gates[gn - 1] : n.bit === 1 ? "Fix the task first: the time it saves, the success rate, check time and fix time. Then set the limits." : "Fix the task first. More use pays only once each task does."}</p>` +
-        `<p class="lbl">Where IntuigenceAI helps</p><ul class="stnprod">${N.products.map(([name, x]) => `<li><b>${name}</b> ${x}</li>`).join("")}</ul>` +
-        (N.note ? `<p class="small muted mt">${N.note}</p>` : "") +
         `<p class="small muted stncost">Costs ${needCost(n.bit)}.</p></section>`;
     }).join("");
   }
@@ -488,6 +483,12 @@
     if (view === "it") return step >= 5 ? itSeats(step) : step >= 2 ? itWalk(step) : g1 ? itGate1() : itGate2();
     if (view === "finops") return step >= 5 ? bizWalk(step) : step >= 2 ? finWalk(step) : g1 ? finGate1() : finGate2();
     return step >= 2 ? bizWalk(step) : g1 ? bizGate1() : bizGate2();
+  }
+  // the pilot's own numbers, editable where the verdict reads them
+  function pilotFields() {
+    const pp = pilotOf(), f = (k, lab, kind, v) => `<label class="pf"><span>${lab}</span><input type="number" min="0" inputmode="decimal" data-k="${k}" data-kind="${kind}" value="${v}"></label>`;
+    return `<div class="pilotin">${f("pilotWeeks", "Weeks", "count", Math.round(inp.pilotWeeks))}${f("pilotSeats", "Licenses", "count", Math.round(inp.pilotSeats))}${f("pilotWeekly", "Support, $ a week", "money", inp.pilotWeekly)}` +
+      `<p class="small muted pfcost">Pilot cost, likely ${pp ? money(pp.spend.p50) : "-"}: support plus licenses and credits.</p></div>`;
   }
   function renderStory() {
     const card = $("seatStoryCard");
@@ -513,12 +514,12 @@
     card.innerHTML =
       `<p class="stkick"><span class="tlnum" style="--tc:${lead.css}" aria-hidden="true">${g.n}</span><span>${R0 ? `<b class="stview who-${R0.css}">${R0.name} view</b>${DOT}` : ""}${kick}${step >= 2 ? `, month ${walkOf(step).month}` : ""}${DOT}Led by ${leads}${part ? `${DOT}Your part: ${part.toLowerCase()}` : ""}</span></p>` +
       `<h2 class="stq" id="seatStoryTitle" tabindex="-1">${q}</h2>` +
-      `<div class="stanswer ${st.tone}"><p class="stverdict">${st.verdict}</p><p class="stline">${st.line}</p><p class="stwhy">${st.why ? whyToggle("swhy-a", "the answer", openA) : ""}</p></div>` +
+      `<div class="stanswer ${st.tone}"><p class="stverdict">${st.verdict}</p><p class="stline">${st.line}</p>${g1 ? pilotFields() : ""}<p class="stwhy">${st.why ? whyToggle("swhy-a", "the answer", openA) : ""}</p></div>` +
       (st.why ? `<div class="whybox whyans" id="swhy-a" role="region" aria-label="Why: the answer"${openA ? "" : " hidden"}>${st.why}${whyMore("decision", "the answer")}</div>` : "") +
       `<dl class="stlist">${rows}</dl>` +
       `<div class="stactions noprint">${g1 ? `<button type="button" class="btn primary" data-spact="sample">Run the pilot: load the sample results</button>`
         : step === 1 ? `${walkButtons(1, true)}<button type="button" class="btn" data-spact="back">Back to gate 1, before the pilot</button>` : walkButtons(step, true)}<button type="button" class="btn" data-sprint>Print one page</button><button type="button" class="btn" data-export>Export to Excel</button><span class="spacer"></span><button type="button" class="btn" data-slevel="full">See the full simulator</button></div>` +
-      `<p class="small muted stfoot">${mixName(sel)}: ${planOn() ? "licenses right-sized at each anniversary, " : ""}${S.SEAT_POLICIES[sel].levers.toLowerCase()}. Each answer comes from ${S.RUNS.toLocaleString("en-US")} simulated futures of this rollout${R0 ? ", the same as every other view" : ""}.${step >= 2 ? ` Results to date come from one sample future of the rollout, months 1 to ${walkOf(step).month}, run on ${walkMix()}.` : ""}</p>`;
+      "";
     if (fk) { const t = [...card.querySelectorAll("button[data-swhyopen]")].find((b) => b.dataset.key === fk); if (t) t.focus({ preventScroll: true }); }
     if (fTitle && $("seatStoryTitle")) $("seatStoryTitle").focus({ preventScroll: true });
     if (fNeed) { const t = nb.querySelector(`button[data-sneed="${fNeed}"]`); if (t) t.focus({ preventScroll: true }); }
@@ -711,7 +712,7 @@
     if ($("howGo")) $("howGo").textContent = scen === "seats" ? "Open the rollout simulator" : "Open the simulator";
     paintSeatRoles();
     const lede = document.querySelector("#setup .lede");
-    if (lede) { if (!lede.dataset.agentText) lede.dataset.agentText = lede.textContent; lede.textContent = scen === "seats" ? "Make two choices, and the simulator answers it one gate at a time: the licenses to buy now, what the rollout is likely worth over 36 months and the chance of losing money. It works this out from one equation, your numbers and 2,000 possible futures." : lede.dataset.agentText; }
+    if (lede) { if (!lede.dataset.agentText) lede.dataset.agentText = lede.textContent; lede.textContent = scen === "seats" ? "Pick a plan and your role. See what the rollout costs, what it returns over 36 months and the chance of losing money." : lede.dataset.agentText; }
     $("skipSetup").textContent = scen === "seats" ? "Skip to the rollout simulator" : $("skipSetup").dataset.agentText || $("skipSetup").textContent;
     if (window.SetupKick) window.SetupKick();
   }
@@ -806,6 +807,7 @@
     }
     if (hold) paintSeatNumbers(); else { paintInputs(); changed(); }
   }
+  $("seatStoryCard").addEventListener("change", (e) => { if (e.target.closest(".pilotin")) onSeatChange(e, false); });
   for (const id of ["seatNeeds", "seatTl2"]) { $(id).addEventListener("change", (e) => onSeatChange(e, false)); $(id).addEventListener("click", (e) => onSeatClick(e, false)); }
   $("seatNumbers").addEventListener("change", (e) => onSeatChange(e, true));
   $("seatNumbers").addEventListener("click", (e) => {

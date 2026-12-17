@@ -178,7 +178,7 @@
     const n = (st.innerText.match(/\S+/g) || []).length - words($("myplan")) - words($("pilotopts")) - words($("tourCall")) - folded - unseen;
     if (n <= 0) return;
     const m = Math.max(1, Math.round(n / 238));
-    k.textContent = `Start here \u00B7 about ${m} ${m === 1 ? "minute" : "minutes"} to read`;
+    k.textContent = "Start here";
   };
   window.SetupKick();
 })();
@@ -191,7 +191,7 @@
   if (!how || !window.AgentNav || !window.SeatNav) return;
   const A = window.AgentNav, S = window.SeatNav, KEY = "finopsai-sim-skiphow";
   const PAGES = ["setup", "app", "numbers", "seatapp", "seatNumbers"];
-  const skip = () => { try { return window.localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const skip = () => { try { return window.localStorage.getItem(KEY) !== "0"; } catch (e) { return true; } };
   let seen = false, next = null, bypass = false;
   const words = (el) => (el && !el.hidden && el.offsetParent !== null ? (el.innerText.match(/\S+/g) || []).length : 0);
   // its reading time, worked out like the setup page's: folded parts and screen-reader text do not count
@@ -201,7 +201,7 @@
     const folded = [...how.querySelectorAll("details[open]")].reduce((t, d) => t + words(d) - words(d.querySelector("summary")), 0);
     const unseen = [...how.querySelectorAll(".sr-only")].filter((x) => !x.closest("details[open]")).reduce((t, x) => t + words(x), 0);
     const n = (how.innerText.match(/\S+/g) || []).length - folded - unseen, m = Math.max(1, Math.round(n / 238));
-    k.textContent = `Before the simulator \u00B7 about ${m} ${m === 1 ? "minute" : "minutes"} to read`;
+    k.textContent = "How it works";
   }
   // the setup page says what comes next, while it still does
   const hints = () => { const on = !skip() && !seen; document.querySelectorAll("[data-howhint]").forEach((p) => { p.hidden = !on; }); };

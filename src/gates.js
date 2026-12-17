@@ -151,7 +151,7 @@ window.Gates = (() => {
         (g.range ? `<p class="rmrange">${g.range}</p>` : "") +
         `<p class="rmlead">Led by <b>${lead.name}</b></p></li>`;
     };
-    const groups = d.groups.map((grp) => `<li class="rmgrp"><p class="rmgh"><b>${grp.name}</b> <span>${grp.text}</span></p>` +
+    const groups = d.groups.map((grp) => `<li class="rmgrp">` +
       `<ol class="rmgates">${grp.gates.map(gate).join("")}</ol></li>`).join("");
     return (d.compact ? `<p class="small muted rmsub">${d.sub}</p>` : `<div class="rmhead"><h2 id="${d.id}-h">When each gate comes</h2><p class="small muted">${d.sub}</p>${d.today ? `<p class="rmtoday">${d.today}</p>` : ""}</div>`) +
       `<ol class="rm"${d.partCss ? ` style="--pc:${d.partCss}"` : ""} ${d.compact ? `aria-label="When each gate comes"` : `aria-labelledby="${d.id}-h"`}>${groups}</ol>` + (d.foot || "");
