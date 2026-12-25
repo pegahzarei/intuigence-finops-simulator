@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get the most out of AI | IntuigenceAI</title>
-<meta name="claude:search" content="Work out when an investment in AI pays for itself at an industrial plant, with IntuigenceAI as the example. A person enters the plant size, the people who will use it and the work they want done, and sees how much time each person has to save a week, which of three plans fits, and the source of every number.">
+<meta name="claude:search" content="Shows what AI work costs at an industrial plant and three ways to lower that cost: plan, control and optimize, with IntuigenceAI and its list prices as the example. A person enters the plant size and the number of people, adjusts everyday amounts of work that come prefilled, and sees the cost under each of three plans, what each step is worth, and the source of every number.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FF4F17'/%3E%3Cpath d='M16 7l2.4 6.6L25 16l-6.6 2.4L16 25l-2.4-6.6L7 16l6.6-2.4z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
@@ -38,12 +38,12 @@ button:hover{background:var(--panel)}
 #ask header{border-bottom:1px solid var(--line)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:72px;align-items:start;padding-block:52px 80px}
 .count{font:400 17px/1.3 "Geist Mono",monospace;color:var(--rust);margin-bottom:14px}
-#q h1{font-size:clamp(29px,3.6vw,38px)}#q .lead{margin:14px 0 28px}
+#q h1{font-size:clamp(29px,3.6vw,38px)}#q .lead{margin:14px 0 28px}#q fieldset .field{margin-bottom:10px}#q fieldset .field .in{max-width:260px}
 .nav{display:flex;gap:10px;margin-top:32px}.need{color:var(--rust);font-weight:600;margin:16px 0 0}.need:empty{display:none}
 .tick{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--line);padding:16px 18px;margin-bottom:10px;cursor:pointer}
 .tick:hover{border-color:var(--black)}.tick:has(:checked){background:var(--panel);border-color:var(--black)}.tick b{font-weight:600}
 .tick input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--orange)}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}.chips [aria-pressed=true]{background:var(--black);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}.chips:has(>[hidden]:only-child){display:none}.chips [aria-pressed=true]{background:var(--black);color:#fff}
 fieldset{border:0;border-top:1.5px solid var(--black);margin:0 0 18px;padding:14px 0 0}
 legend{float:left;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:18px;padding:0;margin-bottom:10px}legend+*{clear:both}
 legend .plain{min-height:44px;padding:0;font-weight:400;font-size:16px;text-decoration:underline;text-underline-offset:3px}
@@ -84,7 +84,7 @@ fieldset .hint{margin:-4px 0 14px}
 .pair.top{align-items:start}.sub2+.hint{margin-top:-8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .res{max-width:800px;padding-top:60px;padding-bottom:70px}.res>h2{font-size:32px;margin:0 0 8px}.res>h2:not(:first-child){margin-top:64px}
-#rest{margin:22px 0 0}.small{color:var(--soft);font-size:16px;margin-top:18px}#first{font:400 19px/1.5 "Source Serif 4",Georgia,serif;margin-top:16px}
+.txt{font:400 19px/1.5 "Source Serif 4",Georgia,serif;margin-top:16px}.txt p{margin:0 0 14px}.txt .prices,.txt .wk,.txt .hint{font-family:Geist,system-ui,sans-serif}.txt .prices,.txt .wk{margin:20px 0 24px}.txt .prices small{font-size:15px}.prices.wide{max-width:none;margin-top:30px}.prices.wide span{font-weight:600}.prices.wide small{font-weight:400}#three>details{margin-top:18px}#setupf{margin-top:8px}#setupf .field .in{max-width:260px}
 #all{margin-top:20px}#all h3{font-size:19px;margin:26px 0 12px}#all .field{margin-bottom:20px}#all .field .in{max-width:260px}#all .grid .in{max-width:none}#all .tick{border:0;padding:4px 0;background:none}
 .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:44px}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);font-size:15px}footer .wrap,.end{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
@@ -99,14 +99,14 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);fo
  <div class="wrap"><div class="bar"><img src="logo-white.png" alt="IntuigenceAI" width="560" height="89"></div>
  <div class="hero"><div>
   <h1>Get the most out of AI</h1>
-  <p class="lead">Plan the work you want AI to do at your plant. See what it takes, and how much time it has to save to pay for itself. IntuigenceAI is the example.</p>
+  <p class="lead">Plan the work you want AI to do at your plant. See what it costs, and three ways to lower that cost: plan, control and optimize. IntuigenceAI is the example.</p>
   <div class="go"><button type="button" class="main" data-go="new">Start</button><button type="button" data-go="example">See an example first</button><button type="button" data-go="resume" id="resume" hidden>Continue where I left off</button></div>
   <p class="fine">Free, no sign-up. What you type stays in your browser. Rough numbers are fine.</p>
  </div>
  <div class="proof"><p>An hour of an engineer's time costs a US employer about $86. That is $1.43 a minute. At IntuigenceAI's list price, one engineering question costs a plant $1.50. The answer pays for itself when it saves the engineer</p><b>1 minute</b>
   <div class="rows"><p><span>A deep analysis, $30</span><span>21 minutes</span></p><p><span>An engineering task carried out, $50</span><span>35 minutes</span></p></div>
   <p class="sum">There is time to save. <a href="https://doi.org/10.1002/asi.21290" target="_blank" rel="noopener">A study followed 78 design engineers for 20 working days</a>. Information work, such as searching for information, receiving it and passing it on, took more than half of their working time.</p></div></div></div>
- <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 5, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
+ <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 5.1, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
 </section>
 
 <section id="ask">
@@ -123,16 +123,18 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);fo
  <header><div class="wrap bar"><img src="logo.png" alt="IntuigenceAI" width="560" height="89"><button type="button" class="plain" id="edit" data-go="plant">Edit my answers</button></div></header>
  <div class="wrap"><div id="top"></div></div>
  <div class="wrap res">
-  <h2>The plan that fits</h2><p class="lead">The same work under each of our three plans. The highlighted one covers it for the smallest yearly price.</p><div id="three"></div>
-  <h2>Time each task has to save</h2><p class="lead">The yearly price, divided over your work in proportion to list prices.</p><div id="get"></div>
-  <h2>The first year</h2><div id="first"></div>
-  <h2>What this rests on</h2><p class="lead">Change either number and the result updates.</p><div id="all"></div>
-  <ul class="notes"><li>Prices, included work and plant sizes are from the IntuigenceAI price list for hosted plans, December 2026. They are list prices for one plant, and your contract may differ.</li><li>The formula is the yearly price, divided by the cost of one hour, by the number of people, and by the working weeks in a year.</li></ul>
+  <h2>Plan: buy the plan that fits the work</h2><p class="lead">The same work under each of our three plans.</p><div id="three"></div>
+  <h2>Control: keep the work inside what the plan includes</h2><div id="control" class="txt"></div>
+  <h2>Optimize: use what you paid for, at the right level</h2><div id="optimize" class="txt"></div>
+  <h2>Is the cost worth it?</h2><div id="worth" class="txt"></div><div id="all"></div>
+  <h2>The first year</h2><div id="first" class="txt"></div><div id="setupf"></div>
+  <h2>What this rests on</h2>
+  <ul class="notes"><li>Prices, included work and plant sizes are from the IntuigenceAI price list for hosted plans, December 2026. They are list prices for one plant, and your contract may differ.</li><li>The cost of a plan is its yearly price, plus $10 for each credit of work above what it includes. Each product has its own credits, and a bundle adds flexible credits that any product can use.</li><li>Plan compares that cost across our three plans. Control counts the work charged above the plan, and what a split that matches your work would cost. Optimize counts the included work that is not used.</li><li>Time to pay for itself is the yearly cost, divided by the cost of one hour, by the number of people, and by the working weeks in a year.</li></ul>
   <h2>What it leaves out</h2>
-  <ul class="notes"><li>It shows the time that has to be saved. It does not show the time that will be saved. Measure that in a pilot and compare the two.</li><li>It counts an hour saved at the full cost of that hour. If only part of the saved time turns into useful work, more has to be saved.</li><li>It leaves out other gains, such as avoided downtime and fewer errors.</li><li>The study of design engineers shows how much of a working week goes to information work. It does not measure how much of that time AI saves.</li></ul>
+  <ul class="notes"><li>It does not forecast how much work the plant will do. The amounts are yours, or the example in our price list.</li><li>Standard, advanced and complex work are priced in our price list. Which level a piece of work needs is settled with you before it starts.</li><li>It shows the time that has to be saved, and does not show the time that will be saved. Measure that in a pilot and compare the two.</li><li>It leaves out other gains, such as avoided downtime and fewer errors.</li><li>The study of design engineers shows how much of a working week goes to information work. It does not measure how much of that time AI saves.</li></ul>
   <div class="acts"><button type="button" class="main" id="copysum">Copy a summary</button><button type="button" data-go="new">Start over</button><span id="copied" role="status"></span></div>
  </div>
- <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 5, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
+ <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 5.1, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
 </section>
 <script src="model.js"></script>
 <script src="app.js"></script>

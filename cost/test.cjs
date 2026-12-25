@@ -46,4 +46,15 @@ for (let i = 0; i < 4000; i++) {
   const w2 = C.ways({ ...x, use: { ...use, standard: (use.standard || 0) + 1000 } }); for (const q of ["named", "site"]) A(w2[q].cost >= ws[q].cost - 1e-6);
   const e = C.each(ws[k].cost, use, 86); near(ks.reduce((s, q) => s + (use[q] || 0) * e(q), 0) / 60, C.payback(ws[k].cost, 86).hours);
 }
+// everyday amounts: questions for each person on a working day, weekly amounts for the plant
+const ex = { q: 6, tasks: 21, meet: 50, voice: 250, experts: 20, drawings: 1000, more: { pages: 25000, tags: 10000, lookups: 12000 } }, y = C.yearly(ex, 45, 48);
+A.deepEqual(C.example("S", 45, 48), ex); A.equal(y.standard, 64800); A.equal(y.workflows, 1008); A.equal(y.meetings, 2400); A.equal(y.voice, 12000); A.equal(y.experts, 20); A.equal(y.pages, 25000);
+r = C.ways({ people: 45, size: "S", use: y }); A.equal(C.best(r), "site"); near(r.site.cost, 150000); near(r.named.cost, 675000); near(r.named.pool, 101250);
+A.equal(C.example("M", 125, 48).q, 13); A.equal(C.example("S", 500, 48).q, 1);
+// control: a split of the included credits that matches the work
+const mix = { standard: 90000, workflows: 1500 }; r = P({ way: "site", size: "S" }, mix); near(r.cost, 180000); near(C.fitted(r, mix), 150000);
+r = P({ way: "products", products: ["maven", "marshal"] }, mix); near(C.fitted(r, mix), r.cost);
+// optimize: a credit costs $6.67 inside a bundle at full use, and more when work is left unused
+let u = C.unit(P({ way: "site", size: "S" }, T(5))); near(u.full, 150000 / 22500); near(u.now, 150000 / 9250); near(u.unused, 13250); near(u.full * .15, 1); near(150000 * .15 / 11250, 2);
+u = C.unit(P({ way: "named", users: 3 }, T(3))); near(u.full, 15000 / 2250); near(u.unused, 1200);
 console.log("all checks pass");
