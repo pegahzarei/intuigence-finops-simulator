@@ -41,6 +41,17 @@ const Cost = (() => {
   function payback(cost, rate, people, weeks) { const hours = cost / rate; return { hours, week: people > 0 ? hours * 60 / people / weeks : null }; }
   // Minutes one task has to save, when the yearly price is divided over the work in proportion to list prices.
   const each = (cost, use, rate) => (k) => cost * RATE[k][0] / credits(use) / rate * 60;
-  return { CREDIT, PRODUCTS, NAMED, USER, SITE, RATE, TYPICAL, typical, credits, byProduct, setup, price, missing, needs, ways, best, payback, each };
+  // A year of work, from amounts a person can answer: questions for each person on a working day, and tasks, meeting hours and voice minutes for the plant in a week.
+  const yearly = (a, people, weeks) => ({ ...(a.more || {}), drawings: a.drawings || 0, experts: a.experts || 0, standard: (a.q || 0) * people * weeks * 5, workflows: (a.tasks || 0) * weeks, meetings: (a.meet || 0) * weeks, voice: (a.voice || 0) * weeks });
+  // The same amounts, taken from the example in the price list for a plant of that size.
+  function example(size, people, weeks) {
+    const t = typical(SITE[size].credits / USER);
+    return { q: Math.max(1, Math.round(t.standard / people / weeks / 5)), tasks: Math.round(t.workflows / weeks), meet: Math.round(t.meetings / weeks), voice: Math.round(t.voice / weeks), experts: t.experts, drawings: t.drawings, more: { pages: t.pages, tags: t.tags, lookups: t.lookups } };
+  }
+  // Control: what a bundle costs when its credits are split across the products to match the work. The price list lets the split be adjusted at contracting.
+  const fitted = (p, use) => (p.way === "products" ? p.cost : p.fee + CREDIT * up(credits(use) - p.pool));
+  // Optimize: dollars for one credit of work now and when everything the plan includes is used, and the included credits not used yet.
+  const unit = (p) => ({ now: p.credits > 0 ? p.cost / p.credits : null, full: p.fee / p.pool, unused: up(p.pool - (p.credits - p.extra)) });
+  return { yearly, example, fitted, unit, CREDIT, PRODUCTS, NAMED, USER, SITE, RATE, TYPICAL, typical, credits, byProduct, setup, price, missing, needs, ways, best, payback, each };
 })();
 if (typeof module !== "undefined") module.exports = Cost;
