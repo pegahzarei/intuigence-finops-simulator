@@ -48,24 +48,29 @@ const Cost = (() => {
     const beforeCommit = end + other;
     cut.commit = yes("commit") ? end * x.cover * x.discount : 0;
     use = beforeCommit - cut.commit;
-    const base = sum(T.map((t) => t.base)) + use0, saved = sum(Object.values(cut)), after = base - saved;
+    // GPUs: a rented one costs the same busy or idle, so only idle hours that can be switched off are saved.
+    // Owned GPUs (gpuOwn) and storage are counted in the bill, with no saving claimed.
+    const rent = 12 * (x.gpuRent || 0), fixed = (x.gpuOwn || 0) + (x.storage || 0);
+    cut.gpu = yes("gpu") && rent > 0 ? rent * Math.max(0, 1 - x.gpuBusy * (1 + x.gpuSpare)) * x.gpuOff : 0;
+    const base = sum(T.map((t) => t.base)) + use0 + rent + fixed, saved = sum(Object.values(cut)), after = base - saved;
     // Next 12 months: seats fall at renewal, usage changes start when ready, a running commitment is a floor.
     let year = 0;
     for (let m = 0; m < 12; m++) {
       year += sum(T.map((t, i) => t.base - (m >= x.tools[i].renew ? t.cancel + t.idle + t.dup : 0))) / 12;
       const held = m < x.commitEnd, now = m < x.ready ? use0 : held ? beforeCommit : use;
-      year += Math.max(now, held ? x.committed : 0) / 12;
+      year += (Math.max(now, held ? x.committed : 0) + rent + fixed - (m < x.ready ? 0 : cut.gpu)) / 12;
     }
-    if (use0 - use > 0.5) year += x.oneTime;
-    return { base, after, saved, cut, year, seats, use0, use };
+    const tech = use0 - use + cut.gpu; // yearly saving from changes the technical team makes
+    if (tech > 0.5) year += x.oneTime;
+    return { base, after, saved, cut, year, seats, use0, use, tech };
   }
-  const RECORD = ["cancel", "idle", "dup"], KEYS = [...RECORD, "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch"];
+  const RECORD = ["cancel", "idle", "dup"], KEYS = [...RECORD, "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch", "gpu"];
   const recordOnly = (x, on = {}) => run(x, Object.fromEntries(KEYS.map((k) => [k, RECORD.includes(k) && on[k] !== false])));
   // The same plan with every estimate at its low end, then at its high end.
-  const LOW = { capStops: .6, approved: 1.4, skip: .5, trim: 0, hitGoal: .67, easy: .33, redo: 2, wait: 0, rebound: 1.67, cover: .67, discount: .67 };
-  const HIGH = { capStops: 1.2, approved: .6, skip: 1.5, trim: 2, hitGoal: 1.4, easy: 1.5, redo: .5, wait: 2, rebound: .33, cover: 1.33, discount: 1.33 };
+  const LOW = { capStops: .6, approved: 1.4, skip: .5, trim: 0, hitGoal: .67, easy: .33, redo: 2, wait: 0, rebound: 1.67, cover: .67, discount: .67, gpuOff: .5 };
+  const HIGH = { capStops: 1.2, approved: .6, skip: 1.5, trim: 2, hitGoal: 1.4, easy: 1.5, redo: .5, wait: 2, rebound: .33, cover: 1.33, discount: 1.33, gpuOff: 1.5 };
   // An active count the person did not know (guess) also moves, by a fifth either way.
-  const at = (x, f, u) => { const y = { ...x, tools: x.tools.map((t) => (t.guess ? { ...t, active: Math.min(t.seats, t.active * u) } : t)) }; for (const k in f) y[k] = cl(x[k] * f[k], 0, .95); return y; };
+  const at = (x, f, u) => { const y = { ...x, tools: x.tools.map((t) => (t.guess ? { ...t, active: Math.min(t.seats, t.active * u) } : t)) }; for (const k in f) if (k in x) y[k] = cl(x[k] * f[k], 0, .95); return y; };
   const range = (x, on) => [run(at(x, HIGH, .8), on).after, run(at(x, LOW, 1.2), on).after];
   // Working backwards on first-tool seats alone: how many must go, and the most people who can be active.
   const seatsOnly = (x) => { const t = x.tools[0]; if (!t || !(t.price > 0)) return { n: Infinity, active: 0 };

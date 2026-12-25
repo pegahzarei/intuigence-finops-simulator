@@ -49,3 +49,11 @@ console.log('all checks pass');
 // a guessed active count widens the range: 700 of 1,000 active, a fifth either way
 {const [lo,hi]=C.range({...z,tools:[T({seats:1000,active:700,guess:true})]});near(lo,616*360);near(hi,924*360);const [a,b]=C.range({...z,tools:[T({seats:1000,active:700})]});near(a,b);}
 console.log('guess checks pass');
+// GPUs: $20,000 a month, busy 40%, a fifth extra: 52% idle, half of it can be switched off
+const gp={...z,gpuRent:20000,gpuBusy:.4,gpuSpare:.2,gpuOff:.5,gpuOwn:100000,storage:12000};
+r=C.run(gp);near(r.base,352000);near(r.cut.gpu,62400);near(r.after,289600);near(C.run(gp,{gpu:false}).saved,0);
+near(C.run({...gp,gpuBusy:1}).saved,0);near(C.run({...gp,gpuBusy:.9}).saved,0);near(C.run({...gp,ready:6,oneTime:1000}).year,352000-31200+1000);
+near(C.recordOnly(gp).saved,0);{const [lo,hi]=C.range(gp,{});near(lo,352000-93600);near(hi,352000-31200);}
+// token savings never touch the GPU part of the bill, and the GPU saving never touches tokens
+r=C.run({...gp,models:[M()],wait:.4,cover:.6,discount:.15});near(r.after,289600+72000*.8*.91);
+console.log('GPU checks pass');
