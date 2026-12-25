@@ -4,6 +4,7 @@ const P = "%", sum = (a) => a.reduce((p, q) => p + q, 0);
 let unit = 1000; // amounts are rounded to $1,000, or to $10 on small bills
 const usd = (v) => { const r = Math.round(v / unit) * unit; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); };
 const num = (v) => Math.round(v).toLocaleString("en-US"), pct = (v) => Math.round(v) + "%";
+const big = (v) => (v >= 995000 ? "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: v < 1e7 ? 2 : 1 }) + "\u00a0million" : usd(v)); // for sentences
 const show = (v) => (v == null || v === "" ? "" : (+v).toLocaleString("en-US", { maximumFractionDigits: 4 }));
 const a = (href, t) => `<a href="${href}" target="_blank" rel="noopener">${t}</a>`;
 
@@ -25,8 +26,8 @@ const EST = [
 const FLAT = EST.flatMap((g) => g[1]), PC = new Set([...FLAT, ...MODEL].filter((f) => f[2] === P).map((f) => f[0]));
 const NUMS = { spare: 10, capStops: 80, tests: 0, skip: 30, over: 0, approved: 50, trim: 10, hitGoal: 60, easy: 30, redo: 10, sIn: 2, sOut: 10, wait: 10, batchOff: 50, rebound: 30, cover: 60, discount: 15, committed: 0, commitEnd: 0, ready: 3, oneTime: 0, otherUse: 0, spikes: 0, limit: 500, paid: 0, target: 0 };
 const BLANK = { ...NUMS, tools: [], models: [], daily: "", on: {}, done: {}, has: {}, goal: 20 };
-const EX = { ...BLANK, example: true, has: { seats: true, use: true }, tests: 10000, spikes: 30000, over: 40000, oneTime: 90000, goal: 25,
- tools: [{ name: "Microsoft 365 Copilot", seats: 5000, price: 30, active: 3500, both: 0, renew: 4, after: 30 }, { name: "ChatGPT", seats: 800, price: 25, active: 500, both: 200, renew: 6, after: 25 }],
+const EX = { ...BLANK, example: true, has: { seats: true, use: true }, tests: 10000, spikes: 13400, capStops: 96, oneTime: 90000, goal: 25,
+ tools: [{ name: "Microsoft 365 Copilot", seats: 5000, price: 30, active: 3500, both: 0, renew: 4, after: 30 }],
  models: [{ name: "AI paid by use", inM: 13000, outM: 1150, pIn: 4, pOut: 20, hit: 0, cached: 10, write: 25 }] };
 const KEYS = ["cancel", "idle", "dup", "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch"];
 let S;
@@ -100,11 +101,54 @@ const Q = {
 const steps = () => Object.keys(Q).filter((k) => !Q[k].if || S.has[Q[k].if]);
 const found = () => { const d = Cost.daily(S.daily, S.limit); return d.days ? `${num(d.n)} of ${num(d.days)} days went over $${num(S.limit)}. The highest day was $${num(d.top)}. Spending above the limit was $${num(d.above)} of $${num(d.total)}, or $${num(d.above * 365 / d.days)} over a year.` : ""; };
 
+/* ---------- pictures ---------- */
+const PERSON = `<svg viewBox="0 0 20 26" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 26v-5a9 8 0 0 1 18 0v5z"/></svg>`;
+const people = (used, all) => { const n = Math.round(100 * Math.min(1, used / all)); return `<div class="people" role="img" aria-label="${n} of every 100 people used it">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? "" : "idle"}">${PERSON}</i>`).join("")}</div>`; };
+const PAGE = `<svg viewBox="0 0 48 62" aria-hidden="true"><path class="sheet" d="M2 2h32l12 12v46H2z"/><path class="ln" d="M11 22h26M11 31h26M11 40h26M11 49h16"/></svg>`;
+function bar(r, T) {
+  const k = 100 * r.after / r.base, t = 100 * T / r.base;
+  return `<div class="bill" role="img" aria-label="Today ${usd(r.base)} a year. After the steps ${usd(r.after)}. Saving ${usd(r.base - r.after)}.">
+   <div class="lab"><span>Still to pay<b>${big(r.after)}</b></span><span>Saved each year<b class="or">${big(r.base - r.after)}</b></span></div>
+   <div class="strip"><i style="width:${k}%"></i><em></em></div>${T > 0 && T < r.base ? `<div class="aim${t > 50 ? " l" : ""}" style="left:${t}%"><span>${S.example ? "Its" : "Your"} target ${big(T)}</span></div>` : ""}</div>`;
+}
+
+/* ---------- the example, told as a story ---------- */
+let G = {};
+const TALE = [
+ { t: "A company bought an AI assistant for all 5,000 of its people", s: "We made this company up to show you how the calculator works. Each licence costs $30 a month, so the company pays $1.8 million a year.",
+   pic: () => people(3500, 5000) + `<p class="cap">Each figure is 50 people.</p>`, q: "How many of them used it last month?", o: ["Nearly all of them", "About 7 in 10", "About half"],
+   a: () => ["3,500 people did. The other 1,500 never opened it.", `The company can keep 350 spare licences and give back 1,150 when its contract renews. That saves ${usd(work().r.cut.idle)} a year.`] },
+ { t: "One Friday evening, its AI agent got stuck", s: "An AI agent is a program that does tasks by itself. This one could not reach a database, so it tried again every ten seconds. Each try cost 60 cents, and nobody looked until Monday morning.",
+   pic: () => `<div class="week" role="img" aria-label="Spending climbs in a straight line from Friday evening to Monday morning"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 100L100 4V100z"/><path class="up" d="M0 100L100 4"/></svg><b class="huh">?</b><b class="end">$13,400</b><span class="stop">A $500 cap stops it here</span></div><div class="days"><span>Friday 6 pm</span><span>Saturday</span><span>Sunday</span><span>Monday 8 am</span></div>`,
+   q: "What did that weekend cost?", o: ["About $140", "About $1,400", "About $13,400"],
+   a: () => ["It cost $13,400. The agent tried 22,320 times.", "A spending cap of $500 would have switched it off by 8:20 on Friday evening."] },
+ { t: "Its AI app reads the same pages again and again", s: "When someone asks the app a question, it sends the AI model that question together with instructions and manuals. The company pays for every page the model reads.",
+   pic: () => `<div class="pages" role="img" aria-label="Ten pages, six of them the same as last time">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? "same" : ""}">${PAGE}</i>`).join("")}</div>`,
+   q: "Out of every 10 pages, how many are the same as last time?", o: ["2 pages", "4 pages", "6 pages"],
+   a: () => ["6 pages are the same, and the company pays full price for them every time.", `AI providers charge about a tenth of the price for pages the model has just read. Using that saves about ${usd(work().r.cut.cache)} a year.`] }
+];
+function story(n) {
+  if (!S.example) S = clean(EX);
+  const c = TALE[n - 1], last = TALE.length + 1, el = $("tale"), r = work().r; let h = `<p class="count">${n} of ${last}</p>`;
+  if (c) h += `<h1>${c.t}</h1><p class="lead">${c.s}</p><div class="pic">${c.pic()}</div><div id="turn" aria-live="polite">${turn(n)}</div>`;
+  else {
+    const row = (t, v, d) => `<li><span>${t}<small>${d}</small></span><b>${usd(v)}</b></li>`, three = r.cut.idle + r.cut.runaway + r.cut.cache;
+    h += `<h1>Its AI bill could go from ${big(r.base)} to ${big(r.after)} a year</h1>${bar(r, 0)}<ul class="sumup">${row("Licences nobody uses", r.cut.idle, "Known from its own records")}${row("Pages the model reads again", r.cut.cache, "Estimate")}${row("The weekend the agent got stuck", r.cut.runaway, "Estimate")}${row("Smaller steps", r.base - r.after - three, "Estimates, such as using a cheaper model for simple work")}</ul>
+     <p class="lead">Your company may have the same three problems. A few questions will tell you roughly what they cost.</p><div class="nav"><button type="button" class="main" data-go="new">Try it with my own numbers</button><button type="button" data-go="result">See every step for this company</button><button type="button" class="plain" data-go="story-${n - 1}">Back</button></div>`;
+  }
+  el.className = G[n] === undefined ? "" : "shown"; el.innerHTML = h;
+}
+function turn(n) {
+  const c = TALE[n - 1], back = `<button type="button" class="plain" data-go="${n > 1 ? "story-" + (n - 1) : "home"}">Back</button>`;
+  if (G[n] === undefined) return `<h2>${c.q}</h2><p class="hint">Take a guess.</p><div class="chips">${c.o.map((o, i) => `<button type="button" data-guess="${i}">${o}</button>`).join("")}</div>${n > 1 ? back : ""}`;
+  const [t, p] = c.a(); return `<h2 class="or">${t}</h2><p class="lead">${p}</p><div class="nav"><button type="button" class="main" data-go="story-${n + 1}">${n < TALE.length ? "Next" : "See the new bill"}</button>${back}</div>`;
+}
+
 /* ---------- the result ---------- */
 const WHO = { plan: "Plan, led by the business", control: "Control, led by IT", optimize: "Optimize, led by engineering" };
 const CUT = {
  cancel: { g: "plan", t: () => "Cancel tools you do not need", w: "You marked these tools as not needed.", c: ({ x }) => x.tools.filter((t) => t.cancel).map((t) => `${esc(t.name)}: ${num(t.seats)} × $${show(t.price)} × 12 months`).join("<br>") },
- idle: { g: "plan", t: (r) => `Drop ${num(r.seats.idle)} seats nobody uses`, w: "You pay for more seats than people use. Keep a few spare and give up the rest when the contract renews.",
+ idle: { g: "plan", t: (r) => `Give back ${num(r.seats.idle)} seats nobody uses`, w: "You pay for more seats than people use. Keep a few spare and give up the rest when the contract renews.",
   c: ({ x }) => x.tools.filter((t) => !t.cancel).map((t) => { const k = Math.min(t.seats, Math.ceil(Math.min(t.active, t.seats) * (1 + x.spare) - 1e-9)); return `${esc(t.name || "Tool")}: ${num(t.active)} people + ${pct(x.spare * 100)} spare = ${num(k)} seats needed. ${num(t.seats)} − ${num(k)} = ${num(t.seats - k)} seats to drop × $${show(t.price)} × 12 months.${t.guess ? " The number of people is our guess." : ""}`; }).join("<br>") + `<br>Microsoft lets you lower the number of seats ${a("https://learn.microsoft.com/en-us/partner-center/developer/change-the-quantity-of-a-subscription", "only within 7 days of renewal")}.` },
  dup: { g: "plan", t: (r) => `Give people one assistant instead of two`, w: "Some people have two assistants that do much the same work.", c: ({ x, best }) => `${num(sum(x.tools.slice(1).map((t) => t.both)))} people use both. With the spare seats, that is ${num(best.seats.dup)} seats of the second tool.` },
  commit: { g: "plan", t: () => "Commit to a yearly amount for a discount", w: "Providers lower the price when you promise to spend a set amount. Do this last, once the bill has settled.", c: ({ x }, v) => `${usd(v / (x.cover * x.discount || 1))} left after the other steps × ${pct(x.cover * 100)} committed × ${pct(x.discount * 100)} discount.` },
@@ -118,27 +162,27 @@ const CUT = {
 };
 
 function result() {
-  const W = work(), { r, best, sure, range, on, x } = W, T = x.target, saved = r.base - r.after, G = { plan: 0, control: 0, optimize: 0 };
-  for (const k in CUT) if (k !== "commit") G[CUT[k].g] += r.cut[k];
-  G.optimize += r.cut.rebound;
-  const bars = [["Today", r.base, 0]]; let left = r.base;
-  for (const [g, l] of [["plan", "After Plan"], ["control", "After Control"], ["optimize", "After Optimize"]]) { if (Math.abs(G[g]) < unit / 2) continue; left -= G[g]; bars.push([l, left, G[g]]); }
-  if (r.cut.commit > unit / 2) { left -= r.cut.commit; bars.push(["After a discount", left, r.cut.commit]); }
-  const max = Math.max(r.base, T, 1), certain = r.base - sure.after, guess = x.tools.some((t) => t.guess);
+  const W = work(), { r, best, sure, range, on, x } = W, T = x.target, saved = r.base - r.after, G2 = { plan: 0, control: 0, optimize: 0 };
+  for (const k in CUT) if (k !== "commit") G2[CUT[k].g] += r.cut[k];
+  G2.optimize += r.cut.rebound;
+  G2.plan += r.cut.commit;
+  const certain = r.base - sure.after, guess = x.tools.some((t) => t.guess);
   const known = (k) => Cost.RECORD.includes(k) && !(k !== "cancel" && guess);
-  $("top").innerHTML = (S.example ? `<p class="note">You are looking at a made-up company with 5,800 assistant seats and a few AI apps. <button type="button" class="link" data-go="new">Use my own numbers</button></p>` : "") +
-   `<h1>${saved > unit / 2 ? `You could pay ${usd(r.after)} a year instead of ${usd(r.base)}` : `You pay ${usd(r.base)} a year, and these steps do not lower it`}</h1>` +
-   (saved > unit / 2 ? `<p class="lead">That is ${pct(100 * saved / r.base)} less. ${certain > unit / 2 ? `${usd(certain)} of the saving comes straight from your numbers.${saved - certain > unit / 2 ? " The rest is an estimate." : ""}` : "All of it is an estimate, so treat it as a starting point."}</p>` : "") +
-   `<div class="bars" role="img" aria-label="${bars.map(([l, v]) => `${l}: ${usd(v)}`).join(", ")}. Target: ${usd(T)}">${bars.map(([l, v, c]) => `<div><span>${l}</span><span class="track"><i style="width:${100 * v / max}%"></i>${c > 0 ? `<em style="width:${100 * c / max}%"></em>` : ""}</span><b>${usd(v)}</b></div>`).join("")}${T > 0 ? `<div class="aim"><span></span><span class="track"><u style="left:${100 * T / max}%" class="${T / max > .5 ? "l" : ""}"><s>Your target ${usd(T)}</s></u></span><b></b></div>` : ""}</div>` +
-   (T > 0 && T < r.base ? `<p class="aimtext">${sure.after <= T ? "You reach your target with the steps that come straight from your numbers." : r.after <= T ? "You reach your target, but only if some of the estimates hold." : `You are still ${usd(r.after - T)} above your target. Cancelling a tool or using AI less would have to cover the rest.`} <button type="button" class="link" data-go="target">Change target</button></p>` : "");
+  const ex = S.example, src = ex ? "the company's own records" : "your own numbers";
+  $("edit").textContent = ex ? "Use my own numbers" : "Edit my answers"; $("edit").dataset.go = ex ? "new" : "pay";
+  $("top").innerHTML = (ex ? `<p class="hint">This is the made-up company from the example.</p>` : "") +
+   `<h1>${saved > unit / 2 ? `${ex ? "Its" : "Your"} AI bill could go from ${big(r.base)} to ${big(r.after)} a year` : `${ex ? "It pays" : "You pay"} ${big(r.base)} a year, and these steps do not lower it`}</h1>` +
+   (saved > unit / 2 ? bar(r, T) + `<div class="three">${[["plan", "Plan", "Buy only what people use"], ["control", "Control", "Stop spending nobody approved"], ["optimize", "Optimize", "Pay less for the same work"]].filter(([g]) => S.has.use || g === "plan").map(([g, t, d]) => `<div><h3>${t}</h3><p>${d}</p><b>${Math.abs(G2[g]) > unit / 2 ? usd(G2[g]) : "No saving found"}</b></div>`).join("")}</div>` +
+    `<p class="lead">${certain > unit / 2 ? `${usd(certain)} of the saving comes from ${src}.${saved - certain > unit / 2 ? " The rest is an estimate." : ""}` : "All of the saving is an estimate, so treat it as a starting point."}` : `<p class="lead">`) +
+   (T > 0 && T < r.base ? ` ${sure.after <= T ? "That alone reaches the target." : r.after <= T ? "The target is reached only if some of the estimates hold." : `The result is still ${usd(r.after - T)} above the target. Cancelling a tool or using AI less would have to cover the rest.`} <button type="button" class="link" data-go="target">Change the target</button>` : "") + "</p>";
   const list = KEYS.filter((k) => CUT[k] && !S.done[k] && best.cut[k] > unit / 2).sort((p, q) => known(q) - known(p) || (p === "commit") - (q === "commit") || best.cut[q] - best.cut[p]);
   const none = KEYS.filter((k) => !S.done[k] && !list.includes(k) && (["cancel", "idle", "dup"].includes(k) ? S.has.seats && k === "idle" : S.has.use && !["limits", "tests"].includes(k)));
   const when = (k) => { if (["cancel", "idle", "dup"].includes(k)) { const m = x.tools.filter((t, i) => (k === "cancel" ? t.cancel : k === "dup" ? i && t.both > 0 : !t.cancel && t.seats > t.active)).map((t) => t.renew), lo = Math.min(...m), hi = Math.max(...m); return !m.length || hi === 0 ? "Can start now" : lo === hi ? `At renewal, in ${hi} months` : `At renewal, in ${lo} to ${hi} months`; } return S.ready ? `Live in about ${num(S.ready)} months` : "Can start now"; };
   const open = new Set([...document.querySelectorAll("#list details[open]")].map((d) => d.id)), focus = document.activeElement?.id;
-  $("list").innerHTML = `<ol>${(every ? list : list.slice(0, 5)).map((k) => `<li class="${on[k] ? "" : "off"}"><div class="act"><h3>${CUT[k].t(best)}</h3><b>${on[k] ? usd(r.cut[k]) : "Left out"}</b></div><p>${CUT[k].w}</p><p class="meta">${WHO[CUT[k].g]}. ${when(k)}. <span class="${known(k) ? "yes" : ""}">${known(k) ? "From your numbers" : "Estimate"}</span></p>${more("how-" + k, "Show the math", `<p>${CUT[k].c(W, best.cut[k])}</p>${tick("on-" + k, S.on[k], "Count this step")}`)}</li>`).join("")}</ol>` +
-   (list.length > 5 ? `<button type="button" id="rest" aria-expanded="${every}">${every ? "Show only the first five" : `Show ${list.length - 5} smaller ${list.length === 6 ? "step" : "steps"}, worth ${usd(sum(list.slice(5).filter((k) => on[k]).map((k) => r.cut[k])))} together`}</button>` : "") +
+  $("list").innerHTML = `<ol>${(every ? list : list.slice(0, 5)).map((k) => `<li class="${on[k] ? "" : "off"}"><div class="act"><h3>${CUT[k].t(best)}</h3><b>${on[k] ? usd(r.cut[k]) : "Left out"}</b></div><p>${CUT[k].w}</p>${k === "idle" ? idlePic(x) : ""}<p class="meta">${WHO[CUT[k].g]}. ${when(k)}. <span class="${known(k) ? "yes" : ""}">${known(k) ? (ex ? "From its records" : "From your numbers") : "Estimate"}</span></p>${more("how-" + k, "Show the math", `<p>${CUT[k].c(W, best.cut[k])}</p>${tick("on-" + k, S.on[k], "Count this step")}`)}</li>`).join("")}</ol>` +
+   (list.length > 5 ? `<button type="button" id="rest" aria-expanded="${every}">${every ? "Show only the first five" : `Show ${list.length - 5} smaller ${list.length === 6 ? "step" : "steps"}, worth ${usd(sum(list.slice(5).filter((k) => on[k]).map((k) => r.cut[k])))}${list.length === 6 ? "" : " together"}`}</button>` : "") +
    (r.cut.rebound < -unit / 2 ? `<p class="small">We took off ${usd(-r.cut.rebound)}, because people use AI more when it gets cheaper.</p>` : "") +
-   (none.length ? `<p class="small">Checked, with no saving for you: ${none.map((k) => CUT[k].t(best).replace(/^Drop 0 seats/, "Drop seats").toLowerCase().replace(/\bai\b/g, "AI")).join("; ")}.</p>` : "");
+   (none.length ? `<p class="small">Checked, with no saving for you: ${none.map((k) => CUT[k].t(best).replace(/^Give back 0 seats/, "Give back seats").toLowerCase().replace(/\bai\b/g, "AI")).join("; ")}.</p>` : "");
   for (const id of open) if ($(id)) $(id).open = true; if (focus?.startsWith("on-")) $(focus)?.focus();
   const year = r.year, pay = S.oneTime > 0 && S.has.use ? S.oneTime / ((r.use0 - r.use) / 12) : 0;
   $("sure").innerHTML = (range[1] - range[0] > unit ? `<p>If every estimate comes in low, you would pay ${usd(range[1])}. If every one comes in high, ${usd(range[0])}.</p>` : `<p>This result uses only your own numbers, with no estimates in it.</p>`) +
@@ -148,6 +192,7 @@ function result() {
   if ($("check")) $("check").textContent = S.paid > 0 ? `This page adds up to ${usd(r.base)}. ` + (Math.abs(gap) <= S.paid * .05 ? "That is within 5% of your invoices." : `That is ${usd(Math.abs(gap))} ${gap > 0 ? "less" : "more"} than your invoices, so ${gap > 0 ? "a charge is missing" : "a price or an amount is too high"}.`) : "";
   summary = [`AI bill today: ${usd(r.base)} a year`, `After the steps below: ${usd(r.after)} a year`, `Target: ${usd(T)} a year`, "", ...list.filter((k) => on[k]).map((k, i) => `${i + 1}. ${CUT[k].t(best)}: ${usd(r.cut[k])} a year (${known(k) ? "from our numbers" : "estimate"}). ${WHO[CUT[k].g]}. ${when(k)}.`), ...(r.cut.rebound < -unit / 2 ? [`Less ${usd(-r.cut.rebound)}, because people use AI more when it gets cheaper.`] : []), "", `Range: ${usd(range[0])} to ${usd(range[1])} a year`].join("\n");
 }
+const idlePic = (x) => { const t = x.tools.filter((q) => !q.cancel), n = sum(t.map((q) => q.seats)), u = sum(t.map((q) => Math.min(q.active, q.seats))); return n ? people(u, n) + `<p class="cap">Each figure is ${n >= 100 ? `about ${num(n / 100)} ${Math.round(n / 100) === 1 ? "seat" : "seats"}` : "1% of the seats"}. Orange means nobody used it.</p>` : ""; };
 let summary = "", every = false;
 function numbers() {
   const open = new Set([...document.querySelectorAll("#all details[open]")].map((d) => d.id));
@@ -165,14 +210,15 @@ function numbers() {
 const go = (v) => { if (location.hash.slice(1) === v) view(); else location.hash = v; };
 let was = "";
 function view() {
-  let v = location.hash.slice(1); const st = steps();
-  if (v !== "result" && !st.includes(v)) v = "";
+  let v = location.hash.slice(1); const st = steps(), n = +(v.match(/^story-([1-4])$/) || [])[1];
+  if (v !== "result" && !n && !st.includes(v)) v = "";
   if (v === "result" && !S.tools.length && !S.models.length && !S.otherUse) v = "";
-  document.body.dataset.view = v === "result" ? "result" : v ? "ask" : "cover";
+  document.body.dataset.view = v === "result" ? "result" : n ? "story" : v ? "ask" : "cover";
   if (!v) { $("resume").hidden = !old(); }
+  else if (n) story(n);
   else if (v === "result") { numbers(); result(); }
   else ask(v);
-  if (was !== v) { scrollTo(0, 0); const h = document.querySelector(v === "result" ? "#top h1" : v ? "#q h1" : null); if (h && was !== "") { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  if (was !== v) { scrollTo(0, 0); const h = document.querySelector(v === "result" ? "#top h1" : n ? "#tale h1" : v ? "#q h1" : null); if (h && was !== "") { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   was = v;
 }
 function ask(v) {
@@ -188,7 +234,8 @@ const loadIn = (t) => { const o = text(t); if (o) { S = clean({ ...o, example: f
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset, v = location.hash.slice(1);
   if (d.go === "new") return start(BLANK, "pay");
-  if (d.go === "example") return start(EX, "result");
+  if (d.go === "example") { G = {}; return start(EX, "story-1"); }
+  if (d.guess !== undefined) { const n = +v.slice(6); G[n] = +d.guess; $("tale").className = "shown"; $("turn").innerHTML = turn(n); const h = $("turn").firstElementChild; h.tabIndex = -1; h.focus({ preventScroll: true }); $("turn").scrollIntoView({ block: "nearest" }); return; }
   if (d.go === "resume") { const o = old(); if (o) { S = clean(o); go(S.tools.some((t) => t.seats) || S.models.length ? "result" : "pay"); } return; }
   if (d.go === "home") { location.hash = ""; return; }
   if (d.go) return go(d.go);
