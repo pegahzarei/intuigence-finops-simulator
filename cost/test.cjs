@@ -1,40 +1,49 @@
-// Checks the formulas against the figures printed in the Intui Credits Pricing Model v2. Run: node test.cjs
-const A = require("assert"), C = require("./model.js"), near = (a, b) => A(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
-const six = Object.keys(C.BOOK.products), X = (o) => ({ way: "products", products: [], people: 0, active: 0, size: "", use: {}, spare: .1, refuse: .1, simple: .3, ...o });
-const T = (f, ks = Object.keys(C.TYPICAL)) => Object.fromEntries(ks.map((k) => [k, C.TYPICAL[k] * f])), P = (p, c = 0) => C.price(p, c);
-// plans, slides 4, 5 and 12
-near(P({ way: "products", products: six }).cost, 18500); near(P({ way: "products", products: six }).pool, 1850);
-near(P({ way: "named", users: 1 }).cost, 15000); near(P({ way: "named", users: 1 }).pool, 2250);
-for (const [size, fee, pool, full] of [["S", 150000, 22500, 225000], ["M", 1e6, 150000, 1.5e6], ["L", 2.5e6, 375000, 3.75e6]]) { const p = { way: "site", size }; near(P(p, pool).cost, fee); near(P(p, pool + 100).cost, fee + 1000); near(P({ way: "products", products: six }, pool).cost, full); }
-// rate card, slides 5, 9 and 10: each product's representative use equals its credits
-for (const [ks, c] of [[["drawings", "pages", "tags"], 200], [["standard"], 900], [["voice", "lookups"], 90], [["experts"], 100], [["meetings"], 60], [["workflows"], 500]]) near(C.credits(T(1, ks)), c);
-near(C.credits(T(1)), 1850); near(C.credits({ advflows: 20 }), 500); near(C.credits({ deep: 1 }), 3); near(C.credits({ advanced: 1 }), .75); near(C.credits({ hours: 1 }), 10); near(C.credits({ complex: 1 }), 50);
-// first-year example, slides 6, 7 and 8
-near(C.setup({ drawings0: 500, pages0: 5000 }), 3500); near(C.setup({ us: 10, india: 20 }), 25000); near(15000 + C.setup({ drawings0: 500, pages0: 5000, us: 10, india: 20 }), 43500);
-// prerequisites, slide 3
+// Checks the formulas against the figures printed in the IntuigenceAI hosted pricing proposal, December 2026. Run: node test.cjs
+const A = require("assert"), C = require("./model.js"), near = (a, b, t = 1e-6) => A(Math.abs(a - b) <= t * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
+const six = Object.keys(C.PRODUCTS), T = (n, ks = Object.keys(C.TYPICAL)) => Object.fromEntries(ks.map((k) => [k, C.TYPICAL[k] * n])), P = (p, use = {}) => C.price(p, use);
+// individual products: each product's price, its credits, and the work those credits are sized for
+for (const [k, fee, pool, ks] of [["cortex", 2000, 200, ["drawings", "pages", "tags"]], ["maven", 9000, 900, ["standard"]], ["go", 900, 90, ["voice", "lookups"]], ["kc", 1000, 100, ["experts"]], ["twin", 600, 60, ["meetings"]], ["marshal", 5000, 500, ["workflows"]]]) {
+  const r = P({ way: "products", products: [k] }, T(1, ks)); near(r.cost, fee); near(r.pool, pool); near(r.credits, pool); }
+let r = P({ way: "products", products: six }, T(1)); near(r.cost, 18500); near(r.pool, 1850); near(C.credits({ advflows: 20 }), 500);
+// named user: $15,000, 2,250 credits, 400 of them flexible (80 standard workflows, or about 2,666 standard questions)
+r = P({ way: "named", users: 1 }, T(1)); near(r.cost, 15000); near(r.pool, 2250); A.equal(C.USER, 2250); near(r.flex, 400);
+near(P({ way: "named", users: 1 }, { ...T(1), workflows: 180 }).cost, 15000); near(P({ way: "named", users: 1 }, { ...T(1), workflows: 181 }).cost, 15050); near(P({ way: "named", users: 1 }, { ...T(1), standard: 8666 }).cost, 15000);
+near(P({ way: "products", products: six }, { ...T(1), workflows: 180 }).cost, 22500); // "$22,500 equivalent recurring list value"
+// site-wide: price, credits, the split by product, and the same credits at list price
+for (const [size, fee, pool, maven, flex] of [["S", 150000, 22500, 9000, 4000], ["M", 1e6, 150000, 60000, 26667], ["L", 2.5e6, 375000, 150000, 66667]]) {
+  const n = pool / 2250, use = C.typical(n); r = P({ way: "site", size }, use); near(r.cost, fee); near(r.pool, pool); near(r.by.maven, maven); near(r.flex, flex, 1e-4);
+  near(P({ way: "products", products: six }, { ...use, workflows: use.workflows + flex / 5 }).cost, pool * 10, 1e-4); }
+A.deepEqual(C.typical(10), { drawings: 1000, pages: 25000, tags: 10000, standard: 60000, voice: 12000, lookups: 12000, experts: 20, meetings: 2400, workflows: 1000 });
+A.deepEqual([C.SITE.S.staff, C.SITE.M.staff, C.SITE.L.staff], [[40, 50], [100, 150], [500, 1000]]);
+// rate card
+for (const [k, c] of [["drawings", .5], ["pages", 1 / 50], ["tags", 1 / 10], ["lookups", .025], ["standard", .15], ["advanced", .75], ["deep", 3], ["voice", 1 / 20], ["experts", 50], ["hours", 10], ["meetings", 1 / 4], ["workflows", 5], ["advflows", 25], ["complex", 50]]) near(C.credits({ [k]: 1 }), c);
+near(C.credits({ workflows: 10 }), 50); near(C.credits({ workflows: 100 }), 500); // top-ups
+// charged once: the Cortex example, the engineers' example, and the first-year example
+near(C.setup({ drawings0: 500, pages0: 5000 }), 3500); near(2000 + C.setup({ drawings0: 500, pages0: 5000 }), 5500); near(10 * 1000 + 20 * 750, 25000); near(15000 + C.setup({ drawings0: 500, pages0: 5000, services: 25000 }), 43500);
+// each product has its own credits
+near(P({ way: "products", products: ["cortex", "maven"] }, { standard: 1100 / .15 }).cost, 13000);
+r = P({ way: "site", size: "S" }, { standard: 90000, workflows: 1500 }); near(r.over, 7000); near(r.extra, 3000); near(r.cost, 180000);
+near(P({ way: "products", products: ["maven"] }, { workflows: 1 }).cost, 9050); // work for a product that is not active is all above the plan
+// what is sold together
 A.equal(C.missing(["twin"]), "maven"); A.equal(C.missing(["go", "cortex"]), "maven"); A.equal(C.missing(["marshal"]), "cortex"); A.equal(C.missing(["kc", "maven"]), ""); A.equal(C.missing(six), "");
-A.deepEqual(C.needs({ workflows: 1 }, ["maven", "marshal"]), ["maven", "marshal"]); A.deepEqual(C.needs({ meetings: 1 }), ["maven", "twin"]);
-// the example plant
-const y1 = C.ways(X({ people: 10, size: "S", use: { standard: 20000, workflows: 200 } })); near(y1.products.cost, 40000); near(y1.named.cost, 150000); near(y1.site.cost, 150000);
-const y2 = X({ products: ["maven", "marshal"], people: 45, size: "S", use: { standard: 90000, workflows: 1500 } }), w2 = C.ways(y2); near(w2.products.cost, 210000); near(w2.named.cost, 675000); near(w2.site.cost, 150000);
-let r = C.run(y2); near(r.base, 210000); near(r.after, 150000); near(r.cut.change, 60000); A.equal(r.plan.way, "site"); near(C.run(y2, { change: false }).after, 210000);
-// named users nobody uses
-const n = X({ way: "named", people: 20, active: 10, use: { workflows: 3400 } }); r = C.run(n); near(r.base, 300000); A.equal(r.users, 11); near(r.cut.users, 135000); near(r.cut.change, 0); // 11 users cost $165,000, individual products $170,000
-r = C.run({ ...n, use: { workflows: 2000 } }); near(r.cut.change, 200000); near(r.cut.users, 0); A.equal(r.plan.way, "products");
-r = C.run(n, { change: false }); near(r.cut.users, 135000); near(C.run({ ...n, active: 0 }, { change: false }).after, 300000);
-r = C.run({ ...n, use: { workflows: 8000 } }, { change: false }); A.equal(r.users, 18); near(r.cut.users, 30000);
-// a product nobody uses, and steps that only help above the included credits
-r = C.run(X({ products: ["maven", "twin"], use: { standard: 100 } })); near(r.cut.drop, 600); A.deepEqual(r.drop, ["twin"]); near(C.run(X({ products: six, use: { standard: 40000 } })).cut.drop, 0);
-r = C.run(X({ way: "site", size: "S", use: { advanced: 1000, deep: 1000 } }), { change: false }); near(r.cut.mix + r.cut.approve, 0);
-r = C.run(X({ products: ["maven"], use: { advanced: 4000, deep: 1000 } })); near(r.base, 60000); near(r.cut.approve, 3000); near(r.cut.mix, 7200);
-// random plants: savings never go negative, never exceed the bill, add up, and the result never costs more than any way to buy
+A.deepEqual(C.needs({ workflows: 1 }), ["cortex", "marshal"]); A.deepEqual(C.needs({ meetings: 1 }), ["maven", "twin"]); A.deepEqual(C.needs({ lookups: 1 }), ["maven", "go"]); A.deepEqual(C.needs({}), []);
+// the plan that fits
+let w = C.ways({ people: 45, size: "S", use: C.typical(10) }); near(w.site.cost, 150000); near(w.named.cost, 675000); near(w.products.cost, 185000); A.equal(C.best(w), "site");
+w = C.ways({ people: 10, size: "S", use: C.typical(10) }); near(w.named.cost, 150000); A.equal(C.best(w), "site");
+w = C.ways({ people: 5, size: "S", use: { standard: 30000, workflows: 500, meetings: 1200, experts: 10, voice: 6000, drawings: 1000 } }); near(w.named.cost, 75000); near(w.products.cost, 86000); A.equal(C.best(w), "named");
+w = C.ways({ people: 12, size: "S", use: { standard: 10000, workflows: 150 } }); A.deepEqual(w.products.products, ["maven", "marshal"]); near(w.products.cost, 14000 + 10 * (600 + 250)); A.equal(C.best(w), "products");
+A.equal(C.ways({ people: 0, size: "", use: { standard: 1 } }).named, null);
+// payback: the figures printed on the first page and in the example
+const m = (cost, people) => Math.round(C.payback(cost, 86, people, 48).week); near(60.12 / .7, 86, .002);
+A.equal(Math.round(C.payback(1.5, 86).hours * 60), 1); A.equal(Math.round(C.payback(7.5, 86).hours * 60), 5); A.equal(Math.round(C.payback(30, 86).hours * 60), 21); A.equal(Math.round(C.payback(50, 86).hours * 60), 35);
+A.equal(m(15000, 1), 218); A.equal(Math.round(C.payback(15000, 86).hours), 174); A.equal(m(150000, 45), 48); A.equal(m(1e6, 125), 116); A.equal(m(2.5e6, 750), 48); A.equal(Math.round(C.payback(150000, 86).hours), 1744); A.equal(C.payback(1, 86, 0, 48).week, null);
+// random plants
 const R = Math.random, ks = Object.keys(C.RATE);
-for (let i = 0; i < 6000; i++) {
-  const way = ["products", "named", "site"][i % 3], use = Object.fromEntries(ks.filter(() => R() < .5).map((k) => [k, Math.round(R() * 6000 / C.RATE[k][0])])), people = way === "named" ? 1 + (R() * 80 | 0) : R() * 80 | 0;
-  const x = X({ way, use, people, active: R() * 90 | 0, size: way === "site" ? "SML"[R() * 3 | 0] : ["", "S", "M", "L"][R() * 4 | 0], products: way === "products" ? [...new Set([...C.needs(use), ...six.filter(() => R() < .3), "maven"])] : [] });
-  const q = C.run(x), w = C.ways(x); for (const k of C.STEPS) A(q.cut[k] >= -1e-6, k); near(q.base - C.STEPS.reduce((s, k) => s + q.cut[k], 0), q.after); A(q.after >= 0);
-  for (const p of Object.values(w)) if (p) A(C.recordOnly(x).after <= p.cost + 1e-6); near(C.recordOnly(x).after - q.cut.approve - q.cut.mix, q.after);
+for (let i = 0; i < 4000; i++) {
+  const use = Object.fromEntries(ks.filter(() => R() < .5).map((k) => [k, Math.round(R() * 6000 / C.RATE[k][0])])), c = C.credits(use); if (!c) continue;
+  const x = { people: 1 + (R() * 80 | 0), size: "SML"[R() * 3 | 0], use }, ws = C.ways(x), k = C.best(ws);
+  for (const p of Object.values(ws)) { A(p.cost >= p.fee - 1e-6); A(p.cost <= p.fee + 10 * c + 1e-6); A(p.cost >= p.fee + 10 * Math.max(0, c - p.pool) - 1e-6); near(p.credits, c); A(ws[k].cost <= p.cost + 1e-6); }
+  const w2 = C.ways({ ...x, use: { ...use, standard: (use.standard || 0) + 1000 } }); for (const q of ["named", "site"]) A(w2[q].cost >= ws[q].cost - 1e-6);
+  const e = C.each(ws[k].cost, use, 86); near(ks.reduce((s, q) => s + (use[q] || 0) * e(q), 0) / 60, C.payback(ws[k].cost, 86).hours);
 }
-// payback: 150,000 / 86 = 1,744 hours; / 45 people / 48 weeks = 48 minutes a week
-let b = C.payback(150000, 86, 45, 48); near(b.hours, 1744.186046511628); A.equal(Math.round(b.week), 48); near(b.week * 45 * 48 / 60 * 86, 150000); A.equal(Math.round(C.payback(40000, 86, 10, 48).week), 58); A.equal(Math.round(C.payback(1.5, 86).hours * 60), 1); A.equal(C.payback(1, 86, 0, 48).week, null);
 console.log("all checks pass");
