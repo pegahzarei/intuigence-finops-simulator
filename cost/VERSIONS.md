@@ -2,13 +2,14 @@
 
 | Version | Date | What changed | Tag | Live page |
 |---|---|---|---|---|
-| 2 | December 2026 | Guided questions, ranked steps with the math, IntuigenceAI branding | `cost-v2` | `/cost/` |
+| 3 | December 2026 | The example is a short guessing story, the result is on a light page | `cost-v3` | `/cost/` |
+| 2 | December 2026 | Guided questions, ranked steps with the math, IntuigenceAI branding | `cost-v2` | `/cost/v2/` |
 | 1 | December 2026 | One long page with every field | `cost-v1` | `/cost/v1/` |
 
 The formulas are in `model.js`. Run `node test.cjs` after any change to them.
 
-## Go back to version 1
+## Go back to an earlier version
 
-    git checkout cost-v1 -- cost/index.html cost/model.js
+    git checkout cost-v2 -- cost/index.html cost/app.js cost/model.js
 
 Then copy `cost/` to the `gh-pages` branch, which serves the site.
