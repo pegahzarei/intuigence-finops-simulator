@@ -35,4 +35,6 @@ for (let i = 0; i < 6000; i++) {
   const q = C.run(x), w = C.ways(x); for (const k of C.STEPS) A(q.cut[k] >= -1e-6, k); near(q.base - C.STEPS.reduce((s, k) => s + q.cut[k], 0), q.after); A(q.after >= 0);
   for (const p of Object.values(w)) if (p) A(C.recordOnly(x).after <= p.cost + 1e-6); near(C.recordOnly(x).after - q.cut.approve - q.cut.mix, q.after);
 }
+// payback: 150,000 / 86 = 1,744 hours; / 45 people / 48 weeks = 48 minutes a week
+let b = C.payback(150000, 86, 45, 48); near(b.hours, 1744.186046511628); A.equal(Math.round(b.week), 48); near(b.week * 45 * 48 / 60 * 86, 150000); A.equal(Math.round(C.payback(40000, 86, 10, 48).week), 58); A.equal(Math.round(C.payback(1.5, 86).hours * 60), 1); A.equal(C.payback(1, 86, 0, 48).week, null);
 console.log("all checks pass");

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IntuigenceAI cost calculator</title>
-<meta name="claude:search" content="What IntuigenceAI costs. A person picks how to buy it, says what they will use it for, one question per screen, and sees the yearly price in each of the three ways to buy, which one costs least, and the steps that lower it, with the math behind each.">
+<title>Get the most out of AI | IntuigenceAI</title>
+<meta name="claude:search" content="Work out when an investment in AI pays for itself at an industrial plant, with IntuigenceAI as the example. A person describes the work they want AI to do, one question per screen, and sees how much time it has to save each week, which of three plans fits best, and the math behind it.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FF4F17'/%3E%3Cpath d='M16 7l2.4 6.6L25 16l-6.6 2.4L16 25l-2.4-6.6L7 16l6.6-2.4z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
@@ -71,6 +71,8 @@ details>div{padding:2px 0 20px}.body>details:first-of-type{margin-top:26px}
 .sumup{list-style:none;margin:26px 0;padding:0}.sumup li{padding:14px 0;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);font-weight:600;font-size:18px}.sumup li::before{content:none}.sumup small{font-weight:400}.sumup b,.act b{flex:none;white-space:nowrap}
 #story .nav{flex-wrap:wrap}#story header,#result header{border-bottom:1px solid var(--line)}
 #top{padding-top:44px}#top h1{font-size:clamp(30px,4.2vw,46px);max-width:19em}#top .lead{margin:26px 0 0;max-width:42em}
+.wkbar{height:44px;background:var(--ink)}.wkbar i{display:block;height:100%;min-width:3px;background:var(--orange)}.wk p{margin:10px 0 0;color:var(--soft)}
+.proof p{color:#C9C7BF;font-size:21px;line-height:1.4;margin:0}.proof>b{display:block;font:700 clamp(35px,3.8vw,50px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap;margin:14px 0 30px}.proof .wkbar{background:#fff}.proof .wk p{font-size:17px;margin-top:10px}.proof .sum{font-size:17px;margin-top:22px}
 .ways{margin:26px 0 0}.way{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}.way:last-child{border-bottom:1px solid var(--line)}.way b{font-weight:600;font-size:18px}
 .track{position:relative;display:flex;align-items:center;gap:12px;min-height:40px}.track i{height:34px;width:0;background:var(--ink);transition:width 1.1s ease-in-out}.track em{font:700 21px/1.1 "Space Grotesk",sans-serif;opacity:0;transition:opacity .6s .8s;white-space:nowrap}.on .track i,.shown .track i{width:var(--w)}.on .track em,.shown .track em{opacity:1}
 .track strong{position:absolute;left:0;font:700 30px/1 "Space Grotesk",sans-serif;color:var(--orange);transition:opacity .3s}.shown .track strong{opacity:0}.on .best i,.shown .best i{background:var(--orange)}.on .best em,.shown .best em{color:var(--rust)}
@@ -89,7 +91,7 @@ li details,li details:last-of-type{border:0}li summary{justify-content:flex-star
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);font-size:15px}footer .wrap,.end{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 .dark footer{border-color:#33343A;color:#B9B7AF;margin-top:auto;padding:20px 0 26px}.dark footer a{color:#fff}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:2vh}.two{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:32px 60px}#bill{position:static}}
-@media(max-width:560px){.wrap{padding-inline:18px}.hero svg .three3{font-size:20px}.way{grid-template-columns:minmax(0,1fr)}#tale{padding-top:28px}li{padding-left:40px}.sumup li{padding-left:0}.act{flex-direction:column;gap:6px}.main{flex:1}}
+@media(max-width:560px){.wrap{padding-inline:18px}.way{grid-template-columns:minmax(0,1fr)}#tale{padding-top:28px}li{padding-left:40px}.sumup li{padding-left:0}.act{flex-direction:column;gap:6px}.main{flex:1}}
 @media(max-width:400px){.pair{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -97,18 +99,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);fo
 <section id="home" class="dark">
  <div class="wrap"><div class="bar"><img src="logo-white.png" alt="IntuigenceAI" width="560" height="89"></div>
  <div class="hero"><div>
-  <h1>Find the cheapest way to buy IntuigenceAI</h1>
-  <p class="lead">Tell us what your plant would use it for. You get the yearly price of each of our three ways to buy, and the steps that lower it.</p>
+  <h1>Get the most out of AI</h1>
+  <p class="lead">Plan the work you want AI to do at your plant. See what it takes, and how much time it has to save to pay for itself. IntuigenceAI is the example.</p>
   <div class="go"><button type="button" class="main" data-go="new">Start</button><button type="button" data-go="example">See an example first</button><button type="button" data-go="resume" id="resume" hidden>Continue where I left off</button></div>
   <p class="fine">Free, no sign-up. What you type stays in your browser. Rough numbers are fine.</p>
  </div>
- <svg viewBox="0 0 520 430" role="img" aria-label="Three bills for the same use, one for each way to buy. The shortest one is marked in orange">
-  <path d="M10 140h126v250l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 174h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 174h18" stroke="#fff" stroke-width="6"/><path d="M26 204h40" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 204h18" stroke="#fff" stroke-width="6"/><path d="M26 234h60" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 234h18" stroke="#fff" stroke-width="6"/><path d="M26 264h46" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 264h18" stroke="#fff" stroke-width="6"/><path d="M26 294h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 294h18" stroke="#fff" stroke-width="6"/><path d="M26 324h40" stroke="#8E8D86" stroke-width="2.5"/><path d="M102 324h18" stroke="#fff" stroke-width="6"/>
-  <path d="M197 40h126v350l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M213 74h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 74h18" stroke="#fff" stroke-width="6"/><path d="M213 104h40" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 104h18" stroke="#fff" stroke-width="6"/><path d="M213 134h60" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 134h18" stroke="#fff" stroke-width="6"/><path d="M213 164h46" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 164h18" stroke="#fff" stroke-width="6"/><path d="M213 194h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 194h18" stroke="#fff" stroke-width="6"/><path d="M213 224h40" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 224h18" stroke="#fff" stroke-width="6"/><path d="M213 254h60" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 254h18" stroke="#fff" stroke-width="6"/><path d="M213 284h46" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 284h18" stroke="#fff" stroke-width="6"/><path d="M213 314h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M289 314h18" stroke="#fff" stroke-width="6"/>
-  <path d="M384 240h126v150l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10l-9 -10l-9 10z" fill="none" stroke="#FF4F17" stroke-width="4" stroke-linejoin="round"/><path d="M400 274h54" stroke="#8E8D86" stroke-width="2.5"/><path d="M476 274h18" stroke="#FF4F17" stroke-width="6"/><path d="M400 304h40" stroke="#8E8D86" stroke-width="2.5"/><path d="M476 304h18" stroke="#FF4F17" stroke-width="6"/><path d="M400 334h60" stroke="#8E8D86" stroke-width="2.5"/><path d="M476 334h18" stroke="#FF4F17" stroke-width="6"/>
-  <g class="three3" fill="#fff" font-size="16" font-weight="600" text-anchor="middle"><text x="73" y="422">Products</text><text x="260" y="422">Named users</text><text x="447" y="422" fill="#FF7A4D">Site-wide</text></g>
- </svg></div></div>
- <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 4, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
+ <div class="proof"><p>At an example plant with 45 engineers, IntuigenceAI pays for itself when each one saves</p><b>48 minutes a week</b><div class="wk" role="img" aria-label="48 minutes is 2% of a 40-hour week"><div class="wkbar"><i style="width:2%"></i></div><p><span>2% of a 40-hour week</span></p></div><p class="sum">The plan costs $150,000 a year, and an hour of an engineer's time costs about $86. One-time setup is extra.</p></div></div></div>
+ <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 4.1, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
 </section>
 
 <section id="ask">
@@ -125,15 +122,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);fo
  <header><div class="wrap bar"><img src="logo.png" alt="IntuigenceAI" width="560" height="89"><button type="button" class="plain" id="edit" data-go="buy">Edit my answers</button></div></header>
  <div class="wrap"><div id="top"></div></div>
  <div class="wrap res">
-  <h2>The same use, bought three ways</h2><p class="lead">What each way to buy costs a year.</p><div id="three"></div>
-  <h2>How to pay less</h2>
+  <h2>Time each piece of work has to save</h2><p class="lead">At the list price of $10 a credit.</p><div id="get"></div>
+  <h2>The same work under each plan</h2><p class="lead">The highlighted plan covers this work for the smallest investment.</p><div id="three"></div>
+  <h2>How to get more from it</h2>
   <div id="list"></div>
-  <h2>What else you pay</h2><div id="first"></div>
+  <h2>One-time setup</h2><div id="first"></div>
   <h2>Change any number</h2><p class="lead">The result updates as you type.</p>
   <div id="all"></div>
   <div class="acts"><button type="button" class="main" id="copysum">Copy a summary</button><button type="button" data-go="new">Start over</button><span id="copied" role="status"></span></div>
  </div>
- <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 4, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
+ <footer><div class="wrap"><a href="https://intuigence.ai">www.intuigence.ai</a><span>Version 4.1, December 2026. Earlier, for a whole AI bill: <a href="v3/">version 3</a></span></div></footer>
 </section>
 <script src="model.js"></script>
 <script src="app.js"></script>
