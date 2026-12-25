@@ -61,7 +61,9 @@ const Cost = (() => {
     less("mix", (x.use.advanced || 0) * x.simple * (RATE.advanced[0] - RATE.standard[0]));
     return { base, after: now, cut, plan, credits: c0, left: c, users, drop, bill: price(start, c0) };
   }
+  // The time that has to be saved for the cost to be recovered, in hours a year and in minutes a week for each person.
+  function payback(cost, rate, people, weeks) { const hours = cost / rate; return { hours, week: people > 0 ? hours * 60 / people / weeks : null }; }
   const recordOnly = (x, on = {}) => run(x, { ...on, approve: false, mix: false });
-  return { BOOK, RATE, TYPICAL, SETUP, STEPS, SURE, credits, setup, price, missing, needs, ways, run, recordOnly };
+  return { BOOK, RATE, TYPICAL, SETUP, STEPS, SURE, credits, setup, price, missing, needs, ways, run, payback, recordOnly };
 })();
 if (typeof module !== "undefined") module.exports = Cost;
