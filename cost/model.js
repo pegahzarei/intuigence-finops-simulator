@@ -64,8 +64,9 @@ const Cost = (() => {
   // The same plan with every estimate at its low end, then at its high end.
   const LOW = { capStops: .6, approved: 1.4, skip: .5, trim: 0, hitGoal: .67, easy: .33, redo: 2, wait: 0, rebound: 1.67, cover: .67, discount: .67 };
   const HIGH = { capStops: 1.2, approved: .6, skip: 1.5, trim: 2, hitGoal: 1.4, easy: 1.5, redo: .5, wait: 2, rebound: .33, cover: 1.33, discount: 1.33 };
-  const at = (x, f) => { const y = { ...x }; for (const k in f) y[k] = cl(x[k] * f[k], 0, .95); return y; };
-  const range = (x, on) => [run(at(x, HIGH), on).after, run(at(x, LOW), on).after];
+  // An active count the person did not know (guess) also moves, by a fifth either way.
+  const at = (x, f, u) => { const y = { ...x, tools: x.tools.map((t) => (t.guess ? { ...t, active: Math.min(t.seats, t.active * u) } : t)) }; for (const k in f) y[k] = cl(x[k] * f[k], 0, .95); return y; };
+  const range = (x, on) => [run(at(x, HIGH, .8), on).after, run(at(x, LOW, 1.2), on).after];
   // Working backwards on first-tool seats alone: how many must go, and the most people who can be active.
   const seatsOnly = (x) => { const t = x.tools[0]; if (!t || !(t.price > 0)) return { n: Infinity, active: 0 };
     const n = Math.ceil((run(x).base - x.target) / (t.price * 12) - 1e-9); return { n, active: Math.floor((t.seats - n) / (1 + x.spare) + 1e-9) }; };
