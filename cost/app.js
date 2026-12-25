@@ -123,15 +123,15 @@ function bar(r, T) {
 let G = {};
 const TALE = [
  { t: "A company bought an AI assistant for all 5,000 of its people", s: "We made this company up to show you how the calculator works. Each licence costs $30 a month, which includes the computers that run the assistant. The company pays $1.8 million a year.",
-   pic: () => people(3500, 5000) + `<p class="cap">Each figure is 50 people.</p>`, q: "How many of them used it last month?", o: ["Nearly all of them", "About 7 in 10", "About half"],
+   pic: () => people(3500, 5000) + `<p class="cap">Each figure is 50 people.</p>`, q: "Guess how many of them used it last month", o: ["Nearly all of them", "About 7 in 10", "About half"],
    a: () => ["3,500 people did. The other 1,500 never opened it.", `The company can keep 350 spare licences and give back 1,150 when its contract renews. That saves ${usd(work().r.cut.idle)} a year.`] },
  { t: "One Friday evening, its AI agent got stuck", s: "An AI agent is a program that does tasks by itself. This one could not reach a database, so it tried again every ten seconds. Each try cost 60 cents, and nobody looked until Monday morning.",
    pic: () => `<div class="week" role="img" aria-label="Spending climbs in a straight line from Friday evening to Monday morning"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 100L100 4V100z"/><path class="up" d="M0 100L100 4"/></svg><b class="huh">?</b><b class="end">$13,400</b><span class="stop">A $500 cap stops it here</span></div><div class="days"><span>Friday 6 pm</span><span>Saturday</span><span>Sunday</span><span>Monday 8 am</span></div>`,
-   q: "What did that weekend cost?", o: ["About $140", "About $1,400", "About $13,400"],
+   q: "Guess what that weekend cost", o: ["About $140", "About $1,400", "About $13,400"],
    a: () => ["It cost $13,400. The agent tried 22,320 times.", "A spending cap of $500 would have switched it off by 8:20 on Friday evening."] },
  { t: "Its AI app reads the same pages again and again", s: "When someone asks the app a question, it sends the AI model that question together with instructions and manuals. The company pays for every page the model reads.",
    pic: () => `<div class="pages" role="img" aria-label="Ten pages, six of them the same as last time">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 6 ? "same" : ""}">${PAGE}</i>`).join("")}</div>`,
-   q: "Out of every 10 pages, how many are the same as last time?", o: ["2 pages", "4 pages", "6 pages"],
+   q: "Guess how many of every 10 pages are the same as last time", o: ["2 pages", "4 pages", "6 pages"],
    a: () => ["6 pages are the same, and the company pays full price for them every time.", `AI providers charge about a tenth of the price for pages the model has just read. Using that saves about ${usd(work().r.cut.cache)} a year.`] }
 ];
 function story(n) {
@@ -147,7 +147,7 @@ function story(n) {
 }
 function turn(n) {
   const c = TALE[n - 1], back = `<button type="button" class="plain" data-go="${n > 1 ? "story-" + (n - 1) : "home"}">Back</button>`;
-  if (G[n] === undefined) return `<h2>${c.q}</h2><p class="hint">Take a guess.</p><div class="chips">${c.o.map((o, i) => `<button type="button" data-guess="${i}">${o}</button>`).join("")}</div>${n > 1 ? back : ""}`;
+  if (G[n] === undefined) return `<h2>${c.q}</h2><div class="chips">${c.o.map((o, i) => `<button type="button" data-guess="${i}">${o}</button>`).join("")}</div>${n > 1 ? back : ""}`;
   const [t, p] = c.a(); return `<h2 class="or">${t}</h2><p class="lead">${p}</p><div class="nav"><button type="button" class="main" data-go="story-${n + 1}">${n < TALE.length ? "Next" : "See the new bill"}</button>${back}</div>`;
 }
 
