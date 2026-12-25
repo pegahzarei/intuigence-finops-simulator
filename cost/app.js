@@ -25,12 +25,13 @@ const EST = [
  ["Commitment and timing", [["cover", "Usage you could commit to for a year", P, OURS], ["discount", "Discount for committing", P, PLAN], ["committed", "Spend you have already committed to, a year", "$", "The bill cannot fall below this until the commitment ends."], ["commitEnd", "Months until that commitment ends", "", ""], ["ready", "Months until the usage changes are live", "", OURS], ["oneTime", "One-time cost of making the changes", "$", "Your team's time or a supplier's fee."]]],
  ["Other usage charges", [["otherUse", "Charges with no token counts, a month", "$", "Search, hosted servers, or a provider that shows only dollars. Only the Control steps lower these."]]]];
 const FLAT = EST.flatMap((g) => g[1]), PC = new Set([...FLAT, ...MODEL].filter((f) => f[2] === P).map((f) => f[0]));
-const NUMS = { spare: 10, capStops: 80, tests: 0, skip: 30, over: 0, approved: 50, trim: 10, hitGoal: 60, easy: 30, redo: 10, sIn: 2, sOut: 10, wait: 10, batchOff: 50, rebound: 30, cover: 60, discount: 15, committed: 0, commitEnd: 0, ready: 3, oneTime: 0, otherUse: 0, spikes: 0, limit: 500, paid: 0, target: 0, gpuRent: 0, gpuBusy: 100, gpuSpare: 20, gpuOff: 50, gpuOwn: 0, storage: 0 };
-const BLANK = { ...NUMS, tools: [], models: [], daily: "", on: {}, done: {}, has: {}, goal: 20 };
+const NUMS = { spare: 10, capStops: 80, tests: 0, skip: 30, over: 0, approved: 50, trim: 10, hitGoal: 60, easy: 30, redo: 10, sIn: 2, sOut: 10, wait: 10, batchOff: 50, rebound: 30, cover: 60, discount: 15, committed: 0, commitEnd: 0, ready: 3, oneTime: 0, otherUse: 0, spikes: 0, limit: 500, paid: 0, target: 0, gpuRent: 0, gpuBusy: 100, gpuSpare: 20, gpuOff: 50, gpuOwn: 0, storage: 0, iUsers: 0, iActive: 0, iUsed: 0, iRenew: 6 };
+const BLANK = { ...NUMS, tools: [], models: [], daily: "", on: {}, done: {}, has: {}, goal: 20, iPlan: "", iSize: "S", iProd: {} };
 const EX = { ...BLANK, example: true, has: { seats: true, use: true }, tests: 10000, spikes: 13400, capStops: 96, oneTime: 90000, goal: 25,
  tools: [{ name: "Microsoft 365 Copilot", seats: 5000, price: 30, active: 3500, both: 0, renew: 4, after: 30 }],
  models: [{ name: "AI paid by use", inM: 13000, outM: 1150, pIn: 4, pOut: 20, hit: 0, cached: 10, write: 25 }] };
-const KEYS = ["cancel", "idle", "dup", "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch", "gpu"];
+const KEYS = ["cancel", "idle", "dup", "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch", "gpu", "iusers"];
+const PLANS = ["products", "named", "site"], PROD = { cortex: "Cortex", maven: "Maven", go: "Maven GO", kc: "KC", twin: "Twin", marshal: "Marshal" };
 let S;
 const n0 = (v, k) => { const n = Math.min(1e12, Math.max(0, +String(v ?? "").replace(/[^\d.]/g, "") || 0)); return PC.has(k) ? Math.min(100, n) : n; };
 // Anything loaded is read as plain numbers and short text, never as markup. Files from version 1 load too.
@@ -40,11 +41,13 @@ function clean(o) {
   for (const k in NUMS) s[k] = n0(o[k] ?? NUMS[k], k);
   for (const k of KEYS) { s.on[k] = o.on?.[k] !== false; s.done[k] = o.done?.[k] === true; }
   s.has = { seats: o.has ? o.has.seats === true : s.tools.length > 0, use: o.has ? o.has.use === true : s.models.length > 0 || s.otherUse > 0, gpu: o.has ? o.has.gpu === true : s.gpuRent + s.gpuOwn + s.storage > 0 };
+  s.has.intui = o.has?.intui === true; s.iPlan = PLANS.includes(o.iPlan) ? o.iPlan : ""; s.iSize = ["S", "M", "L"].includes(o.iSize) ? o.iSize : "S";
+  s.iProd = Object.fromEntries(Object.keys(PROD).map((k) => [k, o.iProd?.[k] === true]));
   s.goal = o.goal === undefined ? null : o.goal === null ? null : n0(o.goal);
   return s;
 }
 const keep = () => { try { S.example ? 0 : localStorage.setItem("ai-cost-v2", JSON.stringify(S)); } catch {} };
-const old = () => { try { const o = JSON.parse(localStorage.getItem("ai-cost-v2")); return o && Array.isArray(o.tools) && (o.tools.length || o.models?.length || o.has?.gpu) ? o : null; } catch { return null; } };
+const old = () => { try { const o = JSON.parse(localStorage.getItem("ai-cost-v2")); return o && Array.isArray(o.tools) && (o.tools.length || o.models?.length || o.has?.gpu || o.has?.intui) ? o : null; } catch { return null; } };
 
 const share = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, PC.has(k) ? v / 100 : v]));
 // The model's inputs. A part of the bill the person said they do not pay is left out.
@@ -53,6 +56,7 @@ function inputs() {
   if (!u) Object.assign(x, { otherUse: 0, tests: 0, spikes: 0, over: 0, committed: 0 });
   if (!S.has.gpu) Object.assign(x, { gpuRent: 0, gpuOwn: 0, storage: 0 });
   if (!u && !S.has.gpu) x.oneTime = 0;
+  x.intui = S.has.intui ? { plan: S.iPlan, size: S.iSize, products: Object.keys(PROD).filter((k) => S.iProd[k]), users: S.iUsers, active: S.iActive, used: S.iUsed, renew: S.iRenew } : null;
   return x;
 }
 const useMonth = () => sum(S.models.map((m) => Cost.tokens(share(m)))) / 12 + S.otherUse;
@@ -79,15 +83,33 @@ const tick = (id, on, t, s) => `<label class="tick" for="${id}"><input type="che
 function bill() {
   const x = inputs(), rows = x.tools.filter((t) => t.seats > 0).map((t) => [esc(t.name || "Tool"), `${num(t.seats)} seats at $${show(t.price)} a month`, t.seats * t.price * 12]);
   const use = S.has.use ? useMonth() * 12 : 0; if (use > 0) rows.push(["AI paid by use", `${usd(use / 12)} a month`, use]);
+  const own = Cost.intui(x.intui, 0);
+  if (own.base > 0) rows.push(["IntuigenceAI", { named: `${num(S.iUsers)} named users at $15,000 a year`, site: `Site-wide, ${SITE[S.iSize][0].toLowerCase()} plant`, products: x.intui.products.map((k) => PROD[k]).join(", ") }[S.iPlan], own.base - 10 * own.extra]);
+  if (own.extra > 0) rows.push(["Extra Intui Credits", `${num(own.extra)} at $10 each`, 10 * own.extra]);
   if (S.has.gpu) for (const [n, d, v] of [["Rented GPUs", `$${num(S.gpuRent)} a month`, S.gpuRent * 12], ["GPUs you own", "Cost for a year", S.gpuOwn], ["Storage for AI", "Cost for a year", S.storage]]) if (v > 0) rows.push([n, d, v]);
   const total = sum(rows.map((r) => r[2])); unit = total < 100000 ? 10 : 1000;
   return `<h2>Your AI bill</h2>` + (rows.length ? rows.map(([n, d, v]) => `<p><span>${n}<small>${d}</small></span><b>${usd(v)}</b></p>`).join("") + `<p class="total"><span>A year</span><b>${usd(total)}</b></p>` : `<p class="empty">It fills in as you answer.</p>`);
 }
 
+/* ---------- IntuigenceAI, price book v2 ---------- */
+const SITE = { S: ["Small", "About 50 pieces of equipment"], M: ["Medium", "About 500 pieces of equipment"], L: ["Large", "About 5,000 pieces of equipment"] };
+const pick = (name, id, on, t, s) => tick(id, on, t, s).replace('type="checkbox"', `type="radio" name="${name}"`);
+function ownBody() {
+  const B = Cost.BOOK, p = S.iPlan, own = Cost.intui({ ...inputs().intui, plan: p }, 0), d = (v) => "$" + v.toLocaleString("en-US");
+  return pick("iPlan", "plan-products", p === "products", "Individual products", "Pay for the products you choose, shared by everyone at the plant") +
+   pick("iPlan", "plan-named", p === "named", "Named users", `All six products for ${d(B.named[0])} a year for each person, with ${num(B.named[1])} credits`) +
+   pick("iPlan", "plan-site", p === "site", "Site-wide", "All six products for everyone at one plant, for $150,000 to $2.5 million a year") +
+   (p === "products" ? `<h2 class="sub2">Which products?</h2>` + Object.keys(PROD).map((k) => tick("prod-" + k, S.iProd[k], PROD[k], `${d(B.products[k][0])} a year with ${num(B.products[k][1])} credits`)).join("") : "") +
+   (p === "site" ? `<h2 class="sub2">How large is the plant?</h2>` + Object.keys(SITE).map((k) => pick("iSize", "size-" + k, S.iSize === k, SITE[k][0], `${SITE[k][1]}, ${d(B.site[k][0])} a year with ${num(B.site[k][1])} credits`)).join("") : "") +
+   (p ? `<div class="pair own">${p === "named" ? field("iUsers", "Named users you pay for", "", S.iUsers || null) + field("iActive", "People who used it in the last 28 days", "", S.iActive || null, { ph: "Not sure" }) : ""}${field("iUsed", "Intui Credits used in a year", "", S.iUsed || null, { ph: "Not sure" })}</div><p class="hint">If you leave the credits empty, we assume you stay within the ones your plan includes. Each extra credit costs ${d(B.credit)}.</p>` : "");
+}
+const ownNeed = () => { const q = S.iProd; return !S.iPlan ? "Pick how you buy it, or go back and untick IntuigenceAI." : S.iPlan === "named" && !(S.iUsers > 0) ? "Enter how many named users you pay for." : S.iPlan !== "products" ? "" :
+  !Object.values(q).some(Boolean) ? "Pick at least one product." : (q.go || q.twin) && !q.maven ? "Maven GO and Twin are sold with Maven. Tick Maven too." : (q.kc || q.marshal) && !q.cortex && !q.maven ? "KC and Marshal are sold with Cortex or Maven. Tick one of them too." : ""; };
+
 /* ---------- the questions ---------- */
 const Q = {
- pay: { t: "What does your company pay for?", s: "Pick all that apply.", body: () => tick("has-seats", S.has.seats, "AI assistants, paid per person", "Microsoft 365 Copilot, ChatGPT, Claude and similar") + tick("has-use", S.has.use, "AI paid by use", "Your own AI apps and agents, billed for each request by Azure, OpenAI, Anthropic, Amazon, Google and similar") + tick("has-gpu", S.has.gpu, "GPUs we rent or own", "Only if you run AI models yourselves. GPUs are the computers that run them"),
-  need: () => (S.has.seats || S.has.use || S.has.gpu ? "" : "Pick at least one to go on.") },
+ pay: { t: "What does your company pay for?", s: "Pick all that apply.", body: () => tick("has-seats", S.has.seats, "AI assistants, paid per person", "Microsoft 365 Copilot, ChatGPT, Claude and similar") + tick("has-use", S.has.use, "AI paid by use", "Your own AI apps and agents, billed for each request by Azure, OpenAI, Anthropic, Amazon, Google and similar") + tick("has-intui", S.has.intui, "IntuigenceAI", "Individual products, named users or site-wide, with Intui Credits") + tick("has-gpu", S.has.gpu, "GPUs we rent or own", "Only if you run AI models yourselves. GPUs are the computers that run them"),
+  need: () => (S.has.seats || S.has.use || S.has.gpu || S.has.intui ? "" : "Pick at least one to go on.") },
  tools: { if: "seats", t: "Which assistants, and how many seats?", s: "A seat is one person's paid licence.", body: () => `<div class="chips">${LIST.map(([n], i) => `<button type="button" data-tool="${i}" aria-pressed="${S.tools.some((t) => t.name === n)}">${n}</button>`).join("")}<button type="button" data-tool="other">Another tool</button></div>` +
    S.tools.map((t, i) => `<fieldset><legend>${LIST.some(([n]) => n === t.name) ? esc(t.name) : `<input type="text" id="tool-${i}-name" aria-label="Name of the tool" placeholder="Name of the tool" value="${esc(t.name)}">`}<button type="button" class="plain" data-drop="${i}" aria-label="Remove ${esc(t.name || "tool")}">Remove</button></legend><div class="pair">${field(`tool-${i}-seats`, "Seats", "", t.seats || null)}${field(`tool-${i}-price`, "Price per seat a month", "$", t.price || null)}</div></fieldset>`).join("") +
    (S.tools.length ? `<p class="hint">We filled in list prices. Change them if you pay something else.</p>` : ""),
@@ -100,6 +122,10 @@ const Q = {
  surprise: { if: "use", t: "Did any AI spending take you by surprise in the last year?", s: "For example, an AI agent that got stuck over a weekend and kept spending. Leave it empty if not.", body: () => field("spikes", "Surprise spending in the last year", "$", S.spikes || null, { ph: "0" }) +
    more("find-spikes", "Work it out from daily charges", `<p>Paste one line per charge, with a date and an amount. Everything above your daily limit counts as a surprise.</p><div class="pair">${field("limit", "Daily limit", "$", S.limit)}</div><label for="daily">Daily charges</label><textarea id="daily" placeholder="2026-10-01, 105.94">${esc(S.daily)}</textarea><p id="found" role="status">${found()}</p>`) },
  place: { if: "use", t: "Which of these do you already do?", s: "We will not count a saving you already have. Leave everything unticked if you are not sure.", body: () => [["runaway", "A daily cap stops AI spending automatically"], ["cache", "Repeated text is reused at a lower price", "Called prompt caching"], ["model", "Simple work goes to a cheaper model", "Called model routing"], ["batch", "Work that can wait runs overnight at a lower price", "Called batch processing"], ["commit", "We get a discount for committing to a yearly amount"]].map(([k, t, s]) => tick("done-" + k, S.done[k], t, s)).join("") },
+ intui: { if: "intui", t: "How do you buy IntuigenceAI?", s: "These are list prices for one plant. Your contract may differ.", body: () => ownBody() +
+   more("why-credit", "What is an Intui Credit?", `<p>It is how we measure use. One credit costs $10. A standard engineering question uses 0.15 credits, a deep analysis uses 3 and a standard workflow uses 5.</p>`) +
+   more("why-own", "What is not counted here?", `<p>Reading in your drawings and documents for the first time, and the days our engineers spend on setup, are charged once. They are not part of the yearly bill.</p><p>The only saving we look for is named users nobody uses. We need both the number of people and the credits to work it out, because each user you give back takes 2,250 credits with them.</p>`),
+  need: ownNeed },
  gpu: { if: "gpu", t: "What do your GPUs and storage cost?", s: "Fill in what applies and leave the rest empty. Rough figures are fine.", body: () => `<fieldset><legend>GPUs you rent</legend><div class="pair">${field("gpuRent", "Dollars a month", "$", S.gpuRent || null, { ph: "0" })}${field("gpuBusy", "Share of the time they are busy", P, S.gpuBusy === 100 ? null : S.gpuBusy, { ph: "Not sure" })}</div></fieldset><fieldset><legend>GPUs you own, and storage</legend><div class="pair">${field("gpuOwn", "GPUs, dollars a year", "$", S.gpuOwn || null, { ph: "0" })}${field("storage", "Storage for AI, dollars a year", "$", S.storage || null, { ph: "0" })}</div></fieldset>` +
    more("find-gpu", "Where do I find this?", `<p>Rented GPUs are on your cloud invoice, usually listed as virtual machines. Whoever runs them can tell you how busy they are.</p><p>For GPUs you own, divide what you paid by the number of years you expect to use them, and add the electricity for a year.</p><p>Storage means the documents and search data your AI reads. Rented storage counts here too.</p>`) + more("why-gpu", "Which of these can be lowered?", `<p>Rented GPUs, because you may be paying for hours when they do nothing. If you leave the busy share empty, we claim no saving.</p><p>For GPUs you own, the money is already spent. Switching one off saves little more than electricity. We count them, and storage, so that your total is right.</p>`),
   need: () => (S.gpuRent + S.gpuOwn + S.storage > 0 ? "" : "Enter at least one cost, or go back and untick “GPUs we rent or own”.") },
@@ -154,6 +180,7 @@ function turn(n) {
 /* ---------- the result ---------- */
 const WHO = { plan: "Plan, led by the business", control: "Control, led by IT", optimize: "Optimize, led by engineering" };
 const CUT = {
+ iusers: { g: "plan", t: (r) => `Give back ${num(r.seats.iusers)} IntuigenceAI named ${r.seats.iusers === 1 ? "user" : "users"}`, w: "You pay for more named users than people use. Give the rest back at renewal, as long as the credits that stay still cover your use.", c: ({ x, best }) => { const i = x.intui, n = best.seats.iusers, k = i.users - n; return `${num(i.active)} people + ${pct(x.spare * 100)} spare = ${num(Cost.intui(i, x.spare).need)} needed. You use ${num(i.used)} credits, and ${num(k)} users bring ${num(k * 2250)}. ${num(i.users)} − ${num(k)} = ${num(n)} users × $15,000 a year.`; } },
  cancel: { g: "plan", t: () => "Cancel tools you do not need", w: "You marked these tools as not needed.", c: ({ x }) => x.tools.filter((t) => t.cancel).map((t) => `${esc(t.name)}: ${num(t.seats)} × $${show(t.price)} × 12 months`).join("<br>") },
  idle: { g: "plan", t: (r) => `Give back ${num(r.seats.idle)} seats nobody uses`, w: "You pay for more seats than people use. Keep a few spare and give up the rest when the contract renews.",
   c: ({ x }) => x.tools.filter((t) => !t.cancel).map((t) => { const k = Math.min(t.seats, Math.ceil(Math.min(t.active, t.seats) * (1 + x.spare) - 1e-9)); return `${esc(t.name || "Tool")}: ${num(t.active)} people + ${pct(x.spare * 100)} spare = ${num(k)} seats needed. ${num(t.seats)} − ${num(k)} = ${num(t.seats - k)} seats to drop × $${show(t.price)} × 12 months.${t.guess ? " The number of people is our guess." : ""}`; }).join("<br>") + `<br>Microsoft lets you lower the number of seats ${a("https://learn.microsoft.com/en-us/partner-center/developer/change-the-quantity-of-a-subscription", "only within 7 days of renewal")}.` },
@@ -175,19 +202,19 @@ function result() {
   G2.optimize += r.cut.rebound;
   G2.plan += r.cut.commit;
   const certain = r.base - sure.after, guess = x.tools.some((t) => t.guess);
-  const known = (k) => Cost.RECORD.includes(k) && !(k !== "cancel" && guess);
+  const known = (k) => Cost.RECORD.includes(k) && !(k !== "cancel" && k !== "iusers" && guess);
   const ex = S.example, src = ex ? "the company's own records" : "your own numbers";
   $("edit").textContent = ex ? "Use my own numbers" : "Edit my answers"; $("edit").dataset.go = ex ? "new" : "pay";
   $("top").innerHTML = (ex ? `<p class="hint">This is the made-up company from the example.</p>` : "") +
    `<h1>${saved > unit / 2 ? `${ex ? "Its" : "Your"} AI bill could go from ${big(r.base)} to ${big(r.after)} a year` : `${ex ? "It pays" : "You pay"} ${big(r.base)} a year, and these steps do not lower it`}</h1>` +
-   (saved > unit / 2 ? bar(r, T) + `<div class="three"${S.has.use || (S.has.seats && S.has.gpu) ? "" : " hidden"}>${[["plan", "Plan", "Buy only what people use"], ["control", "Control", "Stop spending nobody approved"], ["optimize", "Optimize", "Pay less for the same work"]].filter(([g]) => S.has.use || (g === "plan" ? S.has.seats : g === "optimize" && S.has.gpu)).map(([g, t, d]) => `<div><h3>${t}</h3><p>${d}</p><b>${Math.abs(G2[g]) > unit / 2 ? usd(G2[g]) : "No saving found"}</b></div>`).join("")}</div>` +
+   (saved > unit / 2 ? bar(r, T) + `<div class="three"${S.has.use || ((S.has.seats || S.has.intui) && S.has.gpu) ? "" : " hidden"}>${[["plan", "Plan", "Buy only what people use"], ["control", "Control", "Stop spending nobody approved"], ["optimize", "Optimize", "Pay less for the same work"]].filter(([g]) => S.has.use || (g === "plan" ? S.has.seats || S.has.intui : g === "optimize" && S.has.gpu)).map(([g, t, d]) => `<div><h3>${t}</h3><p>${d}</p><b>${Math.abs(G2[g]) > unit / 2 ? usd(G2[g]) : "No saving found"}</b></div>`).join("")}</div>` +
     `<p class="lead">${certain > unit / 2 ? `${usd(certain)} of the saving comes from ${src}.${saved - certain > unit / 2 ? " The rest is an estimate." : ""}` : "All of the saving is an estimate, so treat it as a starting point."}` : `<p class="lead">`) +
-   (T > 0 && T < r.base ? ` ${sure.after <= T ? "That alone reaches the target." : r.after <= T ? "The target is reached only if some of the estimates hold." : `The result is still ${usd(r.after - T)} above the target. ${S.has.seats ? "Cancelling a tool or using AI less" : "Using AI less"} would have to cover the rest.`} <button type="button" class="link" data-go="target">Change the target</button>` : "") + "</p>";
+   (T > 0 && T < r.base ? ` ${sure.after <= T ? "That alone reaches the target." : r.after <= T ? "The target is reached only if some of the estimates hold." : `The result is still ${usd(r.after - T)} above the target. ${S.has.seats ? "Cancelling a tool or using AI less" : S.has.use || S.has.gpu ? "Using AI less" : "A smaller plan or fewer extra credits"} would have to cover the rest.`} <button type="button" class="link" data-go="target">Change the target</button>` : "") + "</p>";
   const list = KEYS.filter((k) => CUT[k] && !S.done[k] && best.cut[k] > unit / 2).sort((p, q) => known(q) - known(p) || (p === "commit") - (q === "commit") || best.cut[q] - best.cut[p]);
-  const none = KEYS.filter((k) => !S.done[k] && !list.includes(k) && (["cancel", "idle", "dup"].includes(k) ? S.has.seats && k === "idle" : k === "gpu" ? S.has.gpu && S.gpuRent > 0 && S.gpuBusy < 100 : S.has.use && !["limits", "tests"].includes(k)));
-  const when = (k) => { if (["cancel", "idle", "dup"].includes(k)) { const m = x.tools.filter((t, i) => (k === "cancel" ? t.cancel : k === "dup" ? i && t.both > 0 : !t.cancel && t.seats > t.active)).map((t) => t.renew), lo = Math.min(...m), hi = Math.max(...m); return !m.length || hi === 0 ? "Can start now" : lo === hi ? `At renewal, in ${hi} months` : `At renewal, in ${lo} to ${hi} months`; } return S.ready ? `Live in about ${num(S.ready)} months` : "Can start now"; };
+  const none = KEYS.filter((k) => !S.done[k] && !list.includes(k) && (["cancel", "idle", "dup"].includes(k) ? S.has.seats && k === "idle" : k === "iusers" ? false : k === "gpu" ? S.has.gpu && S.gpuRent > 0 && S.gpuBusy < 100 : S.has.use && !["limits", "tests"].includes(k)));
+  const when = (k) => { if (k === "iusers") return S.iRenew ? `At renewal, in ${num(S.iRenew)} months` : "Can start now"; if (["cancel", "idle", "dup"].includes(k)) { const m = x.tools.filter((t, i) => (k === "cancel" ? t.cancel : k === "dup" ? i && t.both > 0 : !t.cancel && t.seats > t.active)).map((t) => t.renew), lo = Math.min(...m), hi = Math.max(...m); return !m.length || hi === 0 ? "Can start now" : lo === hi ? `At renewal, in ${hi} months` : `At renewal, in ${lo} to ${hi} months`; } return S.ready ? `Live in about ${num(S.ready)} months` : "Can start now"; };
   const open = new Set([...document.querySelectorAll("#list details[open]")].map((d) => d.id)), focus = document.activeElement?.id;
-  $("list").innerHTML = `<ol>${(every ? list : list.slice(0, 5)).map((k) => `<li class="${on[k] ? "" : "off"}"><div class="act"><h3>${CUT[k].t(best)}</h3><b>${on[k] ? usd(r.cut[k]) : "Left out"}</b></div><p>${CUT[k].w}</p>${k === "idle" ? idlePic(x) : ""}<p class="meta">${WHO[CUT[k].g]}. ${when(k)}. <span class="${known(k) ? "yes" : ""}">${known(k) ? (ex ? "From its records" : "From your numbers") : "Estimate"}</span></p>${more("how-" + k, "Show the math", `<p>${CUT[k].c(W, best.cut[k])}</p>${tick("on-" + k, S.on[k], "Count this step")}`)}</li>`).join("")}</ol>` +
+  $("list").innerHTML = (list.length ? "" : `<p>We found no saving in the numbers you gave us. If you left something as “Not sure”, filling it in may change that.</p>`) + `<ol>${(every ? list : list.slice(0, 5)).map((k) => `<li class="${on[k] ? "" : "off"}"><div class="act"><h3>${CUT[k].t(best)}</h3><b>${on[k] ? usd(r.cut[k]) : "Left out"}</b></div><p>${CUT[k].w}</p>${k === "idle" ? idlePic(x) : ""}<p class="meta">${WHO[CUT[k].g]}. ${when(k)}. <span class="${known(k) ? "yes" : ""}">${known(k) ? (ex ? "From its records" : "From your numbers") : "Estimate"}</span></p>${more("how-" + k, "Show the math", `<p>${CUT[k].c(W, best.cut[k])}</p>${tick("on-" + k, S.on[k], "Count this step")}`)}</li>`).join("")}</ol>` +
    (list.length > 5 ? `<button type="button" id="rest" aria-expanded="${every}">${every ? "Show only the first five" : `Show ${list.length - 5} smaller ${list.length === 6 ? "step" : "steps"}, worth ${usd(sum(list.slice(5).filter((k) => on[k]).map((k) => r.cut[k])))}${list.length === 6 ? "" : " together"}`}</button>` : "") +
    (r.cut.rebound < -unit / 2 ? `<p class="small">We took off ${usd(-r.cut.rebound)}, because people use AI more when it gets cheaper.</p>` : "") +
    (none.length ? `<p class="small">Checked, with no saving for you: ${none.map((k) => CUT[k].t(best).replace(/^Give back 0 seats/, "Give back seats").toLowerCase().replace(/\bai\b/g, "AI")).join("; ")}.</p>` : "");
@@ -206,8 +233,9 @@ function numbers() {
   const open = new Set([...document.querySelectorAll("#all details[open]")].map((d) => d.id));
   const row = (p, spec) => (r, i) => `<fieldset><legend><input type="text" id="${p}-${i}-name" aria-label="Name" placeholder="Name" value="${esc(r.name)}"><button type="button" class="plain" data-del="${p}-${i}" aria-label="Remove ${esc(r.name || p)}">Remove</button></legend><div class="grid">${spec.filter(([k]) => k !== "both" || i).map(([k, l, u]) => field(`${p}-${i}-${k}`, l, u, r[k])).join("")}</div>${p === "tool" ? tick(`tool-${i}-cancel`, r.cancel, "Cancel this tool") : ""}</fieldset>`;
   $("all").innerHTML = (S.has.seats ? more("all-tools", "Assistants and seats", S.tools.map(row("tool", TOOL)).join("") + `<button type="button" data-add="tool">Add a tool</button>`) : "") +
+   (S.has.intui ? more("all-intui", "IntuigenceAI", `<p>Prices are from the IntuigenceAI price book, version 2, December 2026.</p>` + ownBody() + (S.iPlan === "named" ? field("iRenew", "Months until renewal", "", S.iRenew) : "")) : "") +
    (S.has.use ? more("all-models", "AI models paid by use", `<p>We split your monthly figure into 70% text sent and 30% text written, at a large model's price. For an exact result, copy the tokens for each model from your provider's usage page.</p>` + S.models.map(row("model", MODEL)).join("") + `<button type="button" data-add="model">Add a model</button>`) : "") +
-   more("all-est", "Estimates and where they come from", EST.filter(([h]) => (h === "Seats" ? S.has.seats : h === "GPUs and storage" ? S.has.gpu : S.has.use || (S.has.gpu && h === "Commitment and timing"))).map(([h, fs]) => `<h3>${h}</h3>` + fs.map(([id, l, u, n]) => field(id, l, u, S[id], { note: n })).join("")).join("")) +
+   more("all-est", "Estimates and where they come from", EST.filter(([h]) => (h === "Seats" ? S.has.seats || (S.has.intui && S.iPlan === "named") : h === "GPUs and storage" ? S.has.gpu : S.has.use || (S.has.gpu && h === "Commitment and timing"))).map(([h, fs]) => `<h3>${h}</h3>` + fs.map(([id, l, u, n]) => field(id, l, u, S[id], { note: n })).join("")).join("")) +
    more("all-check", "Compare with your invoices", field("paid", "What your invoices say you paid for AI in a year", "$", S.paid || null) + `<p id="check" role="status"></p>`) +
    more("all-method", "How the calculation works", `<p>We take the seats, usage and GPUs you pay for today and price them again after each step. The saving is the difference. This is the ${a("https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/hubs/savings-calculations", "method cost teams use for cloud bills")}.</p><p>Each step starts from the bill the step before it left, so no dollar is counted twice. A step is counted for a model only if it makes that model cheaper.</p><p>We do not count time saved or other benefits. This page is only about what you pay.</p>`) +
    more("all-save", "Save or load your numbers", `<p>Your answers stay in this browser. To move them to another computer, copy them into a file and load it there.</p><p><button type="button" id="copynum">Copy my numbers</button> <span id="saved" role="status"></span></p><p><label for="load">Load a file with saved numbers</label><input type="file" id="load" accept=".json,.txt,application/json"></p><label for="paste">Or paste saved numbers</label><textarea id="paste"></textarea>`);
@@ -220,11 +248,11 @@ let was = "";
 function view() {
   let v = location.hash.slice(1); const st = steps(), n = +(v.match(/^story-([1-4])$/) || [])[1];
   if (v !== "result" && !n && !st.includes(v)) v = "";
-  if (v === "result" && !S.tools.length && !S.models.length && !S.otherUse && !S.has.gpu) v = "";
+  if (v === "result" && !S.tools.length && !S.models.length && !S.otherUse && !S.has.gpu && !(S.has.intui && S.iPlan)) v = "";
   document.body.dataset.view = v === "result" ? "result" : n ? "story" : v ? "ask" : "cover";
   if (!v) { $("resume").hidden = !old(); }
   else if (n) story(n);
-  else if (v === "result") { numbers(); result(); }
+  else if (v === "result") { $("q").innerHTML = ""; numbers(); result(); }
   else ask(v);
   if (was !== v) { scrollTo(0, 0); const h = document.querySelector(v === "result" ? "#top h1" : n ? "#tale h1" : v ? "#q h1" : null); if (h && was !== "") { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   was = v;
@@ -244,7 +272,7 @@ document.addEventListener("click", async (e) => {
   if (d.go === "new") return start(BLANK, "pay");
   if (d.go === "example") { G = {}; return start(EX, "story-1"); }
   if (d.guess !== undefined) { const n = +v.slice(6); G[n] = +d.guess; $("tale").className = "shown"; $("turn").innerHTML = turn(n); const h = $("turn").firstElementChild; h.tabIndex = -1; h.focus({ preventScroll: true }); $("turn").scrollIntoView({ block: "nearest" }); return; }
-  if (d.go === "resume") { const o = old(); if (o) { S = clean(o); go(S.tools.some((t) => t.seats) || S.models.length || S.gpuRent + S.gpuOwn + S.storage > 0 ? "result" : "pay"); } return; }
+  if (d.go === "resume") { const o = old(); if (o) { S = clean(o); go(S.tools.some((t) => t.seats) || S.models.length || S.gpuRent + S.gpuOwn + S.storage > 0 || (S.has.intui && !ownNeed()) ? "result" : "pay"); } return; }
   if (d.go === "home") { location.hash = ""; return; }
   if (d.go) return go(d.go);
   if (b.id === "next") { const w = Q[v].need?.(); if (w) { $("need").textContent = w; return; } const st = steps(), i = st.indexOf(v); return go(st[i + 1] || "result"); }
@@ -264,6 +292,12 @@ document.addEventListener("input", (e) => {
   if (m) { const r = S[m[1] + "s"][m[2]], k = m[3]; if (!r) return;
     if (box) r[k] = el.checked; else if (k === "name") r.name = el.value.slice(0, 80);
     else { if (k === "price" && r.after === r.price) { r.after = n0(el.value); const f = $(`tool-${m[2]}-after`); if (f) f.value = show(r.after); } r[k] = n0(el.value, k); if (k === "active") { r.guess = el.value.trim() === ""; if (r.guess) r.active = Math.round(r.seats * .7); } if (k === "seats" && r.guess) { r.active = Math.round(r.seats * .7); const f = $(`tool-${m[2]}-active`); if (f) f.value = show(r.active); } } }
+  else if (id.startsWith("plan-") || id.startsWith("size-")) {
+    S[id.startsWith("plan-") ? "iPlan" : "iSize"] = id.slice(5);
+    if (document.body.dataset.view === "result") numbers(); else ask("intui");
+    $(id).focus();
+  }
+  else if (id.startsWith("prod-")) S.iProd[id.slice(5)] = el.checked;
   else if (id.startsWith("has-")) S.has[id.slice(4)] = el.checked;
   else if (id.startsWith("done-")) S.done[id.slice(5)] = el.checked;
   else if (id.startsWith("on-")) S.on[id.slice(3)] = el.checked;

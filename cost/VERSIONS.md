@@ -2,7 +2,8 @@
 
 | Version | Date | What changed | Tag | Live page |
 |---|---|---|---|---|
-| 3.1 | December 2026 | GPUs and storage as an optional part of the bill | `cost-v3.1` | `/cost/` |
+| 3.2 | December 2026 | IntuigenceAI as its own part of the bill, priced from price book v2 | `cost-v3.2` | `/cost/` |
+| 3.1 | December 2026 | GPUs and storage as an optional part of the bill | `cost-v3.1` | tag only |
 | 3 | December 2026 | The example is a short guessing story, the result is on a light page | `cost-v3` | tag only |
 | 2 | December 2026 | Guided questions, ranked steps with the math, IntuigenceAI branding | `cost-v2` | `/cost/v2/` |
 | 1 | December 2026 | One long page with every field | `cost-v1` | `/cost/v1/` |

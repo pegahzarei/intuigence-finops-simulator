@@ -57,3 +57,20 @@ near(C.recordOnly(gp).saved,0);{const [lo,hi]=C.range(gp,{});near(lo,352000-9360
 // token savings never touch the GPU part of the bill, and the GPU saving never touches tokens
 r=C.run({...gp,models:[M()],wait:.4,cover:.6,discount:.15});near(r.after,289600+72000*.8*.91);
 console.log('GPU checks pass');
+// IntuigenceAI, against the figures printed in price book v2
+const Own=(o)=>C.intui({plan:'',size:'S',products:[],users:0,active:0,used:0,renew:0,...o},.1),six=Object.keys(C.BOOK.products);
+near(Own({plan:'products',products:six}).base,18500);near(Own({plan:'products',products:six}).pool,1850);near(Own({plan:'products',products:six,used:2250}).base,22500);
+near(Own({plan:'products',products:['cortex']}).base,2000);near(Own({plan:'named',users:1}).base,15000);near(Own({plan:'named',users:1}).pool,2250);
+[['S',150000,22500],['M',1e6,150000],['L',2.5e6,375000]].forEach(([size,p,c])=>{near(Own({plan:'site',size}).base,p);near(Own({plan:'site',size,used:c}).base,p);near(Own({plan:'site',size,used:c+100}).base,p+1000);});
+near(Own({}).base,0);
+// 20 users, 10 active: 11 needed, 9 given back when credits allow it
+r=Own({plan:'named',users:20,active:10,used:12000});A.equal(r.drop,9);near(r.save,135000);
+// heavy use: 40,000 credits need 18 users' pools, because the credits a user brings cost more than the user
+r=Own({plan:'named',users:20,active:10,used:40000});A.equal(r.drop,2);near(r.save,30000);
+r=Own({plan:'named',users:20,active:10,used:60000});A.equal(r.drop,0);near(r.save,0);near(r.base,300000+150000);
+near(Own({plan:'named',users:20,active:10}).save,0);near(Own({plan:'named',users:20,used:12000}).save,0);
+for(let i=0;i<4000;i++){const q={plan:'named',users:1+R()*60|0,active:R()*70|0,used:R()*2e5|0},a=Own(q);A(a.save>=-1e-6&&a.save<=a.base+1e-6);}
+const ow={...z,spare:.1,intui:{plan:'named',users:20,active:10,used:12000,renew:6}};
+r=C.run(ow);near(r.base,300000);near(r.after,165000);near(r.year,300000-67500);near(C.recordOnly(ow).saved,135000);near(C.run(ow,{iusers:false}).saved,0);
+r=C.run({...ow,models:[M()],wait:.4});near(r.base,372000);near(r.after,165000+72000*.8);
+console.log('IntuigenceAI checks pass');

@@ -16,12 +16,31 @@ const Cost = (() => {
     return { base, cancel: 0, idle: base - cost(n1), dup: cost(n1) - cost(n2), n: { cancel: 0, idle: t.seats - n1, dup: n1 - n2 } };
   }
 
+  // IntuigenceAI price book v2, December 2026. Yearly list price and the Intui Credits it includes, for one plant.
+  const BOOK = { credit: 10, named: [15000, 2250], site: { S: [150000, 22500], M: [1000000, 150000], L: [2500000, 375000] },
+    products: { cortex: [2000, 200], maven: [9000, 900], go: [900, 90], kc: [1000, 100], twin: [600, 60], marshal: [5000, 500] } };
+  // Yearly cost of the plan, and what giving back unused named users saves. Each user brings 2,250 credits, so giving one back
+  // is a saving only while the remaining credits still cover the use. No saving is claimed when people or credits are unknown (0).
+  function intui(i, spare) {
+    const none = { base: 0, save: 0, drop: 0, need: 0, pool: 0, extra: 0 };
+    if (!i || !i.plan) return none;
+    const beyond = (pool) => Math.max(0, i.used - pool), at = (price, pool) => ({ ...none, base: price + BOOK.credit * beyond(pool), pool, extra: beyond(pool) });
+    if (i.plan === "site") return at(...BOOK.site[i.size]);
+    if (i.plan === "products") return at(sum(i.products.map((k) => BOOK.products[k][0])), sum(i.products.map((k) => BOOK.products[k][1])));
+    const [price, each] = BOOK.named, now = at(i.users * price, i.users * each);
+    if (!(i.active > 0 && i.used > 0)) return now;
+    const need = Math.min(i.users, Math.ceil(Math.min(i.active, i.users) * (1 + spare) - 1e-9)), cost = (n) => n * price + BOOK.credit * beyond(n * each);
+    const keep = [i.users, need, Math.floor(i.used / each), Math.ceil(i.used / each)].map((n) => cl(n, need, i.users)).reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    return { ...now, save: now.base - cost(keep), drop: i.users - keep, need };
+  }
+
   // on: which cuts are switched on. Returns yearly savings per cut, the yearly bill afterwards and the next 12 months.
   function run(x, on = {}) {
     const yes = (k) => on[k] !== false, cut = {}, seats = {};
     const gone = x.tools[0] && x.tools[0].cancel && yes("cancel");
     const T = x.tools.map((t, i) => tool(t, x, yes, i === 0 || gone));
     for (const k of ["cancel", "idle", "dup"]) { cut[k] = sum(T.map((t) => t[k])); seats[k] = sum(T.map((t) => t.n[k])); }
+    const own = intui(x.intui, x.spare); cut.iusers = yes("iusers") ? own.save : 0; seats.iusers = own.drop;
     // tok: usage priced from tokens, per model. other: usage known only in dollars, which only the Control cuts touch.
     let M = x.models.map((m) => ({ ...m })), tok = M.map(tokens), other = 12 * x.otherUse;
     const use0 = sum(tok) + other; let use = use0;
@@ -52,11 +71,12 @@ const Cost = (() => {
     // Owned GPUs (gpuOwn) and storage are counted in the bill, with no saving claimed.
     const rent = 12 * (x.gpuRent || 0), fixed = (x.gpuOwn || 0) + (x.storage || 0);
     cut.gpu = yes("gpu") && rent > 0 ? rent * Math.max(0, 1 - x.gpuBusy * (1 + x.gpuSpare)) * x.gpuOff : 0;
-    const base = sum(T.map((t) => t.base)) + use0 + rent + fixed, saved = sum(Object.values(cut)), after = base - saved;
+    const base = sum(T.map((t) => t.base)) + own.base + use0 + rent + fixed, saved = sum(Object.values(cut)), after = base - saved;
     // Next 12 months: seats fall at renewal, usage changes start when ready, a running commitment is a floor.
     let year = 0;
     for (let m = 0; m < 12; m++) {
       year += sum(T.map((t, i) => t.base - (m >= x.tools[i].renew ? t.cancel + t.idle + t.dup : 0))) / 12;
+      year += (own.base - (own.save > 0 && m >= x.intui.renew ? cut.iusers : 0)) / 12;
       const held = m < x.commitEnd, now = m < x.ready ? use0 : held ? beforeCommit : use;
       year += (Math.max(now, held ? x.committed : 0) + rent + fixed - (m < x.ready ? 0 : cut.gpu)) / 12;
     }
@@ -64,7 +84,7 @@ const Cost = (() => {
     if (tech > 0.5) year += x.oneTime;
     return { base, after, saved, cut, year, seats, use0, use, tech };
   }
-  const RECORD = ["cancel", "idle", "dup"], KEYS = [...RECORD, "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch", "gpu"];
+  const RECORD = ["cancel", "idle", "dup", "iusers"], KEYS = [...RECORD, "commit", "runaway", "limits", "tests", "trim", "cache", "model", "batch", "gpu"];
   const recordOnly = (x, on = {}) => run(x, Object.fromEntries(KEYS.map((k) => [k, RECORD.includes(k) && on[k] !== false])));
   // The same plan with every estimate at its low end, then at its high end.
   const LOW = { capStops: .6, approved: 1.4, skip: .5, trim: 0, hitGoal: .67, easy: .33, redo: 2, wait: 0, rebound: 1.67, cover: .67, discount: .67, gpuOff: .5 };
@@ -91,6 +111,6 @@ const Cost = (() => {
     const days = plain.length + (ts.length ? Math.round((Math.max(...ts) - Math.min(...ts)) / 864e5) + 1 : 0);
     return { days, total: sum(all), above: sum(all.map((v) => Math.max(0, v - limit))), top: Math.max(0, ...all), n: all.filter((v) => v > limit).length };
   }
-  return { run, recordOnly, range, seatsOnly, tokens, daily, RECORD };
+  return { BOOK, intui, run, recordOnly, range, seatsOnly, tokens, daily, RECORD };
 })();
 if (typeof module !== "undefined") module.exports = Cost;
