@@ -46,3 +46,6 @@ for(let i=0;i<20000;i++){const x={...z};for(const k in x)if(!Array.isArray(x[k])
  const off=C.run(x,Object.fromEntries(Object.keys(q.cut).map(k=>[k,false])));near(off.after,off.base,.01);
  const [lo,hi]=C.range(x);A(isFinite(lo)&&isFinite(hi));}
 console.log('all checks pass');
+// a guessed active count widens the range: 700 of 1,000 active, a fifth either way
+{const [lo,hi]=C.range({...z,tools:[T({seats:1000,active:700,guess:true})]});near(lo,616*360);near(hi,924*360);const [a,b]=C.range({...z,tools:[T({seats:1000,active:700})]});near(a,b);}
+console.log('guess checks pass');
