@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI cost calculator</title>
+<meta name="claude:search" content="A calculator that shows how to lower a company's yearly AI bill to a target. A person enters any number of seat tools and AI models, or loads a file with the numbers, and sees which cuts reach the target under Plan, Control and Optimize. Pasted daily spend is checked against a daily limit. Savings from the company's own records are kept apart from estimates. Plain one-column page with bars, a table, input fields and formulas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141517);--ink:light-dark(#101114,#f1f1ef);--soft:light-dark(#5b5e66,#a9acb3);--line:light-dark(#dcdcd8,#36383d);--bar:light-dark(#0E7490,#2C93AE);--mark:light-dark(#FF4F17,#FF6B3A);--link:light-dark(#0E7490,#6CC3DA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:clamp(28px,6vw,60px) 20px 80px}
+h1{font-size:clamp(30px,5.4vw,42px);line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:64px 0 8px}
+h3{font-size:19px;line-height:1.3;font-weight:600;margin:32px 0 6px}
+p{margin:0 0 14px}a{color:var(--link)}.soft{color:var(--soft);font-size:15px}
+.big{font-size:20px;line-height:1.45;margin-top:26px}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;margin:22px 0 8px;align-items:end}
+label{display:block}
+input[type=number]{font:inherit;font-size:16px;width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit;font-variant-numeric:tabular-nums}
+.top label{width:220px;font-weight:600}
+button,.file{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+input[type=file]{font:inherit;font-size:15px;max-width:100%;min-height:44px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.chart{position:relative;margin:26px 0 8px;padding-top:30px}
+.chart div{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;gap:12px;align-items:center;height:42px}
+.chart i{display:block;height:22px;background:var(--bar);border-radius:0 4px 4px 0}
+.chart .n{font-variant-numeric:tabular-nums}
+.chart b{position:absolute;top:0;bottom:0;border-left:2px solid var(--mark);font-size:15px;font-weight:600;line-height:1.2;padding-left:6px;white-space:nowrap}
+.chart b.r{border-left:0;border-right:2px solid var(--mark);padding:0 6px 0 0;transform:translateX(-100%)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:15px}
+.n{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.g td{font-weight:600;padding-top:26px}
+td label{display:flex;gap:10px;cursor:pointer}td label input{width:18px;height:18px;margin:4px 0 0;flex:none;accent-color:var(--bar)}
+td small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 18px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.f small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+.f span.u{display:flex;align-items:center;gap:6px}
+details{margin:10px 0}summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:600;font-size:19px}
+ul{padding-left:22px;margin:0 0 14px}li{margin-bottom:8px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0 20px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 16px;align-items:end}
+.row label{font-size:14px;line-height:1.35;color:var(--soft)}.row .name{grid-column:1/-1;display:flex;gap:12px;align-items:end}.row .name label{flex:1}
+.row label.c{display:flex;gap:8px;align-items:center;min-height:44px;color:inherit;font-size:16px}.row label.c input{width:18px;height:18px;accent-color:var(--bar)}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit}
+input[type=text]{font-weight:600}textarea{display:block;height:120px;margin:6px 0 10px;resize:vertical}
+@media(max-width:560px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.f{grid-template-columns:minmax(0,1fr) 118px}.chart div{grid-template-columns:72px minmax(0,1fr) 80px;font-size:14px;line-height:1.2}.ev{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>How to lower your AI bill to a target</h1>
+<p>Enter what you pay for AI and what you want to pay. The calculator takes your own seats and usage, prices them again after each cut, and shows which cuts reach the target.</p>
+<div class="top"><label for="target">Target, dollars a year<input type="number" id="target" min="0" step="50000"></label>
+<button type="button" id="ex0">Example: seats and usage</button><button type="button" id="ex1">Example: $3 million of Copilot seats</button></div>
+<p class="big" id="answer" aria-live="polite"></p>
+<div class="chart" id="chart"></div>
+<p class="soft" id="note"></p>
+
+<h2>The cuts</h2>
+<p>Untick a cut to leave it out. Savings are per year, once the change is in place.</p>
+<table><thead><tr><th>Cut</th><th class="ev">Based on</th><th class="n">Saves a year</th></tr></thead><tbody id="cuts"></tbody></table>
+<p id="range"></p>
+<p id="year"></p>
+
+<h2>Your numbers</h2>
+<p class="soft">The numbers shown are an example, not a real company. Replace them with yours. Nothing you enter leaves this page.</p>
+<h3>Tools you pay for by seat</h3>
+<div id="tools"></div>
+<button type="button" id="addtool">Add a tool</button>
+<p class="soft" style="margin-top:18px"><label for="report">Or load the Copilot usage report (.csv) from the Microsoft 365 admin center. It fills in the active people of the first tool. The file stays in your browser.</label><input type="file" id="report" accept=".csv,text/csv"><br><span id="read" role="status"></span></p>
+<details><summary>AI models you pay for by usage</summary>
+<p class="soft">Copy the tokens for each model from your provider's usage page. Tokens are small pieces of text. Input is what you send, output is what the model writes. Cached text is text the model has already read, sold at a lower price.</p>
+<div id="models"></div>
+<button type="button" id="addmodel">Add a model</button></details>
+<div id="fields"></div>
+<details><summary>Find runaway spend in your daily charges</summary>
+<p class="soft">Paste one line per charge: a date and an amount, or only an amount for each day. The part above your daily limit fills in the runaway spend.</p>
+<label class="f" for="limit"><span>Daily limit</span><span class="u">$<input type="number" id="limit" min="0" step="any"></span></label>
+<label for="daily" style="margin-top:12px">Daily charges</label><textarea id="daily" placeholder="2026-10-01, 105.94"></textarea><p id="found" role="status"></p></details>
+<details><summary>Check against your invoices, save or load</summary>
+<label class="f" for="paid"><span>What your invoices say you paid for AI in a year</span><span class="u">$<input type="number" id="paid" min="0" step="any"></span></label>
+<p id="check" role="status" style="margin-top:12px"></p>
+<p><button type="button" id="copy">Copy these numbers</button> <span id="copied" class="soft" role="status"></span></p>
+<p><label for="load">Load numbers from a file (.json)</label><input type="file" id="load" accept=".json,.txt,application/json"></p>
+<label for="paste">Or paste numbers you copied earlier</label><textarea id="paste" style="height:60px"></textarea></details>
+
+<h2>How it is calculated</h2>
+<p>The method is the one <a href="https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/hubs/savings-calculations">cost teams use for cloud bills</a>: saving = what the usage costs today − what the same usage costs after the change. Each cut starts from the bill the previous cut left, so nothing is counted twice.</p>
+<table><thead><tr><th>Cut</th><th>Formula</th></tr></thead><tbody id="forms"></tbody></table>
+<h3>Rules</h3>
+<ul>
+<li>A seat counts as needed if the person used it in the last 28 days. That is how <a href="https://learn.microsoft.com/en-us/viva/insights/org-team-insights/copilot-dashboard">Microsoft defines an active Copilot user</a>.</li>
+<li>Seat savings start at the renewal date, because Microsoft lets customers lower the number of seats <a href="https://learn.microsoft.com/en-us/partner-center/developer/change-the-quantity-of-a-subscription">only within 7 days of purchase or renewal</a>.</li>
+<li>A cut is made for a model only if it makes that model cheaper. A model that already reads most of its input from cache gains nothing from the caching cut.</li>
+<li>Charges you know only in dollars, such as search or hosted servers, are lowered by the Control cuts only.</li>
+<li>If you have already committed to spend an amount on usage, the bill cannot fall below it until the commitment ends.</li>
+<li>Giving an idle seat to someone else avoids buying a new one. It does not lower today's bill, so it is not counted.</li>
+</ul>
+<h3>Where the starting values come from</h3>
+<table><tbody>
+<tr><td>Copilot seat, $30 a month</td><td><a href="https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/enterprise">Microsoft's list price</a>, paid yearly.</td></tr>
+<tr><td>Token prices, cached text at 10%, 25% extra to store it, 50% off for work that can wait</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic's price list</a>, for a large and a mid-size model. Some newer models charge only 5% for cached text.</td></tr>
+<tr><td>60% of input read from cache</td><td>One security company went from <a href="https://projectdiscovery.io/blog/how-we-cut-llm-cost-with-prompt-caching">7% to 84% and cut its cost by 59%</a>. A <a href="https://arxiv.org/abs/2601.06007">2026 study</a> of AI agents measured cuts of 41% to 80%. The calculator starts lower than the company's result.</td></tr>
+<tr><td>30% of work moved to a cheaper model</td><td>In the <a href="https://lmsys.org/blog/2024-07-01-routellm/">RouteLLM tests</a>, 46% to 74% of questions could move while keeping 95% of the large model's quality. The calculator starts lower.</td></tr>
+<tr><td>10% shorter prompts</td><td>The <a href="https://www.finops.org/wg/optimizing-genai-usage/">FinOps Foundation</a> says 20% to 40%, without a source. The calculator uses half of the low end.</td></tr>
+<tr><td>10% spare seats, 15% commitment discount, 50% of over-limit use approved, 30% extra use when AI gets cheaper, $90,000 to make the changes</td><td>The FinOps for AI planning simulator.</td></tr>
+<tr><td>80% of runaway spend stopped by a cap, 30% of test runs skipped, 10% redone, 10% of work can wait, 60% of usage committed</td><td>Our own guesses. Replace these first.</td></tr>
+</tbody></table>
+</main>
+<script src="model.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const usd = (v) => { const r = Math.round(v / 1000) * 1000; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); };
+const num = (v) => Math.round(v).toLocaleString("en-US"), P = "%";
+// id, label, unit, note
+const TOOL = [["seats", "Seats", ""], ["price", "Price per seat a month", "$"], ["active", "People who used it in the last 28 days", ""], ["both", "Of those, people who also use the first tool", ""], ["renew", "Months until renewal", ""], ["after", "Price per seat if you drop seats", "$"]];
+const MODEL = [["inM", "Input tokens a month, millions", ""], ["outM", "Output tokens a month, millions", ""], ["pIn", "Input price per million", "$"], ["pOut", "Output price per million", "$"], ["hit", "Input read from cache today", P], ["cached", "Cached text price, share of normal", P], ["write", "Extra price to store text in the cache", P]];
+const F = [
+ ["Other usage charges and waste", [["otherUse", "Usage charges with no token counts, a month", "$", "Search, hosted servers, or a provider that shows only dollars."], ["tests", "Of all usage, tests and scheduled jobs, a month", "$", "Work that runs by itself and could run less often."], ["spikes", "Runaway spend last year", "$", "AI agents or jobs that got stuck and kept spending. You can work it out from daily charges below."], ["over", "Spend above your limit per person last year", "$", "Enter 0 if you have no limit in mind."], ["committed", "Already committed spend per year", "$"], ["commitEnd", "Months until that commitment ends", ""]]],
+ ["Estimates and choices", [["spare", "Spare seats to keep", P], ["capStops", "Runaway spend a cap would stop", P], ["skip", "Tests and scheduled jobs you could skip", P], ["approved", "Over-limit use you would approve anyway", P], ["trim", "Prompts could be shorter by", P], ["hitGoal", "Input that could be read from cache", P], ["easy", "Work a cheaper model can do", P], ["redo", "Of that, work redone on the large model", P], ["sIn", "Cheaper model, input price per million", "$"], ["sOut", "Cheaper model, output price per million", "$"], ["wait", "Work that can wait up to a day", P], ["batchOff", "Discount for work that can wait", P], ["rebound", "Extra use when AI gets cheaper", P, "30% means a 40% cheaper price brings 12% more use."], ["cover", "Usage you could commit to", P], ["discount", "Discount for committing", P], ["ready", "Months until usage changes are live", ""], ["oneTime", "One-time cost of the usage changes", "$"]]]];
+const C = [
+ ["Plan: buy the right amount", [["cancel", "Cancel tools you do not need", (r) => num(r.seats.cancel) + " seats"], ["idle", "Drop idle seats at renewal", (r) => num(r.seats.idle) + " seats"], ["dup", "Give people one assistant, not two", (r) => num(r.seats.dup) + " seats"], ["commit", "Commit to part of your usage for a discount"]]],
+ ["Control: stop waste", [["runaway", "Cap daily spend, so stuck AI agents stop"], ["limits", "Set a spending limit per person"], ["tests", "Run tests and scheduled jobs less often"]]],
+ ["Optimize: pay less for the same work", [["trim", "Shorten prompts"], ["cache", "Reuse text the model has already read"], ["model", "Use a cheaper model for simple work"], ["batch", "Run work that can wait at the lower price"], ["rebound", "Extra use because AI got cheaper"]]]];
+const KEYS = C.flatMap((g) => g[1].map((c) => c[0])).filter((k) => k !== "rebound");
+const forms = [["Cancelled tools", "seats × yearly price"], ["Idle seats", "(seats − active people × (1 + spare)) × yearly price"], ["Two assistants", "people who use both × (1 + spare) × yearly price of the second"], ["Usage cost of a model", "input × (cached share × cached price + the rest × normal price) + output × output price"], ["Runaway spend", "spend above the daily limit × share a cap stops"], ["Spending limit", "spend above the limit × (1 − share approved anyway)"], ["Tests and scheduled jobs", "their cost × share skipped"], ["Shorter prompts", "input cost − input cost of the shorter prompts"], ["Reused text", "input cost today − (cached share × cached price + the rest × price to store it)"], ["Cheaper model", "share moved × (large model cost − cheaper model cost − cost of work redone)"], ["Work that can wait", "usage cost × share that can wait × discount"], ["Extra use", "usage cost after the cuts × extra use × how much cheaper it got"], ["Commitment", "usage cost after all cuts × share committed × discount"]];
+const EX = { target: 2500000, limit: 500, daily: "", paid: 0, on: {},
+ tools: [{ name: "Copilot", seats: 5000, price: 30, active: 3500, both: 0, renew: 4, after: 30, cancel: false }, { name: "Another AI assistant", seats: 800, price: 30, active: 500, both: 200, renew: 6, after: 30, cancel: false }],
+ models: [{ name: "Large model", inM: 13000, outM: 1150, pIn: 4, pOut: 20, hit: 0, cached: 10, write: 25 }],
+ otherUse: 0, tests: 10000, spikes: 30000, over: 40000, committed: 0, commitEnd: 0, spare: 10, capStops: 80, skip: 30, approved: 50, trim: 10, hitGoal: 60, easy: 30, redo: 10, sIn: 2, sOut: 10, wait: 10, batchOff: 50, rebound: 30, cover: 60, discount: 15, ready: 3, oneTime: 90000 };
+const FLAT = F.flatMap((g) => g[1]), PC = new Set([...FLAT, ...MODEL].filter((f) => f[2] === P).map((f) => f[0]));
+let S;
+// Anything loaded is read as plain numbers and short text, never as markup.
+const n0 = (v, k) => { const n = Math.min(1e12, Math.max(0, +v || 0)); return PC.has(k) ? Math.min(100, n) : n; };
+function clean(o) {
+  const list = (a, spec, like) => (Array.isArray(a) ? a : []).slice(0, 60).map((r) => ({ name: String(r?.name ?? "").slice(0, 80), ...Object.fromEntries(spec.map(([k]) => [k, n0(r?.[k] ?? (k === "after" ? r?.price : like[k]), k)])), ...(spec === TOOL ? { cancel: r?.cancel === true } : {}) }));
+  const s = { tools: list(o.tools, TOOL, { }), models: list(o.models, MODEL, { cached: 10, write: 25 }), daily: String(o.daily ?? "").slice(0, 2e5), on: {} };
+  for (const k of ["target", "limit", "paid", ...FLAT.map((f) => f[0])]) s[k] = n0(o[k] ?? EX[k], k);
+  for (const k of KEYS) s.on[k] = o.on?.[k] !== false;
+  return s;
+}
+const cell = (id, l, u, v) => `<label for="${id}">${l}${u ? ` (${u})` : ""}<input type="number" id="${id}" min="0"${u === P ? ' max="100"' : ""} step="any" value="${v}"></label>`;
+function rows() {
+  const block = (p, spec, what) => (r, i) => `<fieldset><div class="row"><div class="name"><label for="${p}-${i}-name">Name<input type="text" id="${p}-${i}-name" value="${esc(r.name)}"></label><button type="button" data-del="${p}-${i}" aria-label="Remove ${esc(r.name || what)}">Remove</button></div>` + spec.filter(([k]) => k !== "both" || i > 0).map(([k, l, u]) => cell(`${p}-${i}-${k}`, l, u, r[k])).join("") + (p === "tool" ? `<label class="c" for="tool-${i}-cancel"><input type="checkbox" id="tool-${i}-cancel"${r.cancel ? " checked" : ""}>Cancel it</label>` : "") + "</div></fieldset>";
+  $("tools").innerHTML = S.tools.map(block("tool", TOOL, "tool")).join(""); $("models").innerHTML = S.models.map(block("model", MODEL, "model")).join("");
+}
+$("fields").innerHTML = F.map(([h, fs]) => `<details><summary>${h}</summary>` + fs.map(([id, l, u, n]) => `<label class="f" for="${id}"><span>${l}${n ? `<small>${n}</small>` : ""}</span><span class="u">${u === "$" ? "$" : ""}<input type="number" id="${id}" min="0"${u === P ? ' max="100"' : ""} step="any">${u === P ? "%" : ""}</span></label>`).join("") + "</details>").join("");
+$("cuts").innerHTML = C.map(([h, cs]) => `<tr class="g"><td>${h}</td><td class="ev"></td><td class="n" id="g-${cs[0][0]}"></td></tr>` + cs.map(([k, l]) => `<tr><td>${k === "rebound" ? `<span style="padding-left:28px;display:block">${l}</span>` : `<label><input type="checkbox" id="on-${k}"><span>${l}<small id="d-${k}"></small></span></label>`}</td><td class="ev">${Cost.RECORD.includes(k) ? "Your records" : "Estimate"}</td><td class="n" id="v-${k}"></td></tr>`).join("")).join("");
+$("forms").innerHTML = forms.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+
+const show = (s) => { S = clean(s); rows(); for (const k of ["target", "limit", "paid", "daily", ...FLAT.map((f) => f[0])]) $(k).value = S[k]; if (!S.paid) $("paid").value = ""; for (const k of KEYS) $("on-" + k).checked = S.on[k]; draw(); };
+const share = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, PC.has(k) ? v / 100 : v]));
+function draw() {
+  const x = { ...share(S), models: S.models.map(share) }, on = S.on, T = S.target;
+  const r = Cost.run(x, on), rec = Cost.recordOnly(x, on).after, [lo, hi] = Cost.range(x, on);
+  const sure = rec <= T, all = r.after <= T;
+  $("answer").innerHTML = !T ? `You pay <b>${usd(r.base)}</b> a year. All the ticked cuts together could take it to about <b>${usd(r.after)}</b>. Enter a target to see which cuts reach it.` : r.base <= T ? `You pay <b>${usd(r.base)}</b> a year, which is already within the target.` :
+    `You pay <b>${usd(r.base)}</b> a year. ` + (sure ? `Cuts based on your own records bring it to <b>${usd(rec)}</b>, which reaches the ${usd(T)} target.` + (r.after < rec - 500 ? ` The estimated cuts could take it to about <b>${usd(r.after)}</b>.` : "") :
+    all ? `Cuts based on your own records bring it to <b>${usd(rec)}</b>. Reaching ${usd(T)} also needs the estimated cuts, which could take it to about <b>${usd(r.after)}</b>.` :
+    `The lowest these cuts reach is about <b>${usd(r.after)}</b>, which is ${usd(r.after - T)} above the target.`);
+  let left = r.base; const bars = [["Today", left]], max = Math.max(r.base, T, 1);
+  for (const [h, cs] of C) { const g = cs.reduce((a, [k]) => a + r.cut[k], 0); left -= g; bars.push(["After " + h.split(":")[0], left]); $("g-" + cs[0][0]).textContent = usd(g);
+    for (const [k, , d] of cs) { $("v-" + k).textContent = usd(r.cut[k]); if (d) $("d-" + k).textContent = d(r); } }
+  const W = $("chart").clientWidth, small = matchMedia("(max-width:560px)").matches, L = small ? 84 : 142, room = W - L - (small ? 92 : 102), tx = L + room * T / max;
+  $("chart").innerHTML = bars.map(([l, v]) => `<div><span>${l}</span><i style="width:${Math.max(0, 100 * v / max)}%"></i><span class="n">${usd(v)}</span></div>`).join("") + (T > 0 ? `<b class="${tx > W / 2 ? "r" : ""}" style="left:${tx}px">Target ${usd(T)}</b>` : "");
+  const s = Cost.seatsOnly(x), t = S.tools[0];
+  $("note").textContent = r.base > T && t && !t.cancel && s.n <= t.seats && s.active > 0 ? `With ${t.name || "the first tool"} alone, the target means ${num(s.n)} fewer seats. That works if no more than ${num(s.active)} people (${Math.round(100 * s.active / t.seats)}% of seats) use it.` : "";
+  $("range").textContent = hi - lo > 1000 ? `The estimates could be off. If they all come in low, the bill is ${usd(hi)}. If they all come in high, it is ${usd(lo)}.` : "";
+  const seatWait = S.tools.some((t) => t.renew > 0) && r.cut.cancel + r.cut.idle + r.cut.dup > 0, useWait = r.use0 - r.use > 0.5 && (S.ready > 0 || S.oneTime > 0 || S.commitEnd > 0);
+  const why = [seatWait ? "seats can only drop at renewal" : "", useWait ? "the usage changes take time and money to make" : ""].filter(Boolean).join(" and ");
+  $("year").textContent = r.year - r.after > 500 && why ? `In the next 12 months you would pay ${usd(r.year)}, because ${why}.` : "";
+  const d = Cost.daily(S.daily, S.limit);
+  $("found").textContent = d.days ? `${num(d.n)} of ${num(d.days)} days went over $${num(S.limit)}. The highest day was $${num(d.top)}. Spend above the limit was $${num(d.above)} of $${num(d.total)}, which is ${usd(d.above * 365 / d.days)} over a year.` : "";
+  const gap = S.paid - r.base;
+  $("check").textContent = S.paid > 0 ? `The numbers on this page add up to ${usd(r.base)}. ` + (Math.abs(gap) <= S.paid * .05 ? "That is within 5% of your invoices." : `That is ${usd(Math.abs(gap))} (${Math.round(100 * Math.abs(gap) / S.paid)}%) ${gap > 0 ? "less" : "more"} than your invoices, so ${gap > 0 ? "a charge is missing" : "a price or an amount is too high"}.`) : "";
+}
+document.addEventListener("input", (e) => {
+  const el = e.target, id = el.id, m = id.match(/^(tool|model)-(\d+)-(\w+)$/);
+  if (m) S[m[1] + "s"][m[2]][m[3]] = el.type === "checkbox" ? el.checked : m[3] === "name" ? el.value.slice(0, 80) : n0(el.value, m[3]);
+  else if (id.startsWith("on-")) S.on[id.slice(3)] = el.checked;
+  else if (id === "daily" || id === "limit") { S[id] = id === "daily" ? el.value : n0(el.value, id); const d = Cost.daily(S.daily, S.limit); if (d.days) $("spikes").value = S.spikes = Math.round(d.above * 365 / d.days); }
+  else if (id === "paste") { const s = text(el.value); if (s) { show(s); $("copied").textContent = "Numbers loaded."; } return; }
+  else if (id in S) S[id] = n0(el.value, id); else return;
+  draw();
+});
+document.addEventListener("click", (e) => { const del = e.target.dataset?.del; if (!del) return; const [k, i] = del.split("-"); S[k + "s"].splice(+i, 1); rows(); draw(); $("add" + k).focus(); });
+const add = (k, r) => { S[k + "s"].push(r); rows(); draw(); $(`${k}-${S[k + "s"].length - 1}-name`).focus(); };
+$("addtool").onclick = () => add("tool", { name: "", seats: 0, price: 0, active: 0, both: 0, renew: 0, after: 0, cancel: false });
+$("addmodel").onclick = () => add("model", { name: "", inM: 0, outM: 0, pIn: 0, pOut: 0, hit: 0, cached: 10, write: 25 });
+// a price typed for a tool is also its price after renewal, until that field is changed itself
+document.addEventListener("focusin", (e) => { e.target.dataset && (e.target.dataset.was = e.target.value); });
+document.addEventListener("change", (e) => { const m = e.target.id.match(/^tool-(\d+)-price$/); if (!m) return; const t = S.tools[m[1]]; if (t.after === n0(e.target.dataset.was, "price")) { t.after = t.price; $(`tool-${m[1]}-after`).value = t.price; draw(); } });
+function text(t) { try { const o = JSON.parse(t); if (o && Array.isArray(o.tools) && Array.isArray(o.models)) return o; } catch {} return null; }
+$("load").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const s = text(await f.text()); if (s) show(s); $("copied").textContent = s ? "Numbers loaded." : "This file does not hold numbers from this page."; };
+$("copy").onclick = async () => { const t = JSON.stringify(S, null, 1); try { await navigator.clipboard.writeText(t); $("copied").textContent = "Copied. Paste them into a file to keep them."; } catch { $("paste").value = t; $("paste").select(); $("copied").textContent = "Copy them from the box below."; } };
+$("ex0").onclick = () => show(EX);
+$("ex1").onclick = () => show({ ...EX, tools: [{ ...EX.tools[0], seats: 8333, active: 5833 }], models: [], tests: 0, spikes: 0, over: 0 });
+// The report's own column names: "Last activity date (UTC)". Read in the browser, never sent.
+function csv(t) { const out = [[""]]; let q = false; for (let i = 0; i < t.length; i++) { const c = t[i], r = out[out.length - 1]; if (q) { if (c === '"') { if (t[i + 1] === '"') { r[r.length - 1] += c; i++; } else q = false; } else r[r.length - 1] += c; } else if (c === '"') q = true; else if (c === ",") r.push(""); else if (c === "\n") out.push([""]); else if (c !== "\r") r[r.length - 1] += c; } return out; }
+$("report").onchange = async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!S.tools.length) { $("read").textContent = "Add a tool first."; return; }
+  const rs = csv((await file.text()).replace(/^\uFEFF/, "")).filter((r) => r.length > 1), head = rs.shift() || [];
+  const c = head.findIndex((h) => /^\s*last activity date\s*(\(utc\))?\s*$/i.test(h)), d = head.findIndex((h) => /report refresh date/i.test(h));
+  if (c < 0) { $("read").textContent = "This file has no “Last activity date” column. Export the user table from the Copilot usage report."; return; }
+  const day = (s) => Date.parse((s || "").trim()), times = rs.map((r) => day(r[c])), known = times.filter((t) => t > 0);
+  const end = Math.max(...(d < 0 ? known : rs.map((r) => day(r[d])).filter((t) => t > 0)), 0);
+  if (!known.length) { $("read").textContent = "No activity dates could be read from this file."; return; }
+  const n = known.filter((t) => t > end - 28 * 864e5).length;
+  S.tools[0].active = n; $("tool-0-active").value = n; draw();
+  $("read").textContent = `${num(n)} of ${num(rs.length)} people in the report used Copilot in the 28 days before ${new Date(end).toISOString().slice(0, 10)}. The report can include people who no longer have a seat.`;
+};
+// keep what the person typed when a new version of the page loads
+const hot = window.claude?.hot, start = (d) => { show(d?.tools ? d : EX); const ro = new ResizeObserver(draw); ro.observe(document.querySelector("main")); };
+hot?.snapshot?.(() => S);
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
