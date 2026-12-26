@@ -46,11 +46,11 @@ for (let i = 0; i < 4000; i++) {
   const w2 = C.ways({ ...x, use: { ...use, standard: (use.standard || 0) + 1000 } }); for (const q of ["named", "site"]) A(w2[q].cost >= ws[q].cost - 1e-6);
   const e = C.each(ws[k].cost, use, 86); near(ks.reduce((s, q) => s + (use[q] || 0) * e(q), 0) / 60, C.payback(ws[k].cost, 86).hours);
 }
-// everyday amounts: four for each person in a month, two for the whole plant in a year
-const ex = { q: 111, tasks: 2, meet: 4, voice: 22, experts: 20, drawings: 1000, more: { pages: 25000, tags: 10000, lookups: 12000 } }, y = C.yearly(ex, 45);
-A.deepEqual(C.example("S", 45), ex); A.equal(y.standard, 59940); A.equal(y.workflows, 1080); A.equal(y.meetings, 2160); A.equal(y.voice, 11880); A.equal(y.experts, 20); A.equal(y.pages, 25000);
+// everyday amounts: four for each person in a week, two for the whole plant in a year
+const ex = { q: 28, tasks: 0.5, meet: 1, voice: 6, experts: 20, drawings: 1000, more: { pages: 25000, tags: 10000, lookups: 12000 } }, y = C.yearly(ex, 45, 48);
+A.deepEqual(C.example("S", 45, 48), ex); A.equal(y.standard, 60480); A.equal(y.workflows, 1080); A.equal(y.meetings, 2160); A.equal(y.voice, 12960); A.equal(y.experts, 20); A.equal(y.pages, 25000);
 r = C.ways({ people: 45, size: "S", use: y }); A.equal(C.best(r), "site"); near(r.site.cost, 150000); near(r.named.cost, 675000); near(r.named.pool, 101250);
-A.equal(C.example("M", 125).q, 267); A.equal(C.example("L", 750).q, 111); A.equal(C.example("S", 500).q, 10); A.equal(C.example("S", 500).tasks, 0.2); A.equal(C.yearly({ tasks: 0.2 }, 500).workflows, 1200);
+A.equal(C.example("M", 125, 48).q, 67); A.equal(C.example("M", 125, 48).tasks, 1); A.equal(C.example("L", 750, 48).q, 28); A.equal(C.example("S", 500, 48).q, 3); A.equal(C.example("S", 500, 48).tasks, 0.04); A.equal(C.yearly({ tasks: 0.04 }, 500, 48).workflows, 960); A.equal(C.example("S", 45, 52).q, 26);
 // control: a split of the included credits that matches the work
 const mix = { standard: 90000, workflows: 1500 }; r = P({ way: "site", size: "S" }, mix); near(r.cost, 180000); near(C.fitted(r, mix), 150000);
 r = P({ way: "products", products: ["maven", "marshal"] }, mix); near(C.fitted(r, mix), r.cost);

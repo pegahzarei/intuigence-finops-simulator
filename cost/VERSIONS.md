@@ -2,7 +2,8 @@
 
 | Version | Date | What changed | Tag | Live page |
 |---|---|---|---|---|
-| 5.2 | December 2026 | The work question uses two bases, each stated once: four amounts for each person in a month, two for the whole plant in a year | `cost-v5.2` | `/cost/` |
+| 5.3 | December 2026 | The amounts for each person are asked for a week, not a month | `cost-v5.3` | `/cost/` |
+| 5.2 | December 2026 | The work question uses two bases, each stated once: four amounts for each person in a month, two for the whole plant in a year | `cost-v5.2` | tag only |
 | 5.1 | December 2026 | Back to the ask: what AI work costs and three ways to lower it (plan, control, optimize). Two questions in everyday amounts, prefilled from the price list | `cost-v5.1` | tag only |
 | 5 | December 2026 | Audit: every number from the price list, official wage data or the visitor. Four questions, the tool picks the plan, each product has its own credits | `cost-v5` | tag only |
 | 4.1 | December 2026 | Leads with the time AI has to save to pay for itself, with IntuigenceAI as the example | `cost-v4.1` | tag only |

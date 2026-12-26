@@ -19,7 +19,7 @@ const ASK = { q: ["maven", "Questions to Maven", "$1.50 a question", "Maven is a
   meet: ["twin", "Hours of meetings with Twin", "$10 for 4 hours", "Twin is an AI engineer that takes part in meetings", "hours"], voice: ["go", "Minutes of voice with Maven GO", "$10 for 20 minutes", "Maven GO is voice and messaging for people in the field", "minutes"],
   experts: ["kc", "Experts interviewed by KC", "$500 an expert, with 5 hours of interviews", "KC interviews your experts and captures what they know"], drawings: ["cortex", "Drawing pages that change, for Cortex", "$5 a page", "Cortex builds the plant's knowledge from your drawings, documents and sensor data, and keeps it up to date"] };
 // Two groups, each with one basis.
-const GROUP = [["Each person, in a month", ["q", "tasks", "meet", "voice"]], ["The whole plant, in a year", ["experts", "drawings"]]];
+const GROUP = [["Each person, in a week", ["q", "tasks", "meet", "voice"]], ["The whole plant, in a year", ["experts", "drawings"]]];
 // Under "Add more detail": amounts for the whole plant in a year.
 const MORE = { pages: ["Cortex: document pages that change", "$10 for 50 pages"], tags: ["Cortex: sensor tags connected from your plant historian", "$10 a year for 10 tags"], lookups: ["Maven GO: basic lookups", "$0.25 each"], advanced: ["Maven: advanced questions", "$7.50 each"], deep: ["Maven: deep-analysis questions", "$30 each"],
   hours: ["KC: extra interview hours", "$100 an hour"], advflows: ["Marshal: advanced engineering tasks", "$250 each"], complex: ["Marshal: complex engineering tasks", "$500 or more each"] };
@@ -37,14 +37,14 @@ function clean(o) { // anything loaded is read as plain numbers and known names,
   const pick = (keys, from) => Object.fromEntries(Object.keys(keys).map((k) => [k, n0(from?.[k])]));
   return { size: SIZE[o.size] ? o.size : "", people: Math.round(n0(o.people)), auto: o.auto !== false, own: o.own === true, ask: { ...pick(ASK, o.ask), more: pick(MORE, o.ask?.more) }, setup: pick(SETUP, o.setup), rate: n0(o.rate) || 86, weeks: Math.min(52, n0(o.weeks)) || 48 };
 }
-const KEY = "intuigence-cost-v7";
+const KEY = "intuigence-cost-v8";
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const old = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); return o && SIZE[o.size] ? o : null; } catch { return null; } };
 const mid = (k) => (C.SITE[k].staff[0] + C.SITE[k].staff[1]) / 2;
-const use = () => C.yearly(S.ask, S.people);
+const use = () => C.yearly(S.ask, S.people, S.weeks);
 const ready = () => !!S.size && S.people > 0 && C.credits(use()) > 0;
 // Until the visitor changes an amount, the work is the example in the price list for their plant size.
-const refill = () => { if (!S.own && S.size && S.people > 0) S.ask = clean({ ask: C.example(S.size, S.people) }).ask; };
+const refill = () => { if (!S.own && S.size && S.people > 0) S.ask = clean({ ask: C.example(S.size, S.people, S.weeks) }).ask; };
 function work() {
   const u = use(), w = C.ways({ people: S.people, size: S.size, use: u }), k = C.best(w), p = w[k], once = C.setup(S.setup);
   return { u, w, k, p, once, pb: C.payback(p.cost, S.rate, S.people, S.weeks), pb1: C.payback(p.cost + once, S.rate, S.people, S.weeks) };
@@ -70,14 +70,14 @@ function bill() {
 /* ---------- the two questions ---------- */
 
 // what an everyday amount adds up to in a year
-const yr = (k) => (ASK[k][4] ? `For ${some(S.people, "person", "people")} that is ${num(Math.round((S.ask[k] || 0) * S.people * 12))} ${ASK[k][4]} a year.` : "");
+const yr = (k) => (ASK[k][4] ? `For ${some(S.people, "person", "people")} that is ${num(Math.round((S.ask[k] || 0) * S.people * S.weeks))} ${ASK[k][4]} a year.` : "");
 const pnote = () => (S.size ? `Our price list expects ${num(C.SITE[S.size].staff[0])} to ${num(C.SITE[S.size].staff[1])} employees at a ${SIZE[S.size].toLowerCase()} plant. Change this to your own number.` : "Count everyone who will ask it questions or hand it work.");
 function useBody() {
   const size = SIZE[S.size].toLowerCase(), f = (k) => field("ask-" + k, ASK[k][1], "", S.ask[k], { ph: "0", note: `${ASK[k][3]}. ${ASK[k][2]}. <span id="yr-${k}">${yr(k)}</span>` });
   return `<div class="chips"><button type="button" id="typical"${S.own ? "" : " hidden"}>Put back the example for a ${size} plant</button></div>` +
    GROUP.map(([t, ks]) => `<fieldset><legend>${t}</legend><div class="pair top">${ks.map(f).join("")}</div></fieldset>`).join("") +
    more("use-more", "Add more detail", `<p>These are amounts for the whole plant in a year. Harder questions and larger tasks cost more, and we estimate the charge with you before a larger task starts.</p><div class="pair top">${Object.keys(MORE).map((k) => field("more-" + k, MORE[k][0], "", S.ask.more[k] || null, { ph: "0", note: MORE[k][1] })).join("")}</div>`, ["advanced", "deep", "hours", "advflows", "complex"].some((k) => S.ask.more[k] > 0)) +
-   more("why-typical", "Where does the example come from?", `<p>Our price list sizes each site-wide bundle for a year of work. For a small plant that is 60,000 standard engineering questions, 1,000 standard engineering tasks, 2,400 hours of meetings, 20 experts interviewed, 12,000 minutes of voice, 12,000 basic lookups, 10,000 sensor tags, 1,000 drawing pages and 25,000 document pages. Medium and large plants are sized in proportion. We divided the questions, tasks, meeting hours and voice minutes by your number of people and by 12 months, and rounded them.</p>`);
+   more("why-typical", "Where does the example come from?", `<p>Our price list sizes each site-wide bundle for a year of work. For a small plant that is 60,000 standard engineering questions, 1,000 standard engineering tasks, 2,400 hours of meetings, 20 experts interviewed, 12,000 minutes of voice, 12,000 basic lookups, 10,000 sensor tags, 1,000 drawing pages and 25,000 document pages. Medium and large plants are sized in proportion. We divided the questions, tasks, meeting hours and voice minutes by your number of people and by ${show(S.weeks)} working weeks, and rounded them.</p>`);
 }
 const Q = {
  plant: { t: "How large is the plant, and how many people will use it?", s: "Our plans are priced by plant size and by the number of people.",
@@ -164,7 +164,7 @@ function result() {
    much ? "Saved time alone cannot pay for this plan." : `It pays for itself when ${who} saves ${span(pb.week)} a week. ${math}.`,
    ...(once ? ["", `Setup, charged once: ${usd(once)}. First year: ${usd(p.cost + once)}.`] : []), "", "Prices: IntuigenceAI list prices for one plant, December 2026.", `Cost of one hour: $${show(S.rate)}. Working weeks a year: ${show(S.weeks)}.`].join("\n");
 }
-const basis = () => { $("all").innerHTML = `<div class="pair top">${field("rate", "Cost of one hour of their time", "$", S.rate, { note: RATE86 })}${field("weeks", "Working weeks a year", "", S.weeks, { note: "52 weeks, less 4 weeks of leave and holidays. This is our assumption. " })}</div>`; };
+const basis = () => { $("all").innerHTML = `<div class="pair top">${field("rate", "Cost of one hour of their time", "$", S.rate, { note: RATE86 })}${field("weeks", "Working weeks a year", "", S.weeks, { note: "52 weeks, less 4 weeks of leave and holidays. This is our assumption. It also turns the weekly amounts into a year of work." })}</div>`; };
 const setupf = (open) => { $("setupf").innerHTML = more("add-setup", "Add setup costs", `<div class="chips"><button type="button" id="setupex">Use the example from our price list</button></div><div class="pair top">${["drawings0", "pages0"].map((k) => field("setup-" + k, SETUP[k][0], "", S.setup[k] || null, { ph: "0", note: SETUP[k][1] })).join("")}</div><div class="own">${field("setup-services", SETUP.services[0], "$", S.setup.services || null, { ph: "0", note: SETUP.services[1] })}</div>`, open || C.setup(S.setup) > 0); };
 
 /* ---------- moving around ---------- */
@@ -206,7 +206,7 @@ document.addEventListener("input", (e) => {
   else if (a === "ask" || a === "more") { if (a === "ask") S.ask[k] = n; else S.ask.more[k] = n; S.own = true; if ($("typical")) $("typical").hidden = false; const y = $("yr-" + k); if (y) y.textContent = yr(k); }
   else if (a === "setup") S.setup[k] = n;
   else if (id === "rate") S.rate = n || 86;
-  else if (id === "weeks") { S.weeks = Math.min(52, n) || 48; }
+  else if (id === "weeks") { S.weeks = Math.min(52, n) || 48; refill(); }
   else return;
   if ($("need")) $("need").textContent = "";
   keep();
