@@ -42,10 +42,10 @@ const Cost = (() => {
   // Minutes one task has to save, when the yearly price is divided over the work in proportion to list prices.
   const each = (cost, use, rate) => (k) => cost * RATE[k][0] / credits(use) / rate * 60;
   // A year of work, from amounts a person can answer: questions for each person on a working day, and tasks, meeting hours and voice minutes for the plant in a week.
-  const yearly = (a, people) => { const m = (v) => Math.round((v || 0) * people * 12); return { ...(a.more || {}), drawings: a.drawings || 0, experts: a.experts || 0, standard: m(a.q), workflows: m(a.tasks), meetings: m(a.meet), voice: m(a.voice) }; };
+  const yearly = (a, people, weeks) => { const m = (v) => Math.round((v || 0) * people * weeks); return { ...(a.more || {}), drawings: a.drawings || 0, experts: a.experts || 0, standard: m(a.q), workflows: m(a.tasks), meetings: m(a.meet), voice: m(a.voice) }; };
   // The same amounts, taken from the example in the price list for a plant of that size.
-  function example(size, people) {
-    const t = typical(SITE[size].credits / USER), m = (v) => { const x = v / people / 12; return x >= 0.5 ? Math.round(x) : Math.round(x * 10) / 10; };
+  function example(size, people, weeks) {
+    const t = typical(SITE[size].credits / USER), m = (v) => { const x = v / people / weeks; return x >= 1 ? Math.round(x) : x >= 0.1 ? Math.round(x * 10) / 10 : Math.round(x * 100) / 100; };
     return { q: m(t.standard), tasks: m(t.workflows), meet: m(t.meetings), voice: m(t.voice), experts: t.experts, drawings: t.drawings, more: { pages: t.pages, tags: t.tags, lookups: t.lookups } };
   }
   // Control: what a bundle costs when its credits are split across the products to match the work. The price list lets the split be adjusted at contracting.
